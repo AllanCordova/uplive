@@ -14,6 +14,144 @@ paths:
       responses:
         '200':
           description: API is healthy
+  "/tasks":
+    get:
+      summary: List tasks
+      tags:
+      - Tasks
+      responses:
+        '200':
+          description: tasks listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                      nullable: true
+                    position:
+                      type: integer
+                    created_at:
+                      type: string
+                      format: date-time
+                    updated_at:
+                      type: string
+                      format: date-time
+                  required:
+                  - id
+                  - title
+                  - position
+                  - created_at
+                  - updated_at
+    post:
+      summary: Create task
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '201':
+          description: task created
+        '422':
+          description: invalid task
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                    description:
+                      type: string
+                      nullable: true
+                  required:
+                  - title
+              required:
+              - task
+  "/tasks/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show task
+      tags:
+      - Tasks
+      responses:
+        '200':
+          description: task found
+        '404':
+          description: task missing
+    patch:
+      summary: Update task
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '200':
+          description: task updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                    description:
+                      type: string
+                      nullable: true
+    delete:
+      summary: Delete task
+      tags:
+      - Tasks
+      responses:
+        '204':
+          description: task deleted
+  "/tasks/reorder":
+    patch:
+      summary: Reorder tasks
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '200':
+          description: tasks reordered
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: integer
+              required:
+              - ids
+  "/tasks/all":
+    delete:
+      summary: Delete all tasks
+      tags:
+      - Tasks
+      responses:
+        '204':
+          description: all tasks deleted
 servers:
 - url: http://{defaultHost}
   variables:
