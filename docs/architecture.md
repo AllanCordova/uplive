@@ -48,6 +48,10 @@ flowchart TD
 
   Web --> WebApp[app]
   Web --> WebRoutes[app/routes]
+  Web --> WebLib[app/lib]
+  Web --> WebComponents[app/components]
+  Web --> WebTasks[app/tasks]
+  Web --> WebTheme[app/theme]
   Web --> WebPublic[public]
 ```
 
@@ -68,7 +72,10 @@ uplive/
 │   └── web/                 # React client
 │       ├── app/
 │       │   ├── routes/
-│       │   └── welcome/
+│       │   ├── components/      # Shared UI (Paginator, ...)
+│       │   ├── lib/             # Shared clients (Axios instance)
+│       │   ├── tasks/           # Todolist domain UI + API calls
+│       │   └── theme/           # Ant Design ConfigProvider theme
 │       └── public/
 ├── docs/
 │   ├── architecture.md
@@ -86,18 +93,33 @@ uplive/
 | --- | --- | --- |
 | Client | React 19 | SPA/UI in `apps/web` |
 | Routing | React Router 8 | File-based routes via Vite |
-| Styling | Tailwind CSS 4 | Vite plugin |
+| UI kit | Ant Design 5 | CRUD controls, theme tokens, pagination |
+| Layout utilities | Tailwind CSS 4 | Page chrome and spacing around Ant Design |
+| HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; domains import it |
+| Validation | Zod | Form + API response schemas |
+| Drag and drop | @dnd-kit | Whole-row mouse reorder for tasks |
+| Icons | Ant Design Icons | Edit/delete/drag affordances |
+| Design rules | `agents/design.md` | When to use Ant Design vs Tailwind |
 | Bundler | Vite 8 | Dev server and build |
 | Language (client) | TypeScript | Typed frontend |
 | API | Ruby on Rails 8.1 | API app in `apps/api` |
 | Server | Puma | Rails web server |
 | Database | PostgreSQL 16 | Docker Compose service (`db`) |
 | Communication | HTTP + JSON | Client ↔ API |
+| CORS | rack-cors | Allows `WEB_ORIGIN` (default `http://localhost:5173`) |
 | API docs | OpenAPI / Swagger (rswag) | UI at `/api-docs` |
 | API tests | RSpec + rswag-specs | Request specs and OpenAPI generation |
 | API lint | RuboCop (omakase) | Ruby/Rails style |
 | Web tests | Vitest + Testing Library | Component/unit tests |
 | Web lint | ESLint + typescript-eslint | TypeScript/React style |
+
+## Domains
+
+### Tasks (todolist)
+
+- **Model**: `Task` with required `title`, optional `description`, and `position` for ordering.
+- **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder`.
+- **Web**: home route renders the todolist UI under `apps/web/app/tasks`, calling the API via Axios (`VITE_API_URL`), validating with Zod, reordering by whole-row drag and drop, and paginating 25 tasks per page with Ant Design + Tailwind (see `agents/design.md`).
 
 ## Boundaries
 

@@ -15,6 +15,8 @@ Commands and tools used to test and standardize code in upLive.
 ### What backend tests check today
 
 - `spec/requests/health_spec.rb`: `GET /up` returns 200 and is documented in Swagger.
+- `spec/models/task_spec.rb`: task validations, ordering, and position assignment.
+- `spec/requests/tasks_spec.rb`: task CRUD + reorder endpoints and OpenAPI docs.
 
 ## Frontend (`apps/web`)
 
@@ -27,7 +29,10 @@ Commands and tools used to test and standardize code in upLive.
 
 ### What frontend tests check today
 
-- `app/welcome/welcome.test.tsx`: `Welcome` renders the "What's next?" prompt.
+- `app/tasks/api.test.ts`: Axios task client list/create/reorder calls.
+- `app/tasks/schema.test.ts`: Zod task input validation.
+- `app/tasks/task-form.test.tsx`: form submit and Zod field errors.
+- `app/components/paginator.test.tsx`: shared page range and next navigation.
 
 ## Suggested local checklist
 

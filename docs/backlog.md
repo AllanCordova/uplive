@@ -10,3 +10,5 @@ Requirements:
 - Description is optional.
 - Tasks can be reordered.
 - Basic CRUD: create, update, delete, show, and list.
+
+Status: done (issue [#1](https://github.com/AllanCordova/uplive/issues/1)).
