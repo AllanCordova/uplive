@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: uplive
+          POSTGRES_PASSWORD: uplive
+          POSTGRES_DB: uplive_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U uplive -d uplive_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: uplive
+      POSTGRES_PASSWORD: uplive
+      POSTGRES_DB: uplive_test
+      RAILS_MAX_THREADS: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+          working-directory: apps/api
+
+      - name: Prepare database
+        run: bin/rails db:prepare
+
+      - name: RuboCop
+        run: bin/rubocop
+
+      - name: RSpec
+        run: bundle exec rspec
+
+  web:
+    name: Web tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Vitest
+        run: npm run test:run
+
+      - name: Typecheck
+        run: npm run typecheck

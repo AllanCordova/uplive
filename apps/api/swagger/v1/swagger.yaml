@@ -1,0 +1,21 @@
+---
+openapi: 3.0.1
+info:
+  title: upLive API
+  version: v1
+  description: HTTP JSON API for upLive
+paths:
+  "/up":
+    get:
+      summary: Health check
+      tags:
+      - Health
+      description: Returns 200 when the API is up
+      responses:
+        '200':
+          description: API is healthy
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000

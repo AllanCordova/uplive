@@ -1,0 +1,47 @@
+# Testing and linting
+
+Commands and tools used to test and standardize code in upLive.
+
+## Backend (`apps/api`)
+
+| Tool | Command | What it covers |
+| --- | --- | --- |
+| RSpec | `cd apps/api && bundle exec rspec` | Request/API specs, including OpenAPI examples |
+| RSpec (one file) | `cd apps/api && bundle exec rspec spec/requests/health_spec.rb` | Health endpoint behavior and swagger path docs |
+| RuboCop | `cd apps/api && bin/rubocop` | Ruby style and Rails conventions (`rubocop-rails-omakase`) |
+| RuboCop autofix | `cd apps/api && bin/rubocop -A` | Auto-correct safe style offenses |
+| OpenAPI generate | `cd apps/api && bundle exec rake rswag:specs:swaggerize` | Builds `swagger/v1/swagger.yaml` from request specs |
+
+### What backend tests check today
+
+- `spec/requests/health_spec.rb`: `GET /up` returns 200 and is documented in Swagger.
+
+## Frontend (`apps/web`)
+
+| Tool | Command | What it covers |
+| --- | --- | --- |
+| Vitest (watch) | `cd apps/web && npm test` | Unit/component tests in watch mode |
+| Vitest (CI) | `cd apps/web && npm run test:run` | One-shot test run |
+| ESLint | `cd apps/web && npm run lint` | TypeScript/React style and hooks rules |
+| Typecheck | `cd apps/web && npm run typecheck` | TypeScript types via React Router + `tsc` |
+
+### What frontend tests check today
+
+- `app/welcome/welcome.test.tsx`: `Welcome` renders the "What's next?" prompt.
+
+## Suggested local checklist
+
+```bash
+# API
+cd apps/api && bundle exec rspec && bin/rubocop
+
+# Web
+cd apps/web && npm run test:run && npm run lint && npm run typecheck
+```
+
+## CI
+
+GitHub Actions runs the same checks on pull requests and pushes to `main` via `.github/workflows/ci.yml`:
+
+- **API tests**: PostgreSQL service, `bin/rubocop`, `bundle exec rspec`
+- **Web tests**: `npm run lint`, `npm run test:run`, `npm run typecheck`
