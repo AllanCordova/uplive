@@ -177,7 +177,7 @@ Requirements:
 - API returns aggregates for a habit (and optionally a lightweight “today overview” across habits: due today, completed today).
 - No heavy chart library required in v1; a calendar heatmap or week strip is enough.
 
-Status: in progress (issue [#11](https://github.com/AllanCordova/uplive/issues/11)).
+Status: done (issue [#11](https://github.com/AllanCordova/uplive/issues/11)).
 
 ## Future (not scheduled)
 
