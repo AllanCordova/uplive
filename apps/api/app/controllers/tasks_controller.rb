@@ -29,7 +29,8 @@ class TasksController < ApplicationController
   end
 
   def index
-    render json: @list_tasks.call(user_id: current_user.id)
+    query = ::Tasks::ListQuery.from_params(list_params)
+    render json: @list_tasks.call(user_id: current_user.id, query:)
   end
 
   def show
@@ -62,7 +63,13 @@ class TasksController < ApplicationController
 
   private
 
+  def list_params
+    params.permit(:status, :priority, :starred, :due, :due_before, :due_after, :sort)
+  end
+
   def task_attributes
-    params.require(:task).permit(:title, :description).to_h.symbolize_keys
+    params.require(:task).permit(
+      :title, :description, :status, :due_at, :priority, :starred, :color
+    ).to_h.symbolize_keys
   end
 end

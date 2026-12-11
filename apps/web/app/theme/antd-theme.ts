@@ -22,10 +22,15 @@ export const upliveTheme: ThemeConfig = {
   },
   components: {
     Card: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 16,
     },
     Button: {
       controlHeight: 40,
+    },
+    Checkbox: {
+      colorPrimary: "#22c55e",
+      colorPrimaryHover: "#16a34a",
+      borderRadiusSM: 6,
     },
   },
 };

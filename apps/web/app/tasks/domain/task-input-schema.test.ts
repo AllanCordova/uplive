@@ -7,8 +7,20 @@ describe("taskInputSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("clears blank description", () => {
-    const result = taskInputSchema.parse({ title: "Task", description: "  " });
-    expect(result).toEqual({ title: "Task", description: undefined });
+  it("clears blank description and keeps planner fields", () => {
+    const result = taskInputSchema.parse({
+      title: "Task",
+      description: "  ",
+      priority: "high",
+      starred: true,
+      due_at: null,
+    });
+    expect(result).toEqual({
+      title: "Task",
+      description: undefined,
+      priority: "high",
+      starred: true,
+      due_at: null,
+    });
   });
 });

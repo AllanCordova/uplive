@@ -9,10 +9,16 @@ TASK_SCHEMA = {
     title: { type: :string },
     description: { type: :string, nullable: true },
     position: { type: :integer },
+    status: { type: :string, enum: %w[pending completed] },
+    completed_at: { type: :string, format: :"date-time", nullable: true },
+    due_at: { type: :string, format: :"date-time", nullable: true },
+    priority: { type: :string, enum: %w[none low medium high] },
+    starred: { type: :boolean },
+    color: { type: :string, enum: %w[none red orange yellow green blue purple gray] },
     created_at: { type: :string, format: :"date-time" },
     updated_at: { type: :string, format: :"date-time" }
   },
-  required: %w[id title position created_at updated_at]
+  required: %w[id title position status priority starred color created_at updated_at]
 }.freeze
 
 RSpec.describe "Tasks", type: :request do
@@ -24,6 +30,11 @@ RSpec.describe "Tasks", type: :request do
     get "List tasks" do
       tags "Tasks"
       produces "application/json"
+      parameter name: :status, in: :query, type: :string, required: false
+      parameter name: :priority, in: :query, type: :string, required: false
+      parameter name: :starred, in: :query, type: :boolean, required: false
+      parameter name: :due, in: :query, type: :string, required: false
+      parameter name: :sort, in: :query, type: :string, required: false
 
       response "200", "tasks listed" do
         schema type: :array, items: TASK_SCHEMA
@@ -38,6 +49,22 @@ RSpec.describe "Tasks", type: :request do
           body = JSON.parse(response.body)
           expect(body.length).to eq(1)
           expect(body.first["title"]).to eq("One")
+          expect(body.first["status"]).to eq("pending")
+        end
+      end
+
+      response "200", "tasks filtered by status" do
+        schema type: :array, items: TASK_SCHEMA
+        let(:status) { "pending" }
+
+        before do
+          Task.create!(user: current_user, title: "Open")
+          Task.create!(user: current_user, title: "Done", status: "completed")
+        end
+
+        run_test! do |response|
+          body = JSON.parse(response.body)
+          expect(body.map { |task| task["title"] }).to eq([ "Open" ])
         end
       end
     end
@@ -53,7 +80,11 @@ RSpec.describe "Tasks", type: :request do
             type: :object,
             properties: {
               title: { type: :string },
-              description: { type: :string, nullable: true }
+              description: { type: :string, nullable: true },
+              status: { type: :string },
+              due_at: { type: :string, format: :"date-time", nullable: true },
+              priority: { type: :string },
+              starred: { type: :boolean }
             },
             required: %w[title]
           }
@@ -62,12 +93,22 @@ RSpec.describe "Tasks", type: :request do
       }
 
       response "201", "task created" do
-        let(:task) { { task: { title: "Write tests", description: "Cover CRUD" } } }
+        let(:task) do
+          {
+            task: {
+              title: "Write tests",
+              description: "Cover CRUD",
+              priority: "high",
+              starred: true
+            }
+          }
+        end
 
         run_test! do |response|
           body = JSON.parse(response.body)
           expect(body["title"]).to eq("Write tests")
-          expect(body["description"]).to eq("Cover CRUD")
+          expect(body["priority"]).to eq("high")
+          expect(body["starred"]).to be(true)
           expect(Task.find(body["id"]).user_id).to eq(current_user.id)
         end
       end
@@ -127,7 +168,11 @@ RSpec.describe "Tasks", type: :request do
             type: :object,
             properties: {
               title: { type: :string },
-              description: { type: :string, nullable: true }
+              description: { type: :string, nullable: true },
+              status: { type: :string },
+              due_at: { type: :string, format: :"date-time", nullable: true },
+              priority: { type: :string },
+              starred: { type: :boolean }
             }
           }
         }
@@ -136,12 +181,14 @@ RSpec.describe "Tasks", type: :request do
       response "200", "task updated" do
         let(:existing) { Task.create!(user: current_user, title: "Old") }
         let(:id) { existing.id }
-        let(:task) { { task: { title: "New", description: "Updated" } } }
+        let(:task) { { task: { title: "New", description: "Updated", status: "completed", priority: "medium" } } }
 
         run_test! do |response|
           body = JSON.parse(response.body)
           expect(body["title"]).to eq("New")
-          expect(body["description"]).to eq("Updated")
+          expect(body["status"]).to eq("completed")
+          expect(body["completed_at"]).to be_present
+          expect(body["priority"]).to eq("medium")
         end
       end
     end

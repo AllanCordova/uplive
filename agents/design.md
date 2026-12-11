@@ -9,7 +9,9 @@ upLive uses **both** Ant Design and Tailwind. Pick the tool that fits the case; 
 | Forms, inputs, buttons, tables, pagination, modals, menus, feedback | Ant Design | Spec-aligned components, a11y, consistent states |
 | Shared list pagination UI | `app/components/paginator.tsx` | One Paginator for all domains; domains pass `page` / `pageSize` / `total` |
 | Back navigation | `app/components/back-button.tsx` | Arrow icon, neutral black; pass `to` or `onClick` |
+| Due time on tasks | `app/components/clock-time-picker.tsx` | Analog clock face (hour then minute, AM/PM); keep due date on Ant Design `DatePicker` |
 | Page layout shell, spacing rhythm, one-off marketing/hero sections | Tailwind | Flexible composition without fighting Ant Design CSS-in-JS |
+| Todolist / schedule planner screens | Ant Design + light Tailwind chrome | CSS grid rows (title / notes / due), green complete checkbox, Google Tasks–style card background colors |
 | Drag-and-drop sortable lists | `@dnd-kit` + Ant Design visuals | Ant Design has no strong free-form reorder primitive |
 | Icons inside Ant Design controls | `@ant-design/icons` | Matches Ant Design density and stroke |
 | Icons in custom Tailwind-only UI | Lucide | Lightweight and explicit |

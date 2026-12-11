@@ -1,8 +1,8 @@
 import type { TaskGateway } from "../domain/task-gateway";
-import type { Task } from "../domain/task";
+import type { Task, TaskListQuery } from "../domain/task";
 
-export type ListTasks = () => Promise<Task[]>;
+export type ListTasks = (query?: TaskListQuery) => Promise<Task[]>;
 
 export function createListTasks(gateway: TaskGateway): ListTasks {
-  return () => gateway.list();
+  return (query) => gateway.list(query);
 }

@@ -1,7 +1,7 @@
-import type { Task, TaskInput } from "./task";
+import type { Task, TaskInput, TaskListQuery } from "./task";
 
 export interface TaskGateway {
-  list(): Promise<Task[]>;
+  list(query?: TaskListQuery): Promise<Task[]>;
   create(input: TaskInput): Promise<Task>;
   update(id: number, input: TaskInput): Promise<Task>;
   delete(id: number): Promise<void>;

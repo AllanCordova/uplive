@@ -3,7 +3,7 @@
 module Tasks
   # Persistence port for the Task aggregate. Every operation is scoped to a user.
   module TaskRepository
-    def list(user_id:)
+    def list(user_id:, **query)
       raise NotImplementedError, "#{self.class}#list"
     end
 
@@ -11,11 +11,11 @@ module Tasks
       raise NotImplementedError, "#{self.class}#find"
     end
 
-    def create(user_id:, title:, description: nil)
+    def create(user_id:, title:, description: nil, status: "pending", due_at: nil, priority: "none", starred: false, color: "none")
       raise NotImplementedError, "#{self.class}#create"
     end
 
-    def update(id, user_id:, title:, description: nil)
+    def update(id, user_id:, title:, description: nil, status:, due_at:, priority:, starred:, color:)
       raise NotImplementedError, "#{self.class}#update"
     end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_194500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,7 +31,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "completed_at"
+    t.datetime "due_at"
+    t.string "priority", default: "none", null: false
+    t.boolean "starred", default: false, null: false
+    t.string "color", default: "none", null: false
+    t.index ["user_id", "due_at"], name: "index_tasks_on_user_id_and_due_at"
     t.index ["user_id", "position"], name: "index_tasks_on_user_id_and_position"
+    t.index ["user_id", "priority"], name: "index_tasks_on_user_id_and_priority"
+    t.index ["user_id", "starred"], name: "index_tasks_on_user_id_and_starred"
+    t.index ["user_id", "status"], name: "index_tasks_on_user_id_and_status"
     t.index ["user_id"], name: "index_tasks_on_user_id"
   end
 
