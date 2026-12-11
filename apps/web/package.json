@@ -19,6 +19,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",
+    "@tanstack/react-query": "^5.108.7",
     "antd": "^6.7.2",
     "axios": "^1.22.0",
     "isbot": "^5.1.36",

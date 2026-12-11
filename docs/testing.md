@@ -17,7 +17,10 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/health_spec.rb`: `GET /up` returns 200 and is documented in Swagger.
 - `spec/models/task_spec.rb`: ActiveRecord validations, ordering scope, and position assignment.
 - `spec/tasks/*_spec.rb`: use cases with doubles and ActiveRecord repository behavior.
-- `spec/requests/tasks_spec.rb`: task CRUD + reorder endpoints and OpenAPI docs.
+- `spec/requests/tasks_spec.rb`: task CRUD + reorder endpoints and OpenAPI docs (authenticated).
+- `spec/requests/auth_spec.rb`: sign-up/sign-in/sign-out, `/me`, verification, password flows.
+- `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
+- `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths.
 
 ## Frontend (`apps/web`)
 
@@ -34,6 +37,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/application/create-task.test.ts`: use case delegates to a fake `TaskGateway`.
 - `app/tasks/domain/task-input-schema.test.ts`: Zod task input validation.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
+- `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 
 ## Suggested local checklist

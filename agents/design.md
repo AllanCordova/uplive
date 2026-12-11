@@ -8,6 +8,7 @@ upLive uses **both** Ant Design and Tailwind. Pick the tool that fits the case; 
 | --- | --- | --- |
 | Forms, inputs, buttons, tables, pagination, modals, menus, feedback | Ant Design | Spec-aligned components, a11y, consistent states |
 | Shared list pagination UI | `app/components/paginator.tsx` | One Paginator for all domains; domains pass `page` / `pageSize` / `total` |
+| Back navigation | `app/components/back-button.tsx` | Arrow icon, neutral black; pass `to` or `onClick` |
 | Page layout shell, spacing rhythm, one-off marketing/hero sections | Tailwind | Flexible composition without fighting Ant Design CSS-in-JS |
 | Drag-and-drop sortable lists | `@dnd-kit` + Ant Design visuals | Ant Design has no strong free-form reorder primitive |
 | Icons inside Ant Design controls | `@ant-design/icons` | Matches Ant Design density and stroke |

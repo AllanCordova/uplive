@@ -5,6 +5,136 @@ info:
   version: v1
   description: HTTP JSON API for upLive
 paths:
+  "/sign_up":
+    post:
+      summary: Sign up
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '201':
+          description: account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  email_verified:
+                    type: boolean
+                required:
+                - id
+                - name
+                - email
+                - email_verified
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    password:
+                      type: string
+                    password_confirmation:
+                      type: string
+                  required:
+                  - name
+                  - email
+                  - password
+                  - password_confirmation
+              required:
+              - user
+  "/sign_in":
+    post:
+      summary: Sign in
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  email_verified:
+                    type: boolean
+                required:
+                - id
+                - name
+                - email
+                - email_verified
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                session:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                    password:
+                      type: string
+                  required:
+                  - email
+                  - password
+              required:
+              - session
+  "/me":
+    get:
+      summary: Current user
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  email_verified:
+                    type: boolean
+                required:
+                - id
+                - name
+                - email
+                - email_verified
+  "/sign_out":
+    delete:
+      summary: Sign out
+      tags:
+      - Auth
+      responses:
+        '204':
+          description: signed out
   "/up":
     get:
       summary: Health check

@@ -16,6 +16,10 @@ TASK_SCHEMA = {
 }.freeze
 
 RSpec.describe "Tasks", type: :request do
+  before do
+    sign_in_user!(create_user!)
+  end
+
   path "/tasks" do
     get "List tasks" do
       tags "Tasks"
