@@ -148,12 +148,12 @@ uplive/
 
 - Tasks are private to the signed-in user. See backlog BL-003.
 
-### Habits (BL-007)
+### Habits (BL-007 / BL-008)
 
 - **Entity**: Habit (`title`, optional `description`, `color`, `schedule_days` 0–6, `target_per_day`, `archived`, `position`) and HabitCheckIn (`occurred_on`, `count`).
-- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned.
-- **API**: `GET/POST /habits`, `GET/PATCH/DELETE /habits/:id`, `PATCH /habits/reorder`, `PUT /habits/:id/check_ins/:date`, `GET /habits/:id/check_ins?from&to`. Wired in `HabitComposition`.
-- **Web**: `/habits` with `HabitGateway` / `habitServices`; home hub surfaces today’s habits. Stats/history UI is BL-008.
+- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned. Month history statuses via `Habits::HistoryBuilder` (`completed` / `missed` / `skipped` / `pending` / `upcoming`); rolling completion rates via `Habits::CompletionRateCalculator`.
+- **API**: `GET/POST /habits`, `GET/PATCH/DELETE /habits/:id`, `PATCH /habits/reorder`, `PUT /habits/:id/check_ins/:date`, `GET /habits/:id/check_ins?from&to`, `GET /habits/:id/stats?month=YYYY-MM`, `GET /habits/overview`. Wired in `HabitComposition`.
+- **Web**: `/habits` with `HabitGateway` / `habitServices`; calendar icon opens a stats drawer (7/30-day rates, streaks, month heatmap). Home hub surfaces today’s habits.
 
 ## Boundaries
 

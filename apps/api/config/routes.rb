@@ -27,7 +27,9 @@ Rails.application.routes.draw do
   resources :habits, only: %i[index show create update destroy] do
     collection do
       patch :reorder
+      resource :overview, only: :show, controller: "habits_overview"
     end
     resources :check_ins, only: %i[index update], controller: "habit_check_ins"
+    resource :stats, only: :show, controller: "habit_stats"
   end
 end

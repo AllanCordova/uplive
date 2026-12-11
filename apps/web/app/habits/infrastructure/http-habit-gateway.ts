@@ -1,12 +1,14 @@
 import type { AxiosInstance } from "axios";
 import type { HabitGateway } from "../domain/habit-gateway";
 import type { Habit, HabitCheckIn, HabitInput } from "../domain/habit";
+import type { HabitStats, HabitTodayOverview } from "../domain/habit-stats";
 import {
   habitCheckInDtoSchema,
   habitCheckInsDtoSchema,
   habitDtoSchema,
   habitsDtoSchema,
 } from "./habit-dto-schema";
+import { habitStatsDtoSchema, habitTodayOverviewDtoSchema } from "./habit-stats-dto-schema";
 
 export class HttpHabitGateway implements HabitGateway {
   constructor(private readonly http: AxiosInstance) {}
@@ -45,5 +47,17 @@ export class HttpHabitGateway implements HabitGateway {
       params: { from, to },
     });
     return habitCheckInsDtoSchema.parse(data);
+  }
+
+  async getStats(habitId: number, month?: string): Promise<HabitStats> {
+    const { data } = await this.http.get(`/habits/${habitId}/stats`, {
+      params: month ? { month } : undefined,
+    });
+    return habitStatsDtoSchema.parse(data);
+  }
+
+  async getTodayOverview(): Promise<HabitTodayOverview> {
+    const { data } = await this.http.get("/habits/overview");
+    return habitTodayOverviewDtoSchema.parse(data);
   }
 }

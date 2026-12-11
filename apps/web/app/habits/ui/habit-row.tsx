@@ -1,4 +1,11 @@
-import { DeleteOutlined, EditOutlined, FireOutlined, MinusOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  CalendarOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FireOutlined,
+  MinusOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 import { Button, Checkbox, Modal, Popconfirm, Typography } from "antd";
 import { useState } from "react";
 import { TASK_COLOR_SURFACE } from "../../tasks/domain/task-colors";
@@ -13,6 +20,7 @@ type HabitRowProps = {
   onUpdate: (id: number, input: HabitInput) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onCheckIn: (habitId: number, count: number) => Promise<void>;
+  onOpenStats: (habit: Habit) => void;
 };
 
 export function HabitRow({
@@ -21,6 +29,7 @@ export function HabitRow({
   onUpdate,
   onDelete,
   onCheckIn,
+  onOpenStats,
 }: HabitRowProps) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -59,6 +68,14 @@ export function HabitRow({
         </div>
 
         <div className="col-start-3 row-start-1 flex h-7 items-center gap-0.5">
+          <Button
+            type="text"
+            size="small"
+            icon={<CalendarOutlined />}
+            aria-label={`Stats for ${habit.title}`}
+            disabled={busy}
+            onClick={() => onOpenStats(habit)}
+          />
           <Button type="text" size="small" icon={<EditOutlined />} disabled={busy} onClick={() => setEditing(true)} />
           <Popconfirm
             title="Delete this habit?"

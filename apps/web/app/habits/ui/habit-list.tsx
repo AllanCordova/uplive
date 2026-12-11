@@ -4,6 +4,7 @@ import type { HabitServices } from "../composition";
 import type { Habit, HabitInput, Weekday } from "../domain/habit";
 import { HabitForm } from "./habit-form";
 import { HabitRow } from "./habit-row";
+import { HabitStatsPanel } from "./habit-stats-panel";
 
 type HabitListProps = {
   initialHabits: Habit[];
@@ -21,6 +22,7 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
   const { message } = App.useApp();
   const [habits, setHabits] = useState(initialHabits);
   const [scope, setScope] = useState<"today" | "all">("today");
+  const [statsHabit, setStatsHabit] = useState<Habit | null>(null);
   const weekday = new Date().getDay() as Weekday;
   const date = todayIso();
 
@@ -93,11 +95,19 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
                 onUpdate={handleUpdate}
                 onDelete={handleDelete}
                 onCheckIn={handleCheckIn}
+                onOpenStats={setStatsHabit}
               />
             ))}
           </Flex>
         )}
       </Card>
+
+      <HabitStatsPanel
+        habit={statsHabit}
+        open={statsHabit !== null}
+        onClose={() => setStatsHabit(null)}
+        loadStats={services.getStats}
+      />
     </Flex>
   );
 }

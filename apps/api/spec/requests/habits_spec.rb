@@ -96,4 +96,29 @@ RSpec.describe "Habits", type: :request do
     expect(body.length).to eq(1)
     expect(body.first["occurred_on"]).to eq(day.iso8601)
   end
+
+  it "returns habit stats for a month" do
+    habit = create_habit!(schedule_days: [ Date.current.wday ])
+    put "/habits/#{habit.id}/check_ins/#{Date.current.iso8601}", params: { count: 1 }, as: :json
+
+    get "/habits/#{habit.id}/stats", params: { month: Date.current.strftime("%Y-%m") }
+    expect(response).to have_http_status(:ok)
+    body = JSON.parse(response.body)
+    expect(body["habit_id"]).to eq(habit.id)
+    expect(body["month"]).to eq(Date.current.strftime("%Y-%m"))
+    expect(body["days"]).to be_an(Array)
+    expect(body["current_streak"]).to eq(1)
+    expect(body).to include("completion_rate_7d", "completion_rate_30d", "best_streak")
+  end
+
+  it "returns today overview across habits" do
+    create_habit!(title: "Due", schedule_days: [ Date.current.wday ])
+    create_habit!(title: "Other day", schedule_days: [ (Date.current.wday + 1) % 7 ])
+
+    get "/habits/overview"
+    expect(response).to have_http_status(:ok)
+    body = JSON.parse(response.body)
+    expect(body["due_today"]).to eq(1)
+    expect(body["habits"].map { |row| row["title"] }).to eq([ "Due" ])
+  end
 end

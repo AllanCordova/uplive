@@ -1,6 +1,7 @@
 import { api } from "../lib/api-client";
 import type { HabitGateway } from "./domain/habit-gateway";
 import type { Habit, HabitCheckIn, HabitInput } from "./domain/habit";
+import type { HabitStats, HabitTodayOverview } from "./domain/habit-stats";
 import { HttpHabitGateway } from "./infrastructure/http-habit-gateway";
 
 export type HabitServices = {
@@ -9,6 +10,8 @@ export type HabitServices = {
   updateHabit: (id: number, input: HabitInput) => Promise<Habit>;
   deleteHabit: (id: number) => Promise<void>;
   setCheckIn: (habitId: number, date: string, count: number) => Promise<HabitCheckIn>;
+  getStats: (habitId: number, month?: string) => Promise<HabitStats>;
+  getTodayOverview: () => Promise<HabitTodayOverview>;
 };
 
 export function createHabitServices(
@@ -20,6 +23,8 @@ export function createHabitServices(
     updateHabit: (id, input) => gateway.update(id, input),
     deleteHabit: (id) => gateway.delete(id),
     setCheckIn: (habitId, date, count) => gateway.setCheckIn(habitId, date, count),
+    getStats: (habitId, month) => gateway.getStats(habitId, month),
+    getTodayOverview: () => gateway.getTodayOverview(),
   };
 }
 
