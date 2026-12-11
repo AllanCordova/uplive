@@ -55,4 +55,3 @@ module AuthComposition
     Auth::DeleteAccount.new(users:, sessions:)
   end
 end
-

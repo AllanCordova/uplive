@@ -33,4 +33,3 @@ module Api
     config.middleware.use ActionDispatch::Cookies
   end
 end
-
