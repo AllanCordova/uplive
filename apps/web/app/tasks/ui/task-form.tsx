@@ -1,6 +1,7 @@
 import { Alert, Button, Form, Input, Space } from "antd";
 import { useState } from "react";
-import { taskInputSchema, type TaskInput } from "./schema";
+import { taskInputSchema } from "../domain/task-input-schema";
+import type { TaskInput } from "../domain/task";
 
 type FieldErrors = Partial<Record<keyof TaskInput, string>>;
 

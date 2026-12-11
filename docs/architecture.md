@@ -60,8 +60,11 @@ uplive/
 ├── apps/
 │   ├── api/                 # Ruby on Rails API
 │   │   ├── app/
-│   │   │   ├── controllers/
-│   │   │   ├── models/
+│   │   │   ├── composition/     # Binds use cases to adapters
+│   │   │   ├── controllers/     # HTTP adapters
+│   │   │   ├── domain/tasks/    # Task entities, ports, use cases
+│   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
+│   │   │   ├── models/          # ActiveRecord models
 │   │   │   ├── jobs/
 │   │   │   └── mailers/
 │   │   ├── config/
@@ -73,8 +76,8 @@ uplive/
 │       ├── app/
 │       │   ├── routes/
 │       │   ├── components/      # Shared UI (Paginator, ...)
-│       │   ├── lib/             # Shared clients (Axios instance)
-│       │   ├── tasks/           # Todolist domain UI + API calls
+│       │   ├── lib/             # Shared Axios instance
+│       │   ├── tasks/           # Todolist: domain, application, infrastructure, ui
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       └── public/
 ├── docs/
@@ -95,8 +98,9 @@ uplive/
 | Routing | React Router 8 | File-based routes via Vite |
 | UI kit | Ant Design 5 | CRUD controls, theme tokens, pagination |
 | Layout utilities | Tailwind CSS 4 | Page chrome and spacing around Ant Design |
-| HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; domains import it |
-| Validation | Zod | Form + API response schemas |
+| HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; task HTTP via `HttpTaskGateway` |
+| Validation | Zod | Form input schema in domain; API DTO schema in infrastructure |
+| Design rules (code) | `agents/coding-mode.md` | Dependency inversion: ports, use cases, adapters |
 | Drag and drop | @dnd-kit | Whole-row mouse reorder for tasks |
 | Icons | Ant Design Icons | Edit/delete/drag affordances |
 | Design rules | `agents/design.md` | When to use Ant Design vs Tailwind |
@@ -117,13 +121,16 @@ uplive/
 
 ### Tasks (todolist)
 
-- **Model**: `Task` with required `title`, optional `description`, and `position` for ordering.
+- **Entity**: Task with required `title`, optional `description`, and `position` for ordering.
 - **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder`.
-- **Web**: home route renders the todolist UI under `apps/web/app/tasks`, calling the API via Axios (`VITE_API_URL`), validating with Zod, reordering by whole-row drag and drop, and paginating 25 tasks per page with Ant Design + Tailwind (see `agents/design.md`).
+- **API layers**: `TasksController` (HTTP) → use cases in `app/domain/tasks/` → `Tasks::TaskRepository` → `Tasks::ActiveRecordTaskRepository`. Wired in `TaskComposition`.
+- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. Home route loader and `TaskList` receive services from the composition root.
+- **Web UX**: drag-and-drop reorder, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 
 ## Boundaries
 
-- **Web (`apps/web`)**: UI, client-side routing, and API calls.
-- **API (`apps/api`)**: business logic, persistence, and HTTP endpoints.
+- **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure.
+- **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord stays behind the repository adapter.
 - **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`).
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
+- **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).

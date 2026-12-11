@@ -1,54 +1,66 @@
 class TasksController < ApplicationController
-  before_action :set_task, only: %i[show update destroy]
+  rescue_from Tasks::ValidationError do |error|
+    render json: { errors: error.messages }, status: :unprocessable_content
+  end
+
+  rescue_from Tasks::NotFoundError do |error|
+    render json: { error: error.message }, status: :not_found
+  end
+
+  def initialize(
+    list_tasks: TaskComposition.list_tasks,
+    show_task: TaskComposition.show_task,
+    create_task: TaskComposition.create_task,
+    update_task: TaskComposition.update_task,
+    destroy_task: TaskComposition.destroy_task,
+    destroy_all_tasks: TaskComposition.destroy_all_tasks,
+    reorder_tasks: TaskComposition.reorder_tasks
+  )
+    @list_tasks = list_tasks
+    @show_task = show_task
+    @create_task = create_task
+    @update_task = update_task
+    @destroy_task = destroy_task
+    @destroy_all_tasks = destroy_all_tasks
+    @reorder_tasks = reorder_tasks
+    super()
+  end
 
   def index
-    render json: Task.ordered
+    render json: @list_tasks.call
   end
 
   def show
-    render json: @task
+    render json: @show_task.call(params[:id])
   end
 
   def create
-    task = Task.new(task_params)
-    if task.save
-      render json: task, status: :created
-    else
-      render json: { errors: task.errors.full_messages }, status: :unprocessable_content
-    end
+    task = @create_task.call(**task_attributes)
+    render json: task, status: :created
   end
 
   def update
-    if @task.update(task_params)
-      render json: @task
-    else
-      render json: { errors: @task.errors.full_messages }, status: :unprocessable_content
-    end
+    render json: @update_task.call(params[:id], **task_attributes)
   end
 
   def destroy
-    @task.destroy!
+    @destroy_task.call(params[:id])
     head :no_content
   end
 
   def destroy_all
-    Task.delete_all
+    @destroy_all_tasks.call
     head :no_content
   end
 
   def reorder
     ids = Array(params.require(:ids)).map(&:to_i)
-    Task.reorder!(ids)
-    render json: Task.ordered
+    render json: @reorder_tasks.call(ids)
   end
 
   private
 
-  def set_task
-    @task = Task.find(params[:id])
-  end
-
-  def task_params
-    params.require(:task).permit(:title, :description)
+  def task_attributes
+    params.require(:task).permit(:title, :description).to_h.symbolize_keys
   end
 end

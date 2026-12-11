@@ -24,18 +24,6 @@ RSpec.describe Task, type: :model do
     end
   end
 
-  describe ".reorder!" do
-    it "updates positions to match the given id order" do
-      a = Task.create!(title: "A")
-      b = Task.create!(title: "B")
-      c = Task.create!(title: "C")
-
-      Task.reorder!([ c.id, a.id, b.id ])
-
-      expect(Task.ordered.pluck(:id)).to eq([ c.id, a.id, b.id ])
-    end
-  end
-
   describe "position assignment" do
     it "assigns the next position on create" do
       first = Task.create!(title: "First")
