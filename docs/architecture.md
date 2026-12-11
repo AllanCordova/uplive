@@ -62,7 +62,9 @@ uplive/
 │   │   ├── app/
 │   │   │   ├── composition/     # Binds use cases to adapters
 │   │   │   ├── controllers/     # HTTP adapters
+│   │   │   ├── domain/auth/     # Auth entities, ports, use cases
 │   │   │   ├── domain/tasks/    # Task entities, ports, use cases
+│   │   │   ├── infrastructure/auth/   # User/session repos + mailer adapter
 │   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
 │   │   │   ├── models/          # ActiveRecord models
 │   │   │   ├── jobs/
@@ -74,9 +76,10 @@ uplive/
 │   │   └── test/
 │   └── web/                 # React client
 │       ├── app/
-│       │   ├── routes/
+│       │   ├── routes/          # home + auth pages
+│       │   ├── auth/            # Auth: domain, infrastructure, ui, composition
 │       │   ├── components/      # Shared UI (Paginator, ...)
-│       │   ├── lib/             # Shared Axios instance
+│       │   ├── lib/             # Shared Axios instance (withCredentials)
 │       │   ├── tasks/           # Todolist: domain, application, infrastructure, ui
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       └── public/
