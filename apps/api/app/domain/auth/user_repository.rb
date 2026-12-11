@@ -37,5 +37,10 @@ module Auth
     def change_password!(user_id:, current_password:, password:)
       raise NotImplementedError, "#{self.class}#change_password!"
     end
+
+    def delete!(user_id)
+      raise NotImplementedError, "#{self.class}#delete!"
+    end
   end
 end
+

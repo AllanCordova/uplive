@@ -40,7 +40,7 @@ export function TaskItem({ task, onUpdate, onDelete }: TaskItemProps) {
     <div ref={setNodeRef} style={style}>
       <Card
         size="small"
-        className={isDragging ? "shadow-lg ring-2 ring-[#1677ff]/40" : undefined}
+        className={isDragging ? "shadow-lg ring-2 ring-[#22c55e]/40" : undefined}
         styles={{ body: { padding: 16 } }}
       >
         <div

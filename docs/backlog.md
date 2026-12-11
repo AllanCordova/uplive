@@ -23,7 +23,7 @@ Requirements:
 - Sign up (create account): require name, email, password, and password confirmation (must match).
 - Sign in: email + password only.
 - Email verification: after sign-up, the account must verify email before full access; send a time-limited verification token/link. Unverified users cannot use private domains until verified (or only a limited “verify your email” state).
-- Anti-enumeration: login and forgot-password responses must be generic. Never say whether the email exists or whether the password was wrong specifically (e.g. “Invalid email or password” / “If that email exists, we sent reset instructions”).
+- Anti-enumeration: login and forgot-password responses must be generic. Never say whether the email exists or whether the password was wrong specifically (e.g. login: “Invalid email or password”; forgot-password: always “Password reset email sent”, even when the email is unknown).
 - Password fields (sign up, sign in, reset, change): show a visibility toggle (“eye”) so the user can reveal or hide what they typed.
 - Forgot password: from sign-in, request a reset; send a time-limited reset token/link; set a new password with confirmation.
 - Change password (authenticated): logged-in user can change password (current password + new password + confirmation), in addition to the forgot-password flow.
@@ -31,6 +31,10 @@ Requirements:
 - Authenticated access required for todolist (and future private domains); unauthenticated users are sent to sign-in.
 - Basic password rules: minimum length (at least 8 characters); store only a password digest (never plain text).
 - Email uniqueness at persistence level; sign-up may report validation errors on the form, but login/forgot-password must not leak account existence.
+
+Additional:
+
+- Delete account (authenticated): the signed-in user can permanently delete their account from the profile screen, with a confirmation modal before the delete runs; remove the user, sessions, and clear the auth cookie.
 
 Auth token and storage (decided):
 

@@ -16,4 +16,5 @@ export interface AuthGateway {
   requestPasswordReset(email: string): Promise<string>;
   resetPassword(input: ResetPasswordInput): Promise<User>;
   changePassword(input: ChangePasswordInput): Promise<User>;
+  deleteAccount(): Promise<void>;
 }

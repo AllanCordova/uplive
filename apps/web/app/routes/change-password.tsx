@@ -52,7 +52,11 @@ export default function ChangePasswordRoute() {
   }
 
   return (
-    <AuthShell title="Change password" subtitle="Update your password while signed in.">
+    <AuthShell
+      title="Change password"
+      subtitle="Update your password while signed in."
+      backTo="/profile"
+    >
       <Card>
         <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
           <Form.Item label="Current password" name="current_password">
@@ -76,7 +80,7 @@ export default function ChangePasswordRoute() {
           </Form.Item>
         </Form>
         <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
-          <Link to="/">Back to todolist</Link>
+          <Link to="/forgot-password">Forgot password?</Link>
         </Typography.Paragraph>
       </Card>
     </AuthShell>

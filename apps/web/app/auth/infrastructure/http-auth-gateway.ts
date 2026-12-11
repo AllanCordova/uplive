@@ -55,6 +55,10 @@ export class HttpAuthGateway implements AuthGateway {
     const { data } = await this.http.patch("/password", { password: input });
     return userDtoSchema.parse(data);
   }
+
+  async deleteAccount(): Promise<void> {
+    await this.http.delete("/account");
+  }
 }
 
 function zMessage(data: unknown): string {

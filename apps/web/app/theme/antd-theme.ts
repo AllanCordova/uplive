@@ -5,11 +5,11 @@ import type { ThemeConfig } from "antd";
 // https://ant.design/docs/spec/values
 export const upliveTheme: ThemeConfig = {
   token: {
-    colorPrimary: "#1677ff",
-    colorSuccess: "#52c41a",
+    colorPrimary: "#22c55e",
+    colorSuccess: "#16a34a",
     colorWarning: "#faad14",
     colorError: "#ff4d4f",
-    colorInfo: "#1677ff",
+    colorInfo: "#22c55e",
     colorText: "rgba(0, 0, 0, 0.88)",
     colorTextSecondary: "rgba(0, 0, 0, 0.65)",
     colorBorder: "#d9d9d9",

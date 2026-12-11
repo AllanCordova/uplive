@@ -2,7 +2,7 @@
 
 module Auth
   class RequestPasswordReset
-    GENERIC_SUCCESS = "If that email exists, we sent reset instructions"
+    GENERIC_SUCCESS = "Password reset email sent"
 
     def initialize(users:, mailer:)
       @users = users

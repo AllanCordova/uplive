@@ -102,6 +102,7 @@ uplive/
 | UI kit | Ant Design 5 | CRUD controls, theme tokens, pagination |
 | Layout utilities | Tailwind CSS 4 | Page chrome and spacing around Ant Design |
 | HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; task HTTP via `HttpTaskGateway` |
+| Async server state | TanStack Query | Auth flows such as email verification (`useQuery` / `useMutation`) |
 | Validation | Zod | Form input schema in domain; API DTO schema in infrastructure |
 | Design rules (code) | `agents/coding-mode.md` | Dependency inversion: ports, use cases, adapters |
 | Drag and drop | @dnd-kit | Whole-row mouse reorder for tasks |
@@ -134,7 +135,7 @@ uplive/
 ### Auth (BL-002)
 
 - **Entity**: User (`name`, `email`, password digest) and Session (hashed token, expiry).
-- **API**: sign-up, sign-in, sign-out, `/me`, email verification, forgot/reset/change password.
+- **API**: sign-up, sign-in, sign-out, `/me`, delete account, email verification, forgot/reset/change password.
 - **API layers**: auth controllers → use cases in `app/domain/auth/` → `UserRepository` / `SessionRepository` / `MailerPort` → ActiveRecord and Action Mailer adapters. Wired in `AuthComposition`.
 - **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`.
 - **Web layers**: `app/auth/` with `AuthGateway`, composition root, and UI routes; Axios sends cookies (`withCredentials`).

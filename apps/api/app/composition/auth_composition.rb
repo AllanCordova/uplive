@@ -50,4 +50,9 @@ module AuthComposition
   def change_password
     Auth::ChangePassword.new(users:, sessions:)
   end
+
+  def delete_account
+    Auth::DeleteAccount.new(users:, sessions:)
+  end
 end
+

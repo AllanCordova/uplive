@@ -58,6 +58,7 @@ module Auth
       to_entity(record)
     end
 
+
     def issue_password_reset!(email)
       record = User.find_by(email: email.to_s.strip.downcase)
       return nil unless record
@@ -94,7 +95,13 @@ module Auth
       to_entity(record)
     end
 
+    def delete!(user_id)
+      User.find(user_id).destroy!
+      nil
+    end
+
     private
+
 
     def to_entity(record)
       UserEntity.new(

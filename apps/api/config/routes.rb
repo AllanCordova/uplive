@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "sign_out", to: "sessions#destroy"
   get "me", to: "sessions#me"
+  delete "account", to: "accounts#destroy"
 
   post "email_verification", to: "email_verifications#create"
   post "email_verification/resend", to: "email_verifications#resend"

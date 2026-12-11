@@ -1,6 +1,6 @@
-import { Alert, Button, Card, Form, Input, Typography } from "antd";
+import { Alert, Button, Card, Form, Input } from "antd";
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { authGateway } from "../auth/composition";
 import { resetPasswordSchema } from "../auth/domain/auth-schemas";
 import { AuthShell } from "../auth/ui/auth-shell";
@@ -49,7 +49,11 @@ export default function ResetPasswordRoute() {
   }
 
   return (
-    <AuthShell title="Reset password" subtitle="Choose a new password for your account.">
+    <AuthShell
+      title="Reset password"
+      subtitle="Choose a new password for your account."
+      backTo="/sign-in"
+    >
       <Card>
         <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
           <Form.Item label="New password" name="password">
@@ -69,9 +73,6 @@ export default function ResetPasswordRoute() {
             </Button>
           </Form.Item>
         </Form>
-        <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
-          <Link to="/sign-in">Back to sign in</Link>
-        </Typography.Paragraph>
       </Card>
     </AuthShell>
   );

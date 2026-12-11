@@ -104,7 +104,7 @@ RSpec.describe "Auth", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(JSON.parse(response.body)["message"]).to eq(
-        "If that email exists, we sent reset instructions"
+        "Password reset email sent"
       )
     end
 
@@ -141,4 +141,20 @@ RSpec.describe "Auth", type: :request do
       expect(Session.count).to eq(0)
     end
   end
+
+  describe "DELETE /account" do
+    it "deletes the authenticated user and clears the session" do
+      user = create_user!
+      sign_in_user!(user)
+
+      expect {
+        delete "/account", as: :json
+      }.to change(User, :count).by(-1)
+
+      expect(response).to have_http_status(:no_content)
+      expect(Session.count).to eq(0)
+      expect(User.exists?(user.id)).to be(false)
+    end
+  end
 end
+

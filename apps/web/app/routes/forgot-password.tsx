@@ -1,6 +1,6 @@
-import { Alert, Button, Card, Form, Input, Typography } from "antd";
+import { Alert, Button, Card, Form, Input } from "antd";
 import { useState } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { authGateway } from "../auth/composition";
 import { forgotPasswordSchema } from "../auth/domain/auth-schemas";
 import { AuthShell } from "../auth/ui/auth-shell";
@@ -10,6 +10,7 @@ export function meta() {
 }
 
 export default function ForgotPasswordRoute() {
+  const navigate = useNavigate();
   const [form] = Form.useForm<{ email: string }>();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +38,19 @@ export default function ForgotPasswordRoute() {
     }
   }
 
+  function handleBack() {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate("/sign-in");
+  }
+
   return (
     <AuthShell
       title="Forgot password"
-      subtitle="We will email reset instructions if the account exists."
+      subtitle="Enter your email and we will send a password reset link."
+      onBack={handleBack}
     >
       <Card>
         <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
@@ -59,9 +69,6 @@ export default function ForgotPasswordRoute() {
             </Button>
           </Form.Item>
         </Form>
-        <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
-          <Link to="/sign-in">Back to sign in</Link>
-        </Typography.Paragraph>
       </Card>
     </AuthShell>
   );
