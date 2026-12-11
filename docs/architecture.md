@@ -132,8 +132,8 @@ uplive/
 - **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. `/schedule` loads pending tasks by default; `TaskList` filters/sorts through the gateway.
 - **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
-- **Product direction**: Schedule Planner–style personal planner on web first; same API intended for a future mobile client. See `docs/backlog.md`.
-- **Web shell**: `/` is a home hub (greeting, week strip, today progress, links to Schedule/Habits). Nav: Home · Schedule · Habits (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`.
+- **Product direction**: Life OS on web first — Tasks, Habits, and (planned) Workouts as separate concrete domains; same API intended for a future mobile client. See `docs/backlog.md` (BL-009+).
+- **Web shell**: `/` is a home hub (greeting, week strip, today progress, links to Schedule/Habits). Nav: Home · Schedule · Habits (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`. Workouts nav lands with BL-009.
 
 ### Auth (BL-002)
 

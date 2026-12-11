@@ -1,6 +1,8 @@
 # Backlog
 
-Product direction for the todolist follows common **To-Do List / Schedule Planner** apps (daily planner, habits, reminders, categories, calendar): deepen Tasks and add a Habits tracker on the authenticated web app first. Mobile is out of scope for now; keep the API shape usable later from another client.
+Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), and training (workouts) — without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home) and through optional links (e.g. finishing a workout can complete a habit). Mobile is out of scope for now; keep the API shape usable later from another client.
+
+Research notes for the workouts domain: `reports/Apps de treino bem avaliados.md`.
 
 ## BL-001 — Todolist domain
 
@@ -179,9 +181,92 @@ Requirements:
 
 Status: done (issue [#11](https://github.com/AllanCordova/uplive/issues/11)).
 
+## BL-009 — Workouts domain
+
+Add a **Workouts** domain separate from Tasks and Habits: a gym logbook in the Hevy / Strong sense (not a note page). Training data lives here; habits and tasks never store kg or sets.
+
+Entity (decided direction):
+
+- **Exercise**: stable identity (`name`, measure kind: `weight_reps` | `reps_only` | `duration`), optional muscle/equipment tags later. User-built library first (no giant seeded catalog required in v1).
+- **Routine** (template / “ficha”): named plan (e.g. Push, Full body A) with ordered exercises, target sets, target reps, optional target weight.
+- **Session**: one performed workout on a date, started from a routine (frozen copy) or ad-hoc. Status: in progress | completed | cancelled.
+- **Set**: rows on a session exercise — `weight` (optional), `reps` or `duration`, `completed` flag. History of a finished session is immutable.
+
+API / ownership:
+
+- User-owned; authenticated CRUD for exercises, routines, sessions, and sets.
+- Web area `/workouts` (or equivalent) distinct from Schedule and Habits; home can surface “today’s planned session” later.
+
+Out of scope for BL-009: rest timer UX polish, PRs/charts, weekly planner, AI program generation, video demos, gym check-in (Wellhub), wearables, supersets/RPE.
+
+Status: todo (issue [#17](https://github.com/AllanCordova/uplive/issues/17)).
+
+## BL-010 — Live session logging UX
+
+Make the in-gym loop as fast as top loggers (Hevy / Strong).
+
+Requirements:
+
+- Start a session from a routine; show one exercise at a time (or a compact list that stays thumb-friendly on narrow web).
+- **Previous values** on each set row: last completed numbers for that exercise **in this routine** (read-only hint; empty cells to fill — do not auto-overwrite “not done yet”).
+- Mark set complete → persist weight/reps (or duration) and start a **rest timer** (per exercise or global; adjustable duration).
+- Default unit kg; account preference for lb later is fine.
+- Finish session: immutable history; one prompt — keep routine targets or update routine targets from today’s lifts (Strong-style). Cancel discards in-progress work (or keeps draft — decide at implementation; prefer draft survival across reload in BL-010 if cheap).
+- Draft / reload: in-progress sets and timer state should survive a browser refresh when practical (web-first).
+
+Out of scope: Apple Watch sync, plate calculator, supersets, RPE, video.
+
+Status: todo (issue [#18](https://github.com/AllanCordova/uplive/issues/18)).
+
+## BL-011 — Workout history and personal records
+
+After sessions exist, show progress without a heavy chart library.
+
+Requirements:
+
+- Session history list (by date) and session detail (exercises + sets).
+- Per-exercise personal records (e.g. best weight at a rep count, or best estimated 1RM with a named formula such as Epley, labeled as estimate).
+- Simple volume for a session (sum of weight × reps where applicable).
+- Optional lightweight trends (last N sessions for one exercise) — table or sparkline is enough.
+
+Out of scope: muscle maps, social feed, CSV import/export (later).
+
+Status: todo (issue [#19](https://github.com/AllanCordova/uplive/issues/19)).
+
+## BL-012 — Stable weekly plan and next load
+
+Program like Ladder / Alpha Progression: a **coherent week**, not a daily AI that swaps exercises.
+
+Requirements:
+
+- Assign routines to weekdays (same week strip mental model as home / habits).
+- Home or Workouts “today” card: planned routine for today, start session, or mark rest.
+- Moving a planned day does not rewrite history; missing a day does not silently skip the next routine in a program queue (if a queue exists).
+- **Next load suggestion**: after enough history on a routine exercise, show an editable suggested target weight/reps for the next session (e.g. when top sets hit the top of the rep range). Suggestion never auto-applies to the routine without confirmation; jumps must stay small and editable (avoid JEFIT-style huge jumps).
+- Optional later: ordered program queue of routines (PPL / upper-lower). Can ship week mapping first, queue second, in the same BL if kept small.
+
+Out of scope: regenerating a new exercise list every day, periodization engines, human coach chat, audio coaching.
+
+Status: todo (issue [#20](https://github.com/AllanCordova/uplive/issues/20)).
+
+## BL-013 — Link workouts to habits
+
+Keep domains separate; optionally wire completion.
+
+Requirements:
+
+- A routine or “training” habit link: user picks an existing Habit.
+- Completing a workout session increments that habit’s check-in for the session date once (respect habit `schedule_days` and `target_per_day`). Undoing/cancelling the session reverses the increment when safe.
+- Habits UI never shows loads; Workouts UI owns sets.
+- Extra sessions the same day still log in Workouts; habit only increments once unless `target_per_day` > 1 and product decides otherwise (default: one auto check-in per completed session up to target).
+
+Out of scope: weekly “3× per week” habit goals that ignore weekdays (possible later Habits extension).
+
+Status: todo (issue [#21](https://github.com/AllanCordova/uplive/issues/21)).
+
 ## Future (not scheduled)
 
-Ideas from Schedule Planner apps; do not implement until a backlog ID is opened:
+Ideas; do not implement until a backlog ID is opened:
 
 - Recurring tasks (daily / weekly / monthly / custom rule; series edit vs single occurrence).
 - Subtasks / checklist items under a parent task.
@@ -190,3 +275,6 @@ Ideas from Schedule Planner apps; do not implement until a backlog ID is opened:
 - Notes domain separate from task description.
 - Attachments / links on a task.
 - Native mobile client consuming the same API.
+- Workout supersets, RPE, plate calculator, seeded video library.
+- Wellhub / TotalPass check-in integration; body-composition diary; wearable readiness.
+- CSV export/import for workout history; calendar block export for gym time only.
