@@ -6,8 +6,8 @@ module Tasks
       @repository = repository
     end
 
-    def call(user_id:)
-      @repository.list(user_id:)
+    def call(user_id:, query: ListQuery.new)
+      @repository.list(user_id:, query:)
     end
   end
 end

@@ -19,17 +19,21 @@ function renderForm(
 }
 
 describe("TaskForm", () => {
-  it("submits title and optional description", async () => {
+  it("submits title and optional description with planner defaults", async () => {
     const user = userEvent.setup();
     const { onSubmit } = renderForm();
 
     await user.type(screen.getByPlaceholderText("What needs doing?"), "Buy milk");
-    await user.type(screen.getByPlaceholderText("Notes (optional)"), "2 liters");
+    await user.type(screen.getByPlaceholderText("Optional details"), "2 liters");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(onSubmit).toHaveBeenCalledWith({
       title: "Buy milk",
       description: "2 liters",
+      due_at: null,
+      priority: "none",
+      starred: false,
+      color: "none",
     });
   });
 

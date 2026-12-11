@@ -22,6 +22,22 @@ RSpec.describe Task, type: :model do
       expect(task).not_to be_valid
       expect(task.errors[:user]).to be_present
     end
+
+    it "rejects an invalid priority" do
+      task = Task.new(user:, title: "X", priority: "urgent")
+      expect(task).not_to be_valid
+      expect(task.errors[:priority]).to be_present
+    end
+  end
+
+  describe "completion" do
+    it "sets and clears completed_at with status" do
+      task = Task.create!(user:, title: "Ship", status: "completed")
+      expect(task.completed_at).to be_present
+
+      task.update!(status: "pending")
+      expect(task.completed_at).to be_nil
+    end
   end
 
   describe ".ordered" do

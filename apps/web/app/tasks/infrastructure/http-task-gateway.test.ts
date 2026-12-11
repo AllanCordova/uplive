@@ -7,6 +7,12 @@ const sampleTask = {
   title: "One",
   description: null,
   position: 0,
+  status: "pending" as const,
+  completed_at: null,
+  due_at: null,
+  priority: "none" as const,
+  starred: false,
+  color: "none" as const,
   created_at: "2026-01-01T00:00:00.000Z",
   updated_at: "2026-01-01T00:00:00.000Z",
 };
@@ -21,8 +27,8 @@ describe("HttpTaskGateway", () => {
   it("lists tasks from the API", async () => {
     const get = vi.spyOn(api, "get").mockResolvedValue({ data: [sampleTask] });
 
-    await expect(gateway.list()).resolves.toEqual([sampleTask]);
-    expect(get).toHaveBeenCalledWith("/tasks");
+    await expect(gateway.list({ status: "pending" })).resolves.toEqual([sampleTask]);
+    expect(get).toHaveBeenCalledWith("/tasks", { params: { status: "pending" } });
   });
 
   it("creates a task", async () => {

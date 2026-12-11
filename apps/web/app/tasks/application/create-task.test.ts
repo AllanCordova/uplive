@@ -9,6 +9,12 @@ describe("createCreateTask", () => {
       title: "Buy milk",
       description: null,
       position: 0,
+      status: "pending" as const,
+      completed_at: null,
+      due_at: null,
+      priority: "none" as const,
+      starred: false,
+      color: "none" as const,
       created_at: "2026-01-01T00:00:00.000Z",
       updated_at: "2026-01-01T00:00:00.000Z",
     };

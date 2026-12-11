@@ -69,7 +69,7 @@ Requirements:
 - Position ordering is per user.
 - Deleting a user removes that user's tasks.
 
-Status: todo.
+Status: done.
 
 ## BL-004 — Task planner fields
 
@@ -82,6 +82,7 @@ Entity fields (decided):
 - `due_at`: optional date-time for when the task is scheduled / due (timezone stored as UTC; UI may show local).
 - `priority`: `none` | `low` | `medium` | `high` (default `none`).
 - `starred`: boolean (default false) to pin important tasks for quick filtering.
+- `color`: background tint token for the task card, Google Tasks–style presets: `none` | `red` | `orange` | `yellow` | `green` | `blue` | `purple` | `gray` (default `none`).
 
 Behavior:
 

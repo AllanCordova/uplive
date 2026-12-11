@@ -10,6 +10,12 @@ RSpec.describe Tasks::ReorderTasks do
         title: "B",
         description: nil,
         position: 0,
+        status: "pending",
+        completed_at: nil,
+        due_at: nil,
+        priority: "none",
+        starred: false,
+        color: "none",
         created_at: Time.utc(2026, 1, 1),
         updated_at: Time.utc(2026, 1, 1)
       )

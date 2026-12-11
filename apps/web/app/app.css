@@ -17,3 +17,15 @@ body {
 body {
   min-height: 100vh;
 }
+
+/* Task complete control — always reads as brand green */
+.task-complete-checkbox .ant-checkbox-inner {
+  border-color: #22c55e !important;
+  width: 20px;
+  height: 20px;
+}
+
+.task-complete-checkbox .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #22c55e !important;
+  border-color: #22c55e !important;
+}

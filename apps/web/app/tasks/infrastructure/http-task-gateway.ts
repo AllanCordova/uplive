@@ -1,13 +1,13 @@
 import type { AxiosInstance } from "axios";
 import type { TaskGateway } from "../domain/task-gateway";
-import type { Task, TaskInput } from "../domain/task";
+import type { Task, TaskInput, TaskListQuery } from "../domain/task";
 import { taskDtoSchema, tasksDtoSchema } from "./task-dto-schema";
 
 export class HttpTaskGateway implements TaskGateway {
   constructor(private readonly http: AxiosInstance) {}
 
-  async list(): Promise<Task[]> {
-    const { data } = await this.http.get("/tasks");
+  async list(query: TaskListQuery = {}): Promise<Task[]> {
+    const { data } = await this.http.get("/tasks", { params: query });
     return tasksDtoSchema.parse(data);
   }
 

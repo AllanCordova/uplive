@@ -15,9 +15,9 @@ Commands and tools used to test and standardize code in upLive.
 ### What backend tests check today
 
 - `spec/requests/health_spec.rb`: `GET /up` returns 200 and is documented in Swagger.
-- `spec/models/task_spec.rb`: ActiveRecord validations, per-user ordering/position, and required owner.
-- `spec/tasks/*_spec.rb`: use cases with doubles and ActiveRecord repository behavior scoped by `user_id`.
-- `spec/requests/tasks_spec.rb`: task CRUD + reorder for the signed-in user only (cross-user ids → 404) and OpenAPI docs.
+- `spec/models/task_spec.rb`: ActiveRecord validations, planner enums, completion timestamps, per-user position.
+- `spec/tasks/*_spec.rb`: use cases, `ListQuery`, and repository filters/sort scoped by `user_id`.
+- `spec/requests/tasks_spec.rb`: task CRUD + filters + reorder for the signed-in user (cross-user ids → 404) and OpenAPI docs.
 - `spec/requests/auth_spec.rb`: sign-up/sign-in/sign-out, `/me`, verification, password flows.
 - `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
 - `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths.

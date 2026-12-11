@@ -125,13 +125,12 @@ uplive/
 
 ### Tasks (todolist)
 
-- **Entity (current)**: Task with required `title`, optional `description`, `position` for ordering, and owner `user_id`.
-- **Entity (planned)**: planner fields in backlog BL-004 (`status` / `completed_at`, `due_at`, `priority`, `starred`); categories in BL-005; reminders in BL-006. Recurrence, subtasks, and calendar views stay in “Future” until scheduled.
+- **Entity**: Task with `title`, optional `description`, `position`, owner `user_id`, plus planner fields `status` / `completed_at`, optional `due_at`, `priority`, `starred`, and card `color` (BL-004). Categories (BL-005) and reminders (BL-006) are next; recurrence/subtasks/calendar stay in backlog “Future”.
 - **Ownership**: every task belongs to one user; repository and use-case calls take `user_id` so list/show/create/update/delete/reorder never cross accounts. Position counters are per user.
-- **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder` (session user only). Filters/sort for planner fields land with BL-004.
+- **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder` (session user only). `GET /tasks` accepts `status`, `priority`, `starred`, `due` (`today`|`overdue`), `due_before`, `due_after`, and `sort` (`position`|`due_at`|`priority`|`created_at`) via `Tasks::ListQuery`.
 - **API layers**: `TasksController` (HTTP, passes `current_user.id`) → use cases in `app/domain/tasks/` → `Tasks::TaskRepository` → `Tasks::ActiveRecordTaskRepository`. Wired in `TaskComposition`.
-- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. Home route loader and `TaskList` receive services from the composition root. Ownership is enforced on the API; the client keeps the same task JSON shape.
-- **Web UX**: drag-and-drop reorder, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`). Planner UI (complete, due, priority, star, filters) follows BL-004+.
+- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. Home loads pending tasks by default; `TaskList` filters/sorts through the gateway.
+- **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
 - **Product direction**: Schedule Planner–style personal planner on web first; same API intended for a future mobile client. See `docs/backlog.md`.
 
