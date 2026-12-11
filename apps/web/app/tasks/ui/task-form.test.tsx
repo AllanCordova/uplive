@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../theme/app-providers";
+import { AppProviders } from "../../theme/app-providers";
 import { TaskForm } from "./task-form";
 
 function renderForm(

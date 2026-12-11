@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { taskInputSchema } from "./schema";
+import { taskInputSchema } from "./task-input-schema";
 
 describe("taskInputSchema", () => {
   it("requires a non-empty title", () => {

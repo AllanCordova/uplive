@@ -14,24 +14,19 @@ import {
 } from "@dnd-kit/sortable";
 import { App, Button, Card, Empty, Flex, Typography } from "antd";
 import { useState } from "react";
-import {
-  createTask,
-  deleteAllTasks,
-  deleteTask,
-  reorderTasks,
-  updateTask,
-} from "./api";
-import { Paginator } from "../components/paginator";
+import type { TaskServices } from "../composition";
+import type { Task, TaskInput } from "../domain/task";
+import { Paginator } from "../../components/paginator";
 import { TASKS_PAGE_SIZE } from "./constants";
 import { TaskForm } from "./task-form";
 import { TaskItem } from "./task-item";
-import type { Task, TaskInput } from "./types";
 
 type TaskListProps = {
   initialTasks: Task[];
+  services: TaskServices;
 };
 
-export function TaskList({ initialTasks }: TaskListProps) {
+export function TaskList({ initialTasks, services }: TaskListProps) {
   const { modal, message } = App.useApp();
   const [tasks, setTasks] = useState(initialTasks);
   const [page, setPage] = useState(1);
@@ -46,20 +41,20 @@ export function TaskList({ initialTasks }: TaskListProps) {
   const pageTasks = tasks.slice(pageStart, pageStart + TASKS_PAGE_SIZE);
 
   async function handleCreate(input: TaskInput) {
-    const task = await createTask(input);
+    const task = await services.createTask(input);
     setTasks((current) => [...current, task]);
     setPage(Math.ceil((tasks.length + 1) / TASKS_PAGE_SIZE));
   }
 
   async function handleUpdate(id: number, input: TaskInput) {
-    const updated = await updateTask(id, input);
+    const updated = await services.updateTask(id, input);
     setTasks((current) =>
       current.map((task) => (task.id === id ? updated : task)),
     );
   }
 
   async function handleDelete(id: number) {
-    await deleteTask(id);
+    await services.deleteTask(id);
     setTasks((current) => {
       const next = current.filter((task) => task.id !== id);
       setPage((currentPageValue) =>
@@ -83,7 +78,7 @@ export function TaskList({ initialTasks }: TaskListProps) {
       onOk: async () => {
         setDeletingAll(true);
         try {
-          await deleteAllTasks();
+          await services.deleteAllTasks();
           setTasks([]);
           setPage(1);
           message.success("All tasks deleted");
@@ -110,7 +105,7 @@ export function TaskList({ initialTasks }: TaskListProps) {
     setTasks(reordered);
 
     try {
-      const next = await reorderTasks(reordered.map((task) => task.id));
+      const next = await services.reorderTasks(reordered.map((task) => task.id));
       setTasks(next);
     } catch {
       setTasks(tasks);

@@ -5,18 +5,6 @@ class Task < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
 
-  def self.reorder!(ids)
-    transaction do
-      ids.each_with_index do |id, index|
-        where(id: id).update_all(position: index)
-      end
-    end
-  end
-
-  def as_json(options = {})
-    super(options.merge(only: %i[id title description position created_at updated_at]))
-  end
-
   private
 
   def assign_next_position

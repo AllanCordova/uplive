@@ -3,8 +3,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Card, Modal, Popconfirm, Space, Typography } from "antd";
 import { useState, type PointerEvent } from "react";
+import type { Task, TaskInput } from "../domain/task";
 import { TaskForm } from "./task-form";
-import type { Task, TaskInput } from "./types";
 
 type TaskItemProps = {
   task: Task;

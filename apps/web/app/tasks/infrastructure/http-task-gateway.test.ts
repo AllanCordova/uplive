@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "../lib/api-client";
-import { createTask, deleteAllTasks, listTasks, reorderTasks } from "./api";
+import { api } from "../../lib/api-client";
+import { HttpTaskGateway } from "./http-task-gateway";
 
 const sampleTask = {
   id: 1,
@@ -11,7 +11,9 @@ const sampleTask = {
   updated_at: "2026-01-01T00:00:00.000Z",
 };
 
-describe("tasks api", () => {
+describe("HttpTaskGateway", () => {
+  const gateway = new HttpTaskGateway(api);
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -19,7 +21,7 @@ describe("tasks api", () => {
   it("lists tasks from the API", async () => {
     const get = vi.spyOn(api, "get").mockResolvedValue({ data: [sampleTask] });
 
-    await expect(listTasks()).resolves.toEqual([sampleTask]);
+    await expect(gateway.list()).resolves.toEqual([sampleTask]);
     expect(get).toHaveBeenCalledWith("/tasks");
   });
 
@@ -28,7 +30,7 @@ describe("tasks api", () => {
     const post = vi.spyOn(api, "post").mockResolvedValue({ data: created });
 
     await expect(
-      createTask({ title: "New", description: "Note" }),
+      gateway.create({ title: "New", description: "Note" }),
     ).resolves.toEqual(created);
     expect(post).toHaveBeenCalledWith("/tasks", {
       task: { title: "New", description: "Note" },
@@ -42,14 +44,14 @@ describe("tasks api", () => {
     ];
     const patch = vi.spyOn(api, "patch").mockResolvedValue({ data: ordered });
 
-    await expect(reorderTasks([2, 1])).resolves.toEqual(ordered);
+    await expect(gateway.reorder([2, 1])).resolves.toEqual(ordered);
     expect(patch).toHaveBeenCalledWith("/tasks/reorder", { ids: [2, 1] });
   });
 
   it("deletes all tasks", async () => {
     const del = vi.spyOn(api, "delete").mockResolvedValue({ data: undefined });
 
-    await expect(deleteAllTasks()).resolves.toBeUndefined();
+    await expect(gateway.deleteAll()).resolves.toBeUndefined();
     expect(del).toHaveBeenCalledWith("/tasks/all");
   });
 });

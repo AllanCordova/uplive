@@ -1,7 +1,7 @@
 import { Flex, Spin, Typography } from "antd";
 import type { Route } from "./+types/home";
-import { listTasks } from "../tasks/api";
-import { TaskList } from "../tasks/task-list";
+import { taskServices } from "../tasks/composition";
+import { TaskList } from "../tasks/ui/task-list";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -11,7 +11,7 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export async function clientLoader() {
-  return { tasks: await listTasks() };
+  return { tasks: await taskServices.listTasks() };
 }
 
 export function HydrateFallback() {
@@ -36,7 +36,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           Create, edit, and drag tasks to keep your routine clear and ordered.
         </Typography.Paragraph>
       </Flex>
-      <TaskList initialTasks={loaderData.tasks} />
+      <TaskList initialTasks={loaderData.tasks} services={taskServices} />
     </main>
   );
 }
