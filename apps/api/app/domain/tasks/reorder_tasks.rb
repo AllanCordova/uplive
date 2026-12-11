@@ -6,8 +6,8 @@ module Tasks
       @repository = repository
     end
 
-    def call(ids)
-      @repository.reorder(ids)
+    def call(ids, user_id:)
+      @repository.reorder(ids, user_id:)
     end
   end
 end

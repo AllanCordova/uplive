@@ -6,8 +6,8 @@ module Tasks
       @repository = repository
     end
 
-    def call
-      @repository.delete_all
+    def call(user_id:)
+      @repository.delete_all(user_id:)
     end
   end
 end

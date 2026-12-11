@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe Tasks::ReorderTasks do
-  it "asks the repository to reorder by id list" do
+  it "asks the repository to reorder by id list for the user" do
     ordered = [
       Tasks::TaskEntity.new(
         id: 2,
@@ -15,8 +15,8 @@ RSpec.describe Tasks::ReorderTasks do
       )
     ]
     repository = instance_double(Tasks::ActiveRecordTaskRepository)
-    allow(repository).to receive(:reorder).with([ 2, 1 ]).and_return(ordered)
+    allow(repository).to receive(:reorder).with([ 2, 1 ], user_id: 7).and_return(ordered)
 
-    expect(described_class.new(repository:).call([ 2, 1 ])).to eq(ordered)
+    expect(described_class.new(repository:).call([ 2, 1 ], user_id: 7)).to eq(ordered)
   end
 end

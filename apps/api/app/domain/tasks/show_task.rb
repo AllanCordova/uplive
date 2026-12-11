@@ -6,8 +6,8 @@ module Tasks
       @repository = repository
     end
 
-    def call(id)
-      @repository.find(id)
+    def call(id, user_id:)
+      @repository.find(id, user_id:)
     end
   end
 end

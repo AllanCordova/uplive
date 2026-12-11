@@ -4,49 +4,53 @@ module Tasks
   class ActiveRecordTaskRepository
     include TaskRepository
 
-    def list
-      Task.ordered.map { |record| to_entity(record) }
+    def list(user_id:)
+      scoped(user_id).ordered.map { |record| to_entity(record) }
     end
 
-    def find(id)
-      to_entity(Task.find(id))
+    def find(id, user_id:)
+      to_entity(scoped(user_id).find(id))
     rescue ActiveRecord::RecordNotFound
       raise NotFoundError, "Couldn't find Task with 'id'=#{id}"
     end
 
-    def create(title:, description: nil)
-      record = Task.new(title:, description:)
+    def create(user_id:, title:, description: nil)
+      record = Task.new(user_id:, title:, description:)
       save!(record)
     end
 
-    def update(id, title:, description: nil)
-      record = Task.find(id)
+    def update(id, user_id:, title:, description: nil)
+      record = scoped(user_id).find(id)
       record.assign_attributes(title:, description:)
       save!(record)
     rescue ActiveRecord::RecordNotFound
       raise NotFoundError, "Couldn't find Task with 'id'=#{id}"
     end
 
-    def delete(id)
-      Task.find(id).destroy!
+    def delete(id, user_id:)
+      scoped(user_id).find(id).destroy!
     rescue ActiveRecord::RecordNotFound
       raise NotFoundError, "Couldn't find Task with 'id'=#{id}"
     end
 
-    def delete_all
-      Task.delete_all
+    def delete_all(user_id:)
+      scoped(user_id).delete_all
     end
 
-    def reorder(ids)
+    def reorder(ids, user_id:)
       Task.transaction do
         ids.each_with_index do |id, index|
-          Task.where(id: id).update_all(position: index)
+          scoped(user_id).where(id:).update_all(position: index)
         end
       end
-      list
+      list(user_id:)
     end
 
     private
+
+    def scoped(user_id)
+      Task.where(user_id:)
+    end
 
     def save!(record)
       raise ValidationError, record.errors.full_messages unless record.save
