@@ -1,0 +1,15 @@
+class User < ApplicationRecord
+  has_secure_password
+
+  has_many :sessions, dependent: :destroy
+
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
+  validates :name, presence: true
+  validates :email, presence: true, uniqueness: true
+  validates :password, length: { minimum: 8 }, if: -> { password.present? }
+
+  def email_verified?
+    email_verified_at.present?
+  end
+end
