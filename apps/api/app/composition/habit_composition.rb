@@ -38,4 +38,12 @@ module HabitComposition
   def list_check_ins
     Habits::ListCheckIns.new(repository:)
   end
+
+  def get_habit_stats
+    Habits::GetHabitStats.new(repository:)
+  end
+
+  def get_today_overview
+    Habits::GetTodayOverview.new(repository:)
+  end
 end

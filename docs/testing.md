@@ -22,7 +22,9 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
 - `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths.
 - `spec/habits/streak_calculator_spec.rb`: habit streak pure rules.
-- `spec/requests/habits_spec.rb`: habit CRUD, ownership, check-ins, archive filter.
+- `spec/habits/history_builder_spec.rb`: month day statuses (completed/missed/skipped/pending/upcoming).
+- `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
+- `spec/requests/habits_spec.rb`: habit CRUD, ownership, check-ins, archive filter, stats, overview.
 
 ## Frontend (`apps/web`)
 
@@ -41,6 +43,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
+- `app/habits/domain/habit-stats.test.ts`: habit stats DTO Zod parsing.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 
 ## Suggested local checklist
