@@ -1,4 +1,6 @@
 class TasksController < ApplicationController
+  before_action :require_verified_email!
+
   rescue_from Tasks::ValidationError do |error|
     render json: { errors: error.messages }, status: :unprocessable_content
   end
