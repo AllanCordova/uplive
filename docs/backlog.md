@@ -1,6 +1,6 @@
 # Backlog
 
-Product direction for the todolist follows common **To-Do List / Schedule Planner** apps (daily planner, reminders, categories, calendar): deepen the Task entity and planning UX on the authenticated web app first. Mobile is out of scope for now; keep the API shape usable later from another client.
+Product direction for the todolist follows common **To-Do List / Schedule Planner** apps (daily planner, habits, reminders, categories, calendar): deepen Tasks and add a Habits tracker on the authenticated web app first. Mobile is out of scope for now; keep the API shape usable later from another client.
 
 ## BL-001 — Todolist domain
 
@@ -94,7 +94,7 @@ Behavior:
 
 Out of scope for BL-004 (see later items): categories, reminders/notifications, recurrence, subtasks, calendar UI, attachments.
 
-Status: todo.
+Status: done.
 
 ## BL-005 — Task categories
 
@@ -123,6 +123,62 @@ Requirements:
 
 Status: todo.
 
+## BL-007 — Habits domain
+
+Add a Habits tracker alongside tasks, as in Schedule Planner / habit-builder apps. Habits are repeating routines (not one-off tasks): the user checks them off on scheduled days and builds consistency.
+
+Entity (decided):
+
+- Habit belongs to one user (`user_id`).
+- `title` (required), optional `description`.
+- `color`: same tint tokens as tasks (`none` | `red` | `orange` | `yellow` | `green` | `blue` | `purple` | `gray`), default `none`.
+- `schedule_days`: which weekdays the habit is due (subset of Mon–Sun; at least one day). Stored in a clear API shape (e.g. array of `0`–`6` or named days — decide at implementation).
+- `archived`: boolean (default false). Archived habits leave the active list but keep history.
+- `position` for manual order in the active list.
+- Optional `target_per_day` integer >= 1 (default 1) for countable habits (e.g. drink water 8 times); v1 may treat most habits as binary (0/1) and still allow `target_per_day` for later measurable habits.
+
+Check-ins (decided):
+
+- A habit check-in is scoped to a calendar day in the user’s local date (API accepts `date` as `YYYY-MM-DD`).
+- Recording progress for a day creates or updates a check-in: `count` from 0 to `target_per_day` (binary habits use 0/1).
+- Completing a day means `count >= target_per_day`.
+- User can toggle or adjust today’s (and past) check-ins; future dates are not required in v1 (allow or forbid — prefer allow only today and past).
+
+Streaks (decided for v1):
+
+- Compute current streak from consecutive scheduled days with a completed check-in ending at today (or yesterday if today is not scheduled).
+- Expose `current_streak` (and optionally `best_streak`) on habit show/list payloads; recalculate in the domain, do not trust the client.
+
+API / access:
+
+- Authenticated, email-verified only; all operations scoped to `current_user`.
+- CRUD habits; list active (and optionally include archived via query).
+- Endpoints to set check-in for a habit+date and to fetch check-ins for a date range (e.g. current week).
+- Deleting a user removes their habits and check-ins. Deleting a habit removes its check-ins.
+
+Web UX (decided direction):
+
+- Separate Habits area (route or clear section), not mixed into the task list as fake tasks.
+- Today view: habits scheduled for today with a green complete control (and stepper if `target_per_day` > 1).
+- Show current streak on each habit row.
+
+Out of scope for BL-007: habit reminder notifications, charts/analytics UI, timers, health sync, “quit” trackers, sharing habits with tasks categories (may link later).
+
+Status: todo (issue [#10](https://github.com/AllanCordova/uplive/issues/10)).
+
+## BL-008 — Habit history and stats
+
+Extend habits with progress visibility after BL-007 exists.
+
+Requirements:
+
+- Habit detail (or panel) shows a simple history: which scheduled days in a month were completed / missed / skipped.
+- Summary stats: completion rate over the last 7 and 30 days, current streak, best streak.
+- API returns aggregates for a habit (and optionally a lightweight “today overview” across habits: due today, completed today).
+- No heavy chart library required in v1; a calendar heatmap or week strip is enough.
+
+Status: todo (issue [#11](https://github.com/AllanCordova/uplive/issues/11)).
+
 ## Future (not scheduled)
 
 Ideas from Schedule Planner apps; do not implement until a backlog ID is opened:
@@ -130,6 +186,7 @@ Ideas from Schedule Planner apps; do not implement until a backlog ID is opened:
 - Recurring tasks (daily / weekly / monthly / custom rule; series edit vs single occurrence).
 - Subtasks / checklist items under a parent task.
 - Calendar views (day / week / month) on the web client driven by `due_at`.
+- Habit reminders / multiple times per day (reuse reminder channel from BL-006 when practical).
 - Notes domain separate from task description.
 - Attachments / links on a task.
 - Native mobile client consuming the same API.
