@@ -1,4 +1,6 @@
 class Task < ApplicationRecord
+  belongs_to :user
+
   validates :title, presence: true
 
   before_create :assign_next_position
@@ -8,6 +10,6 @@ class Task < ApplicationRecord
   private
 
   def assign_next_position
-    self.position = (Task.maximum(:position) || -1) + 1
+    self.position = (Task.where(user_id: user_id).maximum(:position) || -1) + 1
   end
 end

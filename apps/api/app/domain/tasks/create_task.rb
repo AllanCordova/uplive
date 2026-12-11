@@ -6,8 +6,8 @@ module Tasks
       @repository = repository
     end
 
-    def call(title:, description: nil)
-      @repository.create(title:, description:)
+    def call(user_id:, title:, description: nil)
+      @repository.create(user_id:, title:, description:)
     end
   end
 end

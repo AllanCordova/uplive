@@ -16,9 +16,9 @@ TASK_SCHEMA = {
 }.freeze
 
 RSpec.describe "Tasks", type: :request do
-  before do
-    sign_in_user!(create_user!)
-  end
+  let!(:current_user) { create_user! }
+
+  before { sign_in_user!(current_user) }
 
   path "/tasks" do
     get "List tasks" do
@@ -29,7 +29,9 @@ RSpec.describe "Tasks", type: :request do
         schema type: :array, items: TASK_SCHEMA
 
         before do
-          Task.create!(title: "One", description: "First task")
+          Task.create!(user: current_user, title: "One", description: "First task")
+          other = create_user!(email: "other@example.com")
+          Task.create!(user: other, title: "Hidden")
         end
 
         run_test! do |response|
@@ -66,6 +68,7 @@ RSpec.describe "Tasks", type: :request do
           body = JSON.parse(response.body)
           expect(body["title"]).to eq("Write tests")
           expect(body["description"]).to eq("Cover CRUD")
+          expect(Task.find(body["id"]).user_id).to eq(current_user.id)
         end
       end
 
@@ -88,7 +91,7 @@ RSpec.describe "Tasks", type: :request do
       produces "application/json"
 
       response "200", "task found" do
-        let(:existing) { Task.create!(title: "Shown") }
+        let(:existing) { Task.create!(user: current_user, title: "Shown") }
         let(:id) { existing.id }
 
         run_test! do |response|
@@ -98,6 +101,16 @@ RSpec.describe "Tasks", type: :request do
 
       response "404", "task missing" do
         let(:id) { 0 }
+
+        run_test!
+      end
+
+      response "404", "another user's task" do
+        let(:existing) do
+          other = create_user!(email: "owner@example.com")
+          Task.create!(user: other, title: "Private")
+        end
+        let(:id) { existing.id }
 
         run_test!
       end
@@ -121,7 +134,7 @@ RSpec.describe "Tasks", type: :request do
       }
 
       response "200", "task updated" do
-        let(:existing) { Task.create!(title: "Old") }
+        let(:existing) { Task.create!(user: current_user, title: "Old") }
         let(:id) { existing.id }
         let(:task) { { task: { title: "New", description: "Updated" } } }
 
@@ -137,7 +150,7 @@ RSpec.describe "Tasks", type: :request do
       tags "Tasks"
 
       response "204", "task deleted" do
-        let(:existing) { Task.create!(title: "Gone") }
+        let(:existing) { Task.create!(user: current_user, title: "Gone") }
         let(:id) { existing.id }
 
         run_test! do
@@ -161,8 +174,8 @@ RSpec.describe "Tasks", type: :request do
       }
 
       response "200", "tasks reordered" do
-        let!(:first) { Task.create!(title: "First") }
-        let!(:second) { Task.create!(title: "Second") }
+        let!(:first) { Task.create!(user: current_user, title: "First") }
+        let!(:second) { Task.create!(user: current_user, title: "Second") }
         let(:payload) { { ids: [ second.id, first.id ] } }
 
         run_test! do |response|
@@ -179,12 +192,15 @@ RSpec.describe "Tasks", type: :request do
 
       response "204", "all tasks deleted" do
         before do
-          Task.create!(title: "One")
-          Task.create!(title: "Two")
+          Task.create!(user: current_user, title: "One")
+          Task.create!(user: current_user, title: "Two")
+          other = create_user!(email: "keep@example.com")
+          Task.create!(user: other, title: "Keep")
         end
 
         run_test! do
-          expect(Task.count).to eq(0)
+          expect(Task.where(user: current_user).count).to eq(0)
+          expect(Task.where.not(user: current_user).count).to eq(1)
         end
       end
     end

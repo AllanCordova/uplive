@@ -29,35 +29,35 @@ class TasksController < ApplicationController
   end
 
   def index
-    render json: @list_tasks.call
+    render json: @list_tasks.call(user_id: current_user.id)
   end
 
   def show
-    render json: @show_task.call(params[:id])
+    render json: @show_task.call(params[:id], user_id: current_user.id)
   end
 
   def create
-    task = @create_task.call(**task_attributes)
+    task = @create_task.call(user_id: current_user.id, **task_attributes)
     render json: task, status: :created
   end
 
   def update
-    render json: @update_task.call(params[:id], **task_attributes)
+    render json: @update_task.call(params[:id], user_id: current_user.id, **task_attributes)
   end
 
   def destroy
-    @destroy_task.call(params[:id])
+    @destroy_task.call(params[:id], user_id: current_user.id)
     head :no_content
   end
 
   def destroy_all
-    @destroy_all_tasks.call
+    @destroy_all_tasks.call(user_id: current_user.id)
     head :no_content
   end
 
   def reorder
     ids = Array(params.require(:ids)).map(&:to_i)
-    render json: @reorder_tasks.call(ids)
+    render json: @reorder_tasks.call(ids, user_id: current_user.id)
   end
 
   private
