@@ -10,9 +10,35 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_194500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_200100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "habit_check_ins", force: :cascade do |t|
+    t.bigint "habit_id", null: false
+    t.date "occurred_on", null: false
+    t.integer "count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["habit_id", "occurred_on"], name: "index_habit_check_ins_on_habit_id_and_occurred_on", unique: true
+    t.index ["habit_id"], name: "index_habit_check_ins_on_habit_id"
+  end
+
+  create_table "habits", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "color", default: "none", null: false
+    t.integer "schedule_days", default: [], null: false, array: true
+    t.boolean "archived", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "target_per_day", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "archived"], name: "index_habits_on_user_id_and_archived"
+    t.index ["user_id", "position"], name: "index_habits_on_user_id_and_position"
+    t.index ["user_id"], name: "index_habits_on_user_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -59,6 +85,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_194500) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "habit_check_ins", "habits"
+  add_foreign_key "habits", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "tasks", "users"
 end
