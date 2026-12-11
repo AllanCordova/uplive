@@ -147,6 +147,11 @@ uplive/
 
 - Tasks are private to the signed-in user. See backlog BL-003.
 
+### Habits (planned — BL-007 / BL-008)
+
+- Separate domain from Tasks: repeating routines with weekday schedule, per-day check-ins, and streaks (Schedule Planner–style habit tracker).
+- User-owned; authenticated API; web gets a Habits area distinct from the todolist. Stats/history land in BL-008. Requirements live in `docs/backlog.md`.
+
 ## Boundaries
 
 - **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
