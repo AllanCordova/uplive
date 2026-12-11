@@ -1,8 +1,8 @@
 class SessionsController < ApplicationController
   def initialize(
-    sign_in: AuthComposition.sign_in,
-    sign_out: AuthComposition.sign_out,
-    show_current_user: AuthComposition.show_current_user
+    sign_in: ::AuthComposition.sign_in,
+    sign_out: ::AuthComposition.sign_out,
+    show_current_user: ::AuthComposition.show_current_user
   )
     @sign_in = sign_in
     @sign_out = sign_out

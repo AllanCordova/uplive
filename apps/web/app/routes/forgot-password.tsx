@@ -47,11 +47,17 @@ export default function ForgotPasswordRoute() {
           <Form.Item label="Email" name="email">
             <Input autoComplete="email" />
           </Form.Item>
-          {error && <Alert className="mb-4" type="error" showIcon message={error} />}
-          {message && <Alert className="mb-4" type="success" showIcon message={message} />}
-          <Button type="primary" htmlType="submit" loading={pending} block>
-            Send reset link
-          </Button>
+          {(error || message) && (
+            <Form.Item>
+              {error && <Alert type="error" showIcon message={error} />}
+              {message && <Alert type="success" showIcon message={message} />}
+            </Form.Item>
+          )}
+          <Form.Item className="!mb-0">
+            <Button type="primary" htmlType="submit" loading={pending} block>
+              Send reset link
+            </Button>
+          </Form.Item>
         </Form>
         <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
           <Link to="/sign-in">Back to sign in</Link>

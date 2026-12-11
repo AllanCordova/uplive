@@ -6,15 +6,15 @@ module AuthenticatesRequests
   SESSION_COOKIE = "uplive_session"
 
   included do
-    rescue_from Auth::UnauthorizedError do |error|
+    rescue_from ::Auth::UnauthorizedError do |error|
       render json: { error: error.message }, status: :unauthorized
     end
 
-    rescue_from Auth::ForbiddenError do |error|
+    rescue_from ::Auth::ForbiddenError do |error|
       render json: { error: error.message }, status: :forbidden
     end
 
-    rescue_from Auth::ValidationError do |error|
+    rescue_from ::Auth::ValidationError do |error|
       render json: { errors: error.messages }, status: :unprocessable_content
     end
   end
@@ -26,7 +26,7 @@ module AuthenticatesRequests
   end
 
   def current_user
-    @current_user ||= AuthComposition.show_current_user.call(raw_token: session_token)
+    @current_user ||= ::AuthComposition.show_current_user.call(raw_token: session_token)
   end
 
   def require_authentication!
@@ -35,7 +35,7 @@ module AuthenticatesRequests
 
   def require_verified_email!
     user = require_authentication!
-    raise Auth::ForbiddenError unless user.email_verified
+    raise ::Auth::ForbiddenError unless user.email_verified
 
     user
   end

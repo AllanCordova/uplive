@@ -1,7 +1,7 @@
 class PasswordResetsController < ApplicationController
   def initialize(
-    request_password_reset: AuthComposition.request_password_reset,
-    reset_password: AuthComposition.reset_password
+    request_password_reset: ::AuthComposition.request_password_reset,
+    reset_password: ::AuthComposition.reset_password
   )
     @request_password_reset = request_password_reset
     @reset_password = reset_password

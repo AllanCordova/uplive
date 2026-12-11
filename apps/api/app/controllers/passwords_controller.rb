@@ -1,5 +1,5 @@
 class PasswordsController < ApplicationController
-  def initialize(change_password: AuthComposition.change_password)
+  def initialize(change_password: ::AuthComposition.change_password)
     @change_password = change_password
     super()
   end

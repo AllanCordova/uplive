@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Typography } from "antd";
+import { Alert, Button, Card, Flex, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { authGateway } from "../auth/composition";
@@ -57,18 +57,20 @@ export default function VerifyEmailRoute() {
       subtitle="Confirm your address before using the todolist."
     >
       <Card>
-        {error && <Alert className="mb-4" type="error" showIcon message={error} />}
-        {message && <Alert className="mb-4" type="success" showIcon message={message} />}
-        <Typography.Paragraph type="secondary">
-          We sent a verification link to your email. Open it to continue, or resend
-          the message.
-        </Typography.Paragraph>
-        <Button type="primary" loading={pending} onClick={resend} block>
-          Resend verification email
-        </Button>
-        <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
-          <Link to="/sign-in">Back to sign in</Link>
-        </Typography.Paragraph>
+        <Flex vertical gap={24}>
+          {error && <Alert type="error" showIcon message={error} />}
+          {message && <Alert type="success" showIcon message={message} />}
+          <Typography.Paragraph type="secondary" className="!mb-0">
+            We sent a verification link to your email. Open it to continue, or resend
+            the message.
+          </Typography.Paragraph>
+          <Button type="primary" loading={pending} onClick={resend} block>
+            Resend verification email
+          </Button>
+          <Typography.Paragraph className="!mb-0" type="secondary">
+            <Link to="/sign-in">Back to sign in</Link>
+          </Typography.Paragraph>
+        </Flex>
       </Card>
     </AuthShell>
   );

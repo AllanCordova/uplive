@@ -50,10 +50,16 @@ export default function SignInRoute() {
           <Form.Item label="Password" name="password">
             <Input.Password autoComplete="current-password" />
           </Form.Item>
-          {error && <Alert className="mb-4" type="error" showIcon message={error} />}
-          <Button type="primary" htmlType="submit" loading={pending} block>
-            Sign in
-          </Button>
+          {error && (
+            <Form.Item>
+              <Alert type="error" showIcon message={error} />
+            </Form.Item>
+          )}
+          <Form.Item className="!mb-0">
+            <Button type="primary" htmlType="submit" loading={pending} block>
+              Sign in
+            </Button>
+          </Form.Item>
         </Form>
         <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
           <Link to="/forgot-password">Forgot password?</Link>

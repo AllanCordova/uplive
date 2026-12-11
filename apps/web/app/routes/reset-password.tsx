@@ -58,10 +58,16 @@ export default function ResetPasswordRoute() {
           <Form.Item label="Confirm password" name="password_confirmation">
             <Input.Password autoComplete="new-password" />
           </Form.Item>
-          {error && <Alert className="mb-4" type="error" showIcon message={error} />}
-          <Button type="primary" htmlType="submit" loading={pending} block>
-            Update password
-          </Button>
+          {error && (
+            <Form.Item>
+              <Alert type="error" showIcon message={error} />
+            </Form.Item>
+          )}
+          <Form.Item className="!mb-0">
+            <Button type="primary" htmlType="submit" loading={pending} block>
+              Update password
+            </Button>
+          </Form.Item>
         </Form>
         <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
           <Link to="/sign-in">Back to sign in</Link>

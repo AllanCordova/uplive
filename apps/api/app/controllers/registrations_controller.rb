@@ -1,5 +1,5 @@
 class RegistrationsController < ApplicationController
-  def initialize(sign_up: AuthComposition.sign_up)
+  def initialize(sign_up: ::AuthComposition.sign_up)
     @sign_up = sign_up
     super()
   end
