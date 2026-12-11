@@ -1,0 +1,62 @@
+import { Alert, Button, Card, Form, Input, Typography } from "antd";
+import { useState } from "react";
+import { Link } from "react-router";
+import { authGateway } from "../auth/composition";
+import { forgotPasswordSchema } from "../auth/domain/auth-schemas";
+import { AuthShell } from "../auth/ui/auth-shell";
+
+export function meta() {
+  return [{ title: "upLive — Forgot password" }];
+}
+
+export default function ForgotPasswordRoute() {
+  const [form] = Form.useForm<{ email: string }>();
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleFinish(values: { email: string }) {
+    setError(null);
+    setMessage(null);
+    const parsed = forgotPasswordSchema.safeParse(values);
+    if (!parsed.success) {
+      form.setFields([
+        { name: "email", errors: [parsed.error.issues[0]?.message ?? "Invalid email"] },
+      ]);
+      return;
+    }
+
+    setPending(true);
+    try {
+      const text = await authGateway.requestPasswordReset(parsed.data.email);
+      setMessage(text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Request failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <AuthShell
+      title="Forgot password"
+      subtitle="We will email reset instructions if the account exists."
+    >
+      <Card>
+        <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
+          <Form.Item label="Email" name="email">
+            <Input autoComplete="email" />
+          </Form.Item>
+          {error && <Alert className="mb-4" type="error" showIcon message={error} />}
+          {message && <Alert className="mb-4" type="success" showIcon message={message} />}
+          <Button type="primary" htmlType="submit" loading={pending} block>
+            Send reset link
+          </Button>
+        </Form>
+        <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
+          <Link to="/sign-in">Back to sign in</Link>
+        </Typography.Paragraph>
+      </Card>
+    </AuthShell>
+  );
+}
