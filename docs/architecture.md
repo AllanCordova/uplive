@@ -126,11 +126,21 @@ uplive/
 - **API layers**: `TasksController` (HTTP) → use cases in `app/domain/tasks/` → `Tasks::TaskRepository` → `Tasks::ActiveRecordTaskRepository`. Wired in `TaskComposition`.
 - **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. Home route loader and `TaskList` receive services from the composition root.
 - **Web UX**: drag-and-drop reorder, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
+- **Access**: requires an authenticated, email-verified session (see Auth).
+
+### Auth (BL-002)
+
+- **Entity**: User (`name`, `email`, password digest) and Session (hashed token, expiry).
+- **API**: sign-up, sign-in, sign-out, `/me`, email verification, forgot/reset/change password.
+- **API layers**: auth controllers → use cases in `app/domain/auth/` → `UserRepository` / `SessionRepository` / `MailerPort` → ActiveRecord and Action Mailer adapters. Wired in `AuthComposition`.
+- **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`.
+- **Web layers**: `app/auth/` with `AuthGateway`, composition root, and UI routes; Axios sends cookies (`withCredentials`).
+- **Backlog**: requirements in `docs/backlog.md` (BL-002), issue [#3](https://github.com/AllanCordova/uplive/issues/3).
 
 ## Boundaries
 
-- **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure.
-- **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord stays behind the repository adapter.
+- **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
+- **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord and mailers stay behind adapters.
 - **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`).
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
 - **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).
