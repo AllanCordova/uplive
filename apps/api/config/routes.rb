@@ -23,4 +23,11 @@ Rails.application.routes.draw do
       delete :all, action: :destroy_all
     end
   end
+
+  resources :habits, only: %i[index show create update destroy] do
+    collection do
+      patch :reorder
+    end
+    resources :check_ins, only: %i[index update], controller: "habit_check_ins"
+  end
 end

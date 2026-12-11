@@ -164,7 +164,7 @@ Web UX (decided direction):
 
 Out of scope for BL-007: habit reminder notifications, charts/analytics UI, timers, health sync, “quit” trackers, sharing habits with tasks categories (may link later).
 
-Status: todo (issue [#10](https://github.com/AllanCordova/uplive/issues/10)).
+Status: in progress (issue [#10](https://github.com/AllanCordova/uplive/issues/10)).
 
 ## BL-008 — Habit history and stats
 

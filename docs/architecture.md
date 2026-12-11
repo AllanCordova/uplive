@@ -129,10 +129,11 @@ uplive/
 - **Ownership**: every task belongs to one user; repository and use-case calls take `user_id` so list/show/create/update/delete/reorder never cross accounts. Position counters are per user.
 - **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder` (session user only). `GET /tasks` accepts `status`, `priority`, `starred`, `due` (`today`|`overdue`), `due_before`, `due_after`, and `sort` (`position`|`due_at`|`priority`|`created_at`) via `Tasks::ListQuery`.
 - **API layers**: `TasksController` (HTTP, passes `current_user.id`) → use cases in `app/domain/tasks/` → `Tasks::TaskRepository` → `Tasks::ActiveRecordTaskRepository`. Wired in `TaskComposition`.
-- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. Home loads pending tasks by default; `TaskList` filters/sorts through the gateway.
+- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. `/schedule` loads pending tasks by default; `TaskList` filters/sorts through the gateway.
 - **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
 - **Product direction**: Schedule Planner–style personal planner on web first; same API intended for a future mobile client. See `docs/backlog.md`.
+- **Web shell**: `/` is a home hub (greeting, week strip, today progress, links to Schedule/Habits). Nav: Home · Schedule · Habits (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`.
 
 ### Auth (BL-002)
 
@@ -147,10 +148,12 @@ uplive/
 
 - Tasks are private to the signed-in user. See backlog BL-003.
 
-### Habits (planned — BL-007 / BL-008)
+### Habits (BL-007)
 
-- Separate domain from Tasks: repeating routines with weekday schedule, per-day check-ins, and streaks (Schedule Planner–style habit tracker).
-- User-owned; authenticated API; web gets a Habits area distinct from the todolist. Stats/history land in BL-008. Requirements live in `docs/backlog.md`.
+- **Entity**: Habit (`title`, optional `description`, `color`, `schedule_days` 0–6, `target_per_day`, `archived`, `position`) and HabitCheckIn (`occurred_on`, `count`).
+- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned.
+- **API**: `GET/POST /habits`, `GET/PATCH/DELETE /habits/:id`, `PATCH /habits/reorder`, `PUT /habits/:id/check_ins/:date`, `GET /habits/:id/check_ins?from&to`. Wired in `HabitComposition`.
+- **Web**: `/habits` with `HabitGateway` / `habitServices`; home hub surfaces today’s habits. Stats/history UI is BL-008.
 
 ## Boundaries
 

@@ -1,0 +1,48 @@
+type UpliveLogoProps = {
+  className?: string;
+  size?: number;
+  showWordmark?: boolean;
+};
+
+/** Brand mark: light-blue tile, upward arrow + life pulse. */
+export function UpliveLogo({
+  className = "",
+  size = 28,
+  showWordmark = true,
+}: UpliveLogoProps) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden={showWordmark ? true : undefined}
+        role={showWordmark ? undefined : "img"}
+        aria-label={showWordmark ? undefined : "upLive"}
+      >
+        <rect width="32" height="32" rx="9" fill="#69b1ff" />
+        <path
+          d="M16 23.5V11.2M16 11.2l-4.2 4.2M16 11.2l4.2 4.2"
+          stroke="#fff"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8.5 18.2h3.2l1.4-2.8 1.8 4.4 1.4-2.8h3.2"
+          stroke="#fff"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {showWordmark ? (
+        <span className="text-[15px] font-semibold tracking-tight text-[rgba(0,0,0,0.88)]">
+          up<span className="text-[#69b1ff]">Live</span>
+        </span>
+      ) : null}
+    </span>
+  );
+}
