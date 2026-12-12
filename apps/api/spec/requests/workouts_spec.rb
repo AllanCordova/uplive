@@ -51,6 +51,32 @@ RSpec.describe "Workouts", type: :request do
     expect(body.count { |row| row["activity_kind"] == "sport" }).to eq(10)
     running = body.find { |row| row["name"] == "Running" }
     expect(running["measure_kind"]).to eq("intensity_duration")
+    expect(running["gif_url"]).to include("running.gif")
+    cycling = body.find { |row| row["name"] == "Cycling" }
+    expect(cycling["gif_url"]).to include("stationary-bike.gif")
+    soccer = body.find { |row| row["name"] == "Soccer" }
+    expect(soccer["gif_url"]).to be_nil
+    strength_and_cardio = body.select { |row| %w[strength cardio].include?(row["activity_kind"]) }
+    expect(strength_and_cardio.all? { |row| row["gif_url"].to_s.include?("open-exercises-dataset") }).to be(true)
+  end
+
+  it "replaces an off-pattern demo gif on the next exercise list" do
+    get "/exercises"
+    cycling = Exercise.find_by!(user: current_user, name: "Cycling")
+    cycling.update!(gif_url: "https://upload.wikimedia.org/wikipedia/commons/c/c0/Biker_Animation.gif")
+
+    get "/exercises"
+    listed = JSON.parse(response.body).find { |row| row["name"] == "Cycling" }
+    expect(listed["gif_url"]).to include("stationary-bike.gif")
+  end
+
+  it "fills a missing demo gif for a known custom exercise name" do
+    exercise = Exercise.create!(user: current_user, name: "Hammer Curl", measure_kind: "weight_reps")
+    expect(exercise.gif_url).to be_nil
+
+    get "/exercises"
+    filled = JSON.parse(response.body).find { |row| row["name"] == "Hammer Curl" }
+    expect(filled["gif_url"]).to include("dumbbell-hammer-curl.gif")
   end
 
   it "logs cardio with intensity and time and syncs the routine on finish" do
@@ -190,6 +216,7 @@ RSpec.describe "Workouts", type: :request do
     RoutineExercise.create!(routine:, exercise:, position: 0, target_sets: 1, target_reps: 8)
     post "/workout_sessions", params: { routine_id: routine.id }, as: :json
     expect(response).to have_http_status(:created)
+    WorkoutRestDay.create!(user: current_user, occurred_on: Date.current)
 
     delete "/account", as: :json
     expect(response).to have_http_status(:no_content)

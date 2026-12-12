@@ -109,5 +109,31 @@ module Workouts
     def by_name
       entries.index_by { |entry| entry[:name] }
     end
+
+    ALIASES = {
+      "Barbell Curl" => "barbell-curl",
+      "Cable Lateral Raise" => "cable-lateral-raise",
+      "Dip" => "triceps-dip",
+      "Dumbbell Shoulder Press" => "dumbbell-shoulder-press",
+      "Hammer Curl" => "dumbbell-hammer-curl",
+      "Incline Press UX" => "dumbbell-incline-bench-press",
+      "Leg Extension" => "leg-extension",
+      "Overhead Triceps Extension" => "dumbbell-overhead-triceps-extension",
+      "Seated Cable Row" => "cable-seated-row",
+      "Seated Calf Raise" => "seated-calf-raise",
+      "Skull Crusher" => "barbell-lying-triceps-extension",
+      "Wrist Curl" => "dumbbell-wrist-curl"
+    }.freeze
+
+    def gif_for(name)
+      key = name.to_s.strip
+      by_name.dig(key, :gif_url) || gif_url_for(ALIASES[key])
+    end
+
+    def gif_url_for(slug)
+      return if slug.blank?
+
+      "#{GIF_BASE}/#{slug}.gif"
+    end
   end
 end

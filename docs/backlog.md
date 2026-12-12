@@ -247,7 +247,7 @@ Requirements:
 
 Out of scope: regenerating a new exercise list every day, periodization engines, human coach chat, audio coaching.
 
-Status: todo (issue [#20](https://github.com/AllanCordova/uplive/issues/20)).
+Status: in progress (issue [#20](https://github.com/AllanCordova/uplive/issues/20)).
 
 ## BL-013 — Link workouts to habits
 

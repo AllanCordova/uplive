@@ -8,6 +8,7 @@ module Workouts
     def ensure_for!(user_id:)
       if Exercise.where(user_id:).exists?
         fill_missing_gifs!(user_id:)
+        replace_off_pattern_gifs!(user_id:)
         insert_missing!(user_id:)
       else
         StarterCatalog.entries.each { |entry| Exercise.create!(user_id:, **entry) }
@@ -15,10 +16,15 @@ module Workouts
     end
 
     def fill_missing_gifs!(user_id:)
-      catalog = StarterCatalog.by_name
       Exercise.where(user_id:, gif_url: [ nil, "" ]).find_each do |exercise|
-        gif_url = catalog.dig(exercise.name, :gif_url)
+        gif_url = StarterCatalog.gif_for(exercise.name)
         exercise.update!(gif_url:) if gif_url.present?
+      end
+    end
+
+    def replace_off_pattern_gifs!(user_id:)
+      Exercise.where(user_id:).where("gif_url LIKE ?", "%wikimedia.org%").find_each do |exercise|
+        exercise.update!(gif_url: StarterCatalog.gif_for(exercise.name))
       end
     end
 

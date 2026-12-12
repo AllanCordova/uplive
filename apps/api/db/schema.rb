@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_113000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_143000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -158,6 +158,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_113000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "workout_rest_days", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "occurred_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "occurred_on"], name: "index_workout_rest_days_on_user_id_and_occurred_on", unique: true
+    t.index ["user_id"], name: "index_workout_rest_days_on_user_id"
+  end
+
   create_table "workout_sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "routine_id"
@@ -185,6 +194,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_113000) do
   add_foreign_key "session_sets", "session_exercises"
   add_foreign_key "sessions", "users"
   add_foreign_key "tasks", "users"
+  add_foreign_key "workout_rest_days", "users"
   add_foreign_key "workout_sessions", "routines"
   add_foreign_key "workout_sessions", "users"
 end

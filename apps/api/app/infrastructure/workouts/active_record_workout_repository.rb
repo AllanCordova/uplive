@@ -8,6 +8,8 @@ module Workouts
     include SessionOps
     include SessionHistory
     include RoutineCoverOps
+    include RestDayOps
+    include NextLoadOps
 
     def list_exercises(user_id:, archived: false)
       StarterExercises.ensure_for!(user_id:) unless archived
@@ -101,6 +103,7 @@ module Workouts
       day = occurred_on || Date.current
       raise ValidationError, [ "Cannot start a session on a future date" ] if day > Date.current
       WorkoutSession.transaction do
+        clear_rest_day!(user_id:, occurred_on: day)
         session = routine_id ? start_from_routine!(user_id:, routine_id:, day:) : start_blank!(user_id:, name:, day:)
         find_session(session.id, user_id:)
       end
@@ -166,7 +169,7 @@ module Workouts
         measure_kind: measure_kind_for(attributes),
         muscle_group: attributes[:muscle_group] || "other",
         description: attributes[:description],
-        gif_url: attributes[:gif_url]
+        gif_url: attributes[:gif_url].presence || StarterCatalog.gif_for(attributes[:name])
       }
     end
 

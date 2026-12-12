@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
-import type { ActivityKind, Exercise, Routine, WorkoutSession } from "../domain/workout";
+import type { ActivityKind, Exercise, RestDay, Routine, WorkoutSession } from "../domain/workout";
 import { RoutineBuilder } from "./routine-builder";
 import { RoutineRow } from "./routine-row";
 import { scheduledToday, todayIso } from "./routine-schedule";
@@ -12,6 +12,7 @@ type WorkoutHomeProps = {
   initialExercises: Exercise[];
   initialRoutines: Routine[];
   initialSessions: WorkoutSession[];
+  initialRestDays: RestDay[];
   services: WorkoutServices;
 };
 
@@ -19,6 +20,7 @@ export function WorkoutHome({
   initialExercises,
   initialRoutines,
   initialSessions,
+  initialRestDays,
   services,
 }: WorkoutHomeProps) {
   const { message } = App.useApp();
@@ -27,8 +29,10 @@ export function WorkoutHome({
   const [exercises, setExercises] = useState(initialExercises);
   const [routines, setRoutines] = useState(initialRoutines);
   const [sessions, setSessions] = useState(initialSessions);
+  const [restDays, setRestDays] = useState(initialRestDays);
   const [scope, setScope] = useState<"today" | "all">("today");
   const [busy, setBusy] = useState(false);
+  const restToday = restDays.some((day) => day.occurred_on === todayIso());
 
   const active = sessions.find((session) => session.status === "in_progress") ?? null;
   const visibleRoutines = useMemo(() => {
@@ -41,14 +45,25 @@ export function WorkoutHome({
   );
 
   async function reload() {
-    const [nextExercises, nextRoutines, nextSessions] = await Promise.all([
+    const [nextExercises, nextRoutines, nextSessions, nextRestDays] = await Promise.all([
       services.listExercises(false),
       services.listRoutines(false),
       services.listSessions(),
+      services.listRestDays(),
     ]);
     setExercises(nextExercises);
     setRoutines(nextRoutines);
     setSessions(nextSessions);
+    setRestDays(nextRestDays);
+  }
+
+  async function setRest(rest: boolean) {
+    setBusy(true);
+    try {
+      setRestDays(await services.setRestDay(todayIso(), rest));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleCreateExercise(name: string, activityKind: ActivityKind) {
@@ -86,7 +101,27 @@ export function WorkoutHome({
             </Button>
           </Flex>
         </Card>
-      ) : null}
+      ) : (
+        <Card className="shadow-sm">
+          <Flex align="center" justify="space-between" gap={12} wrap>
+            <div>
+              <Typography.Text strong>{restToday ? "Rest day" : "Today"}</Typography.Text>
+              <Typography.Paragraph type="secondary" className="!mb-0 !text-sm">
+                {restToday
+                  ? "Rest is marked for today. Start a session to clear it."
+                  : completedToday.length > 0
+                    ? "Today already has a completed session."
+                    : "Start a planned routine or mark today as rest."}
+              </Typography.Paragraph>
+            </div>
+            {completedToday.length === 0 ? (
+              <Button disabled={busy} onClick={() => void setRest(!restToday)}>
+                {restToday ? "Undo rest" : "Mark rest"}
+              </Button>
+            ) : null}
+          </Flex>
+        </Card>
+      )}
 
       <div className="grid items-stretch gap-6 lg:grid-cols-2">
         <Card
@@ -118,7 +153,7 @@ export function WorkoutHome({
                   key={routine.id}
                   routine={routine}
                   busy={busy}
-                  hasActive={!!active}
+                  hasActive={!!active || restToday}
                   onOpen={() => navigate(`/workouts/routines/${routine.id}`)}
                   onStart={() => handleStart(routine.id)}
                   onDelete={() => services.deleteRoutine(routine.id).then(reload)}
