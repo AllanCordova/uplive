@@ -1,0 +1,95 @@
+import { Flex, Typography } from "antd";
+import type { Exercise, PreviousPerformance, SessionExercise } from "../domain/workout";
+import { SessionSetRow } from "./session-set-row";
+
+type SessionExerciseStageProps = {
+  exercise: SessionExercise;
+  guide?: Exercise;
+  disabled: boolean;
+  onOpenExercise: (exerciseId: number) => void;
+  onUpdateSet: (
+    setId: number,
+    input: {
+      weight?: number | null;
+      reps?: number | null;
+      duration_seconds?: number | null;
+      intensity?: number | null;
+    },
+  ) => Promise<void>;
+};
+
+function hint(previous: PreviousPerformance | null, measureKind: string) {
+  if (!previous) {
+    return measureKind === "intensity_duration"
+      ? "No previous log yet. Use an intensity you can control."
+      : "No previous log yet. Use a load you can control.";
+  }
+  if (measureKind === "intensity_duration") {
+    const minutes = previous.duration_seconds != null ? Math.round(previous.duration_seconds / 60) : "—";
+    const nextMinutes =
+      previous.duration_seconds != null ? Math.round(previous.duration_seconds / 60) : "—";
+    const intensity = previous.intensity ?? "—";
+    return `Last: intensity ${intensity} · ${minutes} min · Next: intensity ${previous.suggested_intensity ?? intensity} · ${nextMinutes} min`;
+  }
+  if (measureKind === "duration") {
+    return `Last: ${previous.duration_seconds ?? "—"} sec · Next: ${previous.duration_seconds ?? "—"} sec`;
+  }
+  const lastLoad =
+    previous.weight != null ? `${previous.weight} kg × ${previous.reps ?? "—"}` : `${previous.reps ?? "—"} reps`;
+  const nextLoad =
+    previous.suggested_weight != null
+      ? `${previous.suggested_weight} kg × ${previous.suggested_reps ?? "—"}`
+      : `${previous.suggested_reps ?? previous.reps ?? "—"} reps`;
+  return `Last: ${lastLoad} · Suggested next: ${nextLoad}`;
+}
+
+export function SessionExerciseStage({
+  exercise,
+  guide,
+  disabled,
+  onOpenExercise,
+  onUpdateSet,
+}: SessionExerciseStageProps) {
+  return (
+    <Flex vertical gap={16}>
+      <button
+        type="button"
+        className="w-full"
+        disabled={!exercise.exercise_id}
+        onClick={() => exercise.exercise_id && onOpenExercise(exercise.exercise_id)}
+      >
+        {guide?.gif_url ? (
+          <img
+            src={guide.gif_url}
+            alt={`${exercise.exercise_name} demonstration`}
+            className="mx-auto max-h-80 w-full rounded-2xl bg-[#fafafa] object-contain"
+          />
+        ) : (
+          <div className="flex h-56 items-center justify-center rounded-2xl bg-[#fafafa] text-black/45">
+            No demo GIF for this exercise yet.
+          </div>
+        )}
+      </button>
+      <div>
+        <Typography.Title level={2} className="!mb-1">
+          {exercise.exercise_name}
+        </Typography.Title>
+        <Typography.Paragraph type="secondary" className="!mb-0 !text-base">
+          {hint(exercise.previous, exercise.measure_kind)}
+        </Typography.Paragraph>
+      </div>
+      <Flex vertical gap={10}>
+        {exercise.sets.map((set, index) => (
+          <SessionSetRow
+            key={set.id}
+            index={index}
+            set={set}
+            measureKind={exercise.measure_kind}
+            disabled={disabled}
+            onChange={(input) => onUpdateSet(set.id, input)}
+          />
+        ))}
+      </Flex>
+    </Flex>
+  );
+}

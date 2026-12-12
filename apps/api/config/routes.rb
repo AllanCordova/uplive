@@ -32,4 +32,16 @@ Rails.application.routes.draw do
     resources :check_ins, only: %i[index update], controller: "habit_check_ins"
     resource :stats, only: :show, controller: "habit_stats"
   end
+
+  resources :exercises, only: %i[index show create update destroy]
+  resources :routines, only: %i[index show create update destroy] do
+    member { post :cover, to: "routine_covers#create" }
+  end
+  get "routine_covers/:filename", to: "routine_covers#show", constraints: { filename: /[a-f0-9]{32}\.(png|jpg|webp)/ }
+  resources :workout_sessions, only: %i[index show create destroy] do
+    member do
+      post :complete
+      patch "sets/:set_id", action: :update_set
+    end
+  end
 end

@@ -183,23 +183,23 @@ Status: done (issue [#11](https://github.com/AllanCordova/uplive/issues/11)).
 
 ## BL-009 — Workouts domain
 
-Add a **Workouts** domain separate from Tasks and Habits: a gym logbook in the Hevy / Strong sense (not a note page). Training data lives here; habits and tasks never store kg or sets.
+Add a **Workouts** domain separate from Tasks and Habits: a training log (strength, cardio, and sport), not a note page. Training data lives here; habits and tasks never store kg, intensity, or sets.
 
 Entity (decided direction):
 
-- **Exercise**: stable identity (`name`, measure kind: `weight_reps` | `reps_only` | `duration`), optional muscle/equipment tags later. User-built library first (no giant seeded catalog required in v1).
-- **Routine** (template / “ficha”): named plan (e.g. Push, Full body A) with ordered exercises, target sets, target reps, optional target weight.
+- **Exercise / activity**: stable identity (`name`, `activity_kind`: `strength` | `cardio` | `sport`, measure kind: `weight_reps` | `reps_only` | `duration` | `intensity_duration`), `muscle_group`, how-to `description`, demo `gif_url`. Starter library seeds common lifts plus 10 common cardio activities and 10 common sports; custom items can omit a GIF.
+- **Routine** (template / “ficha”): named plan (e.g. Push, Easy run) with ordered activities, target sets, target reps/weight for strength, and target intensity/time for cardio and sport.
 - **Session**: one performed workout on a date, started from a routine (frozen copy) or ad-hoc. Status: in progress | completed | cancelled.
-- **Set**: rows on a session exercise — `weight` (optional), `reps` or `duration`, `completed` flag. History of a finished session is immutable.
+- **Set**: rows on a session exercise — `weight` / `reps` or `duration` for strength; `intensity` (1–10) and `duration` for cardio and sport; `completed` flag. History of a finished session is immutable.
 
 API / ownership:
 
 - User-owned; authenticated CRUD for exercises, routines, sessions, and sets.
-- Web area `/workouts` (or equivalent) distinct from Schedule and Habits; home can surface “today’s planned session” later.
+- Web area `/workouts` (or equivalent) distinct from Schedule and Habits; home surfaces today’s planned session.
 
-Out of scope for BL-009: rest timer UX polish, PRs/charts, weekly planner, AI program generation, video demos, gym check-in (Wellhub), wearables, supersets/RPE.
+Out of scope for BL-009: rest timer UX polish, PRs/charts, weekly planner, AI program generation, gym check-in (Wellhub), wearables, supersets/RPE.
 
-Status: todo (issue [#17](https://github.com/AllanCordova/uplive/issues/17)).
+Status: in progress (issue [#17](https://github.com/AllanCordova/uplive/issues/17)).
 
 ## BL-010 — Live session logging UX
 
@@ -207,11 +207,11 @@ Make the in-gym loop as fast as top loggers (Hevy / Strong).
 
 Requirements:
 
-- Start a session from a routine; show one exercise at a time (or a compact list that stays thumb-friendly on narrow web).
+- Start a session from a routine; show one exercise at a time with Previous/Next (already in the live session screen).
 - **Previous values** on each set row: last completed numbers for that exercise **in this routine** (read-only hint; empty cells to fill — do not auto-overwrite “not done yet”).
-- Mark set complete → persist weight/reps (or duration) and start a **rest timer** (per exercise or global; adjustable duration).
+- Filling the required numbers marks the set complete and persists: weight and reps (or duration) for strength; intensity and time for cardio and sport. Then start a **rest timer** (per exercise or global; adjustable duration).
 - Default unit kg; account preference for lb later is fine.
-- Finish session: immutable history; one prompt — keep routine targets or update routine targets from today’s lifts (Strong-style). Cancel discards in-progress work (or keeps draft — decide at implementation; prefer draft survival across reload in BL-010 if cheap).
+- Finish session: immutable history; finishing updates the routine from today’s last completed sets. Cancel discards in-progress work (or keeps draft — decide at implementation; prefer draft survival across reload in BL-010 if cheap).
 - Draft / reload: in-progress sets and timer state should survive a browser refresh when practical (web-first).
 
 Out of scope: Apple Watch sync, plate calculator, supersets, RPE, video.

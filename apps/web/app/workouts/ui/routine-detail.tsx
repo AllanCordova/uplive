@@ -1,0 +1,87 @@
+import { Button, Card, Flex, Typography } from "antd";
+import { Link } from "react-router";
+import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
+import type { Exercise, Routine } from "../domain/workout";
+import { routineTargetSummary } from "./routine-target-summary";
+
+type RoutineDetailProps = {
+  routine: Routine;
+  exercises: Exercise[];
+  busy: boolean;
+  hasActive: boolean;
+  onStart: () => void;
+  onEdit: () => void;
+};
+
+export function RoutineDetail({
+  routine,
+  exercises,
+  busy,
+  hasActive,
+  onStart,
+  onEdit,
+}: RoutineDetailProps) {
+  const days = routine.repeats
+    ? routine.schedule_days.map((day) => WEEKDAY_LABELS[day as Weekday]).join(" ") || "Any day"
+    : "One-off";
+  const library = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+
+  return (
+    <Flex vertical gap={16}>
+      <Card className="shadow-sm">
+        <Flex align="center" justify="space-between" gap={12} wrap>
+          {routine.cover_url ? (
+            <img
+              src={routine.cover_url}
+              alt=""
+              className="h-24 w-24 shrink-0 rounded-xl object-cover"
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <Typography.Title level={3} className="!mb-1">
+              {routine.name}
+            </Typography.Title>
+            <Typography.Text type="secondary">{days}</Typography.Text>
+            {routine.notes ? (
+              <Typography.Paragraph className="!mb-0 !mt-2">{routine.notes}</Typography.Paragraph>
+            ) : null}
+          </div>
+          <Flex gap={8} wrap>
+            <Button onClick={onEdit}>Edit</Button>
+            <Button
+              type="primary"
+              disabled={busy || hasActive || routine.exercises.length === 0}
+              onClick={onStart}
+            >
+              Start workout
+            </Button>
+          </Flex>
+        </Flex>
+      </Card>
+      {routine.exercises.map((item) => {
+        const exercise = library.get(item.exercise_id);
+        return (
+          <Card key={item.id} className="shadow-sm">
+            <Flex gap={16} wrap>
+              {exercise?.gif_url ? (
+                <img
+                  src={exercise.gif_url}
+                  alt=""
+                  className="h-24 w-32 rounded-lg object-cover bg-[#fafafa]"
+                />
+              ) : null}
+              <div>
+                <Link to={`/workouts/exercises/${item.exercise_id}`}>
+                  <Typography.Text strong>{item.exercise_name}</Typography.Text>
+                </Link>
+                <Typography.Paragraph type="secondary" className="!mb-0 !mt-1">
+                  {routineTargetSummary(item)}
+                </Typography.Paragraph>
+              </div>
+            </Flex>
+          </Card>
+        );
+      })}
+    </Flex>
+  );
+}
