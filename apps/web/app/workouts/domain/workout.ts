@@ -151,3 +151,17 @@ export type SessionSetInput = {
   duration_seconds?: number | null;
   intensity?: number | null;
 };
+
+export type RestDay = {
+  occurred_on: string;
+};
+
+export type NextLoad = {
+  exercise_id: number;
+  exercise_name: string;
+  measure_kind: MeasureKind;
+  suggested_weight: number | null;
+  suggested_reps: number | null;
+  suggested_duration_seconds: number | null;
+  suggested_intensity: number | null;
+};

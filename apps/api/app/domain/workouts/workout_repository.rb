@@ -21,5 +21,9 @@ module Workouts
     def complete_session(id, user_id:, update_routine: false) = raise NotImplementedError
     def cancel_session(id, user_id:) = raise NotImplementedError
     def update_set(session_id:, set_id:, user_id:, **attributes) = raise NotImplementedError
+
+    def list_rest_days(user_id:) = raise NotImplementedError
+    def set_rest_day(user_id:, occurred_on:, rest:) = raise NotImplementedError
+    def next_load(id, user_id:) = raise NotImplementedError
   end
 end

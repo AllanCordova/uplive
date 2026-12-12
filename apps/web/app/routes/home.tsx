@@ -1,5 +1,6 @@
-import { Spin } from "antd";
-import { redirect } from "react-router";
+import { App, Spin } from "antd";
+import { useState } from "react";
+import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/home";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
@@ -22,27 +23,31 @@ export async function clientLoader() {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
     const weekday = new Date().getDay() as Weekday;
-    const [tasksDueToday, pendingTasks, habits, routines, sessions] = await Promise.all([
+    const today = todayIso();
+    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays] = await Promise.all([
       taskServices.listTasks({ status: "pending", due: "today" }),
       taskServices.listTasks({ status: "pending" }),
       habitServices.listHabits(false),
       workoutServices.listRoutines(false),
       workoutServices.listSessions(),
+      workoutServices.listRestDays(),
     ]);
     const habitsToday = habits.filter((habit) => habit.schedule_days.includes(weekday));
     const routinesToday = routines.filter((routine) => scheduledToday(routine, weekday));
     const activeSession = sessions.find((session) => session.status === "in_progress") ?? null;
     const completedToday = sessions.filter(
-      (session) => session.status === "completed" && session.occurred_on === todayIso(),
+      (session) => session.status === "completed" && session.occurred_on === today,
     );
     return {
       user,
       tasksDueToday,
       pendingTasks,
       habitsToday,
+      routines,
       routinesToday,
       activeSession,
       completedToday,
+      restMarked: restDays.some((day) => day.occurred_on === today),
     };
   } catch (error) {
     if (error instanceof Response) throw error;
@@ -59,6 +64,39 @@ export function HydrateFallback() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const { message } = App.useApp();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [restMarked, setRestMarked] = useState(loaderData.restMarked);
+  const today = todayIso();
+
+  async function startRoutine(routineId: number) {
+    setBusy(true);
+    try {
+      const session = await workoutServices.startSession({
+        routine_id: routineId,
+        occurred_on: today,
+      });
+      navigate(`/workouts/sessions/${session.id}`);
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not start");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function setRest(rest: boolean) {
+    setBusy(true);
+    try {
+      const days = await workoutServices.setRestDay(today, rest);
+      setRestMarked(days.some((day) => day.occurred_on === today));
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not update rest");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
       <AppHeader user={loaderData.user} />
@@ -68,9 +106,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           tasksDueToday={loaderData.tasksDueToday}
           pendingTasks={loaderData.pendingTasks}
           habitsToday={loaderData.habitsToday}
+          routines={loaderData.routines}
           routinesToday={loaderData.routinesToday}
           activeSession={loaderData.activeSession}
           completedToday={loaderData.completedToday}
+          restMarked={restMarked}
+          busy={busy}
+          onStart={(routineId) => void startRoutine(routineId)}
+          onMarkRest={() => void setRest(true)}
+          onClearRest={() => void setRest(false)}
         />
       </main>
     </div>

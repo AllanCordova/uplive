@@ -17,12 +17,13 @@ export async function clientLoader() {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const [exercises, routines, sessions] = await Promise.all([
+    const [exercises, routines, sessions, restDays] = await Promise.all([
       workoutServices.listExercises(false),
       workoutServices.listRoutines(false),
       workoutServices.listSessions(),
+      workoutServices.listRestDays(),
     ]);
-    return { user, exercises, routines, sessions };
+    return { user, exercises, routines, sessions, restDays };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -58,6 +59,7 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
           initialExercises={loaderData.exercises}
           initialRoutines={loaderData.routines}
           initialSessions={loaderData.sessions}
+          initialRestDays={loaderData.restDays}
           services={workoutServices}
         />
       </main>

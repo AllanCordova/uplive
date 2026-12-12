@@ -1,25 +1,30 @@
 import { Button, Card, Flex, Typography } from "antd";
 import { Link } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
-import type { Exercise, Routine } from "../domain/workout";
+import type { Exercise, NextLoad, Routine } from "../domain/workout";
+import { RoutineNextLoad } from "./routine-next-load";
 import { routineTargetSummary } from "./routine-target-summary";
 
 type RoutineDetailProps = {
   routine: Routine;
   exercises: Exercise[];
+  nextLoads: NextLoad[];
   busy: boolean;
   hasActive: boolean;
   onStart: () => void;
   onEdit: () => void;
+  onApplyNextLoad: (suggestions: NextLoad[]) => Promise<void>;
 };
 
 export function RoutineDetail({
   routine,
   exercises,
+  nextLoads,
   busy,
   hasActive,
   onStart,
   onEdit,
+  onApplyNextLoad,
 }: RoutineDetailProps) {
   const days = routine.repeats
     ? routine.schedule_days.map((day) => WEEKDAY_LABELS[day as Weekday]).join(" ") || "Any day"
@@ -58,6 +63,13 @@ export function RoutineDetail({
           </Flex>
         </Flex>
       </Card>
+      <RoutineNextLoad
+        key={routine.updated_at}
+        routine={routine}
+        suggestions={nextLoads}
+        busy={busy}
+        onApply={onApplyNextLoad}
+      />
       {routine.exercises.map((item) => {
         const exercise = library.get(item.exercise_id);
         return (

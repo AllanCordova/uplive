@@ -36,8 +36,10 @@ Rails.application.routes.draw do
   resources :exercises, only: %i[index show create update destroy]
   resources :routines, only: %i[index show create update destroy] do
     member { post :cover, to: "routine_covers#create" }
+    resource :next_load, only: :show, controller: "routine_next_loads"
   end
   get "routine_covers/:filename", to: "routine_covers#show", constraints: { filename: /[a-f0-9]{32}\.(png|jpg|webp)/ }
+  resources :workout_rest_days, only: %i[index update]
   resources :workout_sessions, only: %i[index show create destroy] do
     member do
       post :complete

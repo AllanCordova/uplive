@@ -895,6 +895,53 @@ paths:
       responses:
         '204':
           description: all tasks deleted
+  "/workout_rest_days":
+    get:
+      summary: List workout rest days
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: rest days listed
+  "/workout_rest_days/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    put:
+      summary: Set workout rest day
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: rest day updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rest:
+                  type: boolean
+              required:
+              - rest
+  "/routines/{routine_id}/next_load":
+    parameters:
+    - name: routine_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show routine next-load suggestion
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: next load suggested
   "/workout_sessions":
     get:
       summary: List workout sessions

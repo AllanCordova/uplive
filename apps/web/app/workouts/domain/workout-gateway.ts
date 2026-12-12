@@ -1,6 +1,8 @@
 import type {
   Exercise,
   ExerciseInput,
+  NextLoad,
+  RestDay,
   Routine,
   RoutineInput,
   SessionSetInput,
@@ -31,4 +33,8 @@ export interface WorkoutGateway {
   completeSession(id: number, updateRoutine?: boolean): Promise<WorkoutSession>;
   cancelSession(id: number): Promise<WorkoutSession>;
   updateSet(sessionId: number, setId: number, input: SessionSetInput): Promise<WorkoutSession>;
+
+  listRestDays(): Promise<RestDay[]>;
+  setRestDay(occurredOn: string, rest: boolean): Promise<RestDay[]>;
+  showRoutineNextLoad(id: number): Promise<NextLoad[]>;
 }

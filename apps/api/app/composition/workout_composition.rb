@@ -28,4 +28,8 @@ module WorkoutComposition
   def complete_session = Workouts::CompleteSession.new(repository:)
   def cancel_session = Workouts::CancelSession.new(repository:)
   def update_session_set = Workouts::UpdateSessionSet.new(repository:)
+
+  def list_rest_days = Workouts::ListRestDays.new(repository:)
+  def set_rest_day = Workouts::SetRestDay.new(repository:)
+  def show_routine_next_load = Workouts::ShowRoutineNextLoad.new(repository:)
 end

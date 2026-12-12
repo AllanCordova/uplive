@@ -71,4 +71,23 @@ describe("workout dto schemas", () => {
     });
     expect(session.exercises[0]?.sets).toHaveLength(1);
   });
+
+  it("parses rest days and next-load suggestions", async () => {
+    const { nextLoadsDtoSchema, restDaysDtoSchema } = await import("../infrastructure/workout-dto-schema");
+    expect(restDaysDtoSchema.parse([{ occurred_on: "2026-12-12" }])).toEqual([
+      { occurred_on: "2026-12-12" },
+    ]);
+    const loads = nextLoadsDtoSchema.parse([
+      {
+        exercise_id: 3,
+        exercise_name: "Bench Press",
+        measure_kind: "weight_reps",
+        suggested_weight: 42.5,
+        suggested_reps: 8,
+        suggested_duration_seconds: null,
+        suggested_intensity: null,
+      },
+    ]);
+    expect(loads[0]?.suggested_weight).toBe(42.5);
+  });
 });

@@ -1,10 +1,11 @@
 import { CalendarOutlined, CheckCircleOutlined, FireOutlined } from "@ant-design/icons";
 import { Flex, Progress, Typography } from "antd";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Habit, Weekday } from "../../habits/domain/habit";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
+import { plannedWeekdays } from "../../workouts/ui/routine-schedule";
+import { HomeHubLink } from "./home-hub-link";
 import { HomeWeekStrip } from "./home-week-strip";
 import { HomeWorkoutCard } from "./home-workout-card";
 
@@ -13,9 +14,15 @@ type HomeDashboardProps = {
   tasksDueToday: Task[];
   pendingTasks: Task[];
   habitsToday: Habit[];
+  routines: Routine[];
   routinesToday: Routine[];
   activeSession: WorkoutSession | null;
   completedToday: WorkoutSession[];
+  restMarked: boolean;
+  busy: boolean;
+  onStart: (routineId: number) => void;
+  onMarkRest: () => void;
+  onClearRest: () => void;
 };
 
 function greetingForHour(hour: number) {
@@ -33,9 +40,15 @@ export function HomeDashboard({
   tasksDueToday,
   pendingTasks,
   habitsToday,
+  routines,
   routinesToday,
   activeSession,
   completedToday,
+  restMarked,
+  busy,
+  onStart,
+  onMarkRest,
+  onClearRest,
 }: HomeDashboardProps) {
   const now = new Date();
   const weekday = now.getDay() as Weekday;
@@ -57,7 +70,7 @@ export function HomeDashboard({
         <Typography.Text type="secondary">{dateLabel}</Typography.Text>
       </Flex>
 
-      <HomeWeekStrip now={now} weekday={weekday} />
+      <HomeWeekStrip now={now} weekday={weekday} plannedDays={plannedWeekdays(routines)} />
 
       <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
         <Flex align="center" gap={20}>
@@ -85,13 +98,19 @@ export function HomeDashboard({
       </div>
 
       <HomeWorkoutCard
+        routines={routines}
         routinesToday={routinesToday}
         activeSession={activeSession}
         completedToday={completedToday}
+        restMarked={restMarked}
+        busy={busy}
+        onStart={onStart}
+        onMarkRest={onMarkRest}
+        onClearRest={onClearRest}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <HubLink
+        <HomeHubLink
           to="/schedule"
           title="Schedule"
           subtitle={
@@ -101,7 +120,7 @@ export function HomeDashboard({
           }
           icon={<CalendarOutlined className="!text-xl !text-[#69b1ff]" />}
         />
-        <HubLink
+        <HomeHubLink
           to="/habits"
           title="Habits"
           subtitle={
@@ -145,35 +164,5 @@ export function HomeDashboard({
         </Flex>
       ) : null}
     </Flex>
-  );
-}
-
-function HubLink({
-  to,
-  title,
-  subtitle,
-  icon,
-}: {
-  to: string;
-  title: string;
-  subtitle: string;
-  icon: ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      className="flex items-start gap-3 rounded-2xl bg-white px-5 py-5 !text-[rgba(0,0,0,0.88)] no-underline shadow-[0_1px_0_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f0f7fc]"
-      style={{ color: "rgba(0,0,0,0.88)" }}
-    >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e6f4ff]">
-        {icon}
-      </div>
-      <Flex vertical gap={2} className="min-w-0">
-        <Typography.Text strong className="!text-base !text-[rgba(0,0,0,0.88)]">
-          {title}
-        </Typography.Text>
-        <Typography.Text type="secondary">{subtitle}</Typography.Text>
-      </Flex>
-    </Link>
   );
 }

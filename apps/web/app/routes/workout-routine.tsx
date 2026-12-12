@@ -17,12 +17,14 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const [routine, exercises, sessions] = await Promise.all([
-      workoutServices.showRoutine(Number(params.routineId)),
+    const routineId = Number(params.routineId);
+    const [routine, exercises, sessions, nextLoads] = await Promise.all([
+      workoutServices.showRoutine(routineId),
       workoutServices.listExercises(false),
       workoutServices.listSessions("in_progress"),
+      workoutServices.showRoutineNextLoad(routineId),
     ]);
-    return { user, routine, exercises, sessions };
+    return { user, routine, exercises, sessions, nextLoads };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/workouts");
@@ -41,6 +43,8 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
   const { message } = App.useApp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [routine, setRoutine] = useState(loaderData.routine);
+  const [nextLoads, setNextLoads] = useState(loaderData.nextLoads);
   const hasActive = loaderData.sessions.some((session) => session.status === "in_progress");
 
   return (
@@ -54,21 +58,53 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
           </Typography.Title>
         </Flex>
         <RoutineDetail
-          routine={loaderData.routine}
+          routine={routine}
           exercises={loaderData.exercises}
+          nextLoads={nextLoads}
           busy={busy}
           hasActive={hasActive}
-          onEdit={() => navigate(`/workouts/routines/${loaderData.routine.id}/edit`)}
+          onEdit={() => navigate(`/workouts/routines/${routine.id}/edit`)}
           onStart={async () => {
             setBusy(true);
             try {
               const session = await workoutServices.startSession({
-                routine_id: loaderData.routine.id,
+                routine_id: routine.id,
                 occurred_on: todayIso(),
               });
               navigate(`/workouts/sessions/${session.id}`);
             } catch (error) {
               message.error(error instanceof Error ? error.message : "Could not start");
+            } finally {
+              setBusy(false);
+            }
+          }}
+          onApplyNextLoad={async (suggestions) => {
+            setBusy(true);
+            try {
+              const byExercise = new Map(suggestions.map((item) => [item.exercise_id, item]));
+              const updated = await workoutServices.updateRoutine(routine.id, {
+                name: routine.name,
+                notes: routine.notes ?? undefined,
+                schedule_days: routine.schedule_days,
+                repeats: routine.repeats,
+                exercises: routine.exercises.map((item) => {
+                  const suggestion = byExercise.get(item.exercise_id);
+                  return {
+                    exercise_id: item.exercise_id,
+                    target_sets: item.target_sets,
+                    target_reps: suggestion?.suggested_reps ?? item.target_reps,
+                    target_weight: suggestion?.suggested_weight ?? item.target_weight,
+                    target_duration_seconds:
+                      suggestion?.suggested_duration_seconds ?? item.target_duration_seconds,
+                    target_intensity: suggestion?.suggested_intensity ?? item.target_intensity,
+                  };
+                }),
+              });
+              setRoutine(updated);
+              setNextLoads(await workoutServices.showRoutineNextLoad(updated.id));
+              message.success("Next load applied");
+            } catch (error) {
+              message.error(error instanceof Error ? error.message : "Could not apply next load");
             } finally {
               setBusy(false);
             }

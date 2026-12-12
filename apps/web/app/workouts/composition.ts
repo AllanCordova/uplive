@@ -3,6 +3,8 @@ import type { WorkoutGateway } from "./domain/workout-gateway";
 import type {
   Exercise,
   ExerciseInput,
+  NextLoad,
+  RestDay,
   Routine,
   RoutineInput,
   SessionSetInput,
@@ -30,6 +32,9 @@ export type WorkoutServices = {
   completeSession: (id: number, updateRoutine?: boolean) => Promise<WorkoutSession>;
   cancelSession: (id: number) => Promise<WorkoutSession>;
   updateSet: (sessionId: number, setId: number, input: SessionSetInput) => Promise<WorkoutSession>;
+  listRestDays: () => Promise<RestDay[]>;
+  setRestDay: (occurredOn: string, rest: boolean) => Promise<RestDay[]>;
+  showRoutineNextLoad: (id: number) => Promise<NextLoad[]>;
 };
 
 export function createWorkoutServices(
@@ -51,6 +56,9 @@ export function createWorkoutServices(
     completeSession: (id, updateRoutine) => gateway.completeSession(id, updateRoutine),
     cancelSession: (id) => gateway.cancelSession(id),
     updateSet: (sessionId, setId, input) => gateway.updateSet(sessionId, setId, input),
+    listRestDays: () => gateway.listRestDays(),
+    setRestDay: (occurredOn, rest) => gateway.setRestDay(occurredOn, rest),
+    showRoutineNextLoad: (id) => gateway.showRoutineNextLoad(id),
   };
 }
 

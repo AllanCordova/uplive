@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Exercise, Routine, WorkoutSession } from "../domain/workout";
+import type { Exercise, NextLoad, RestDay, Routine, WorkoutSession } from "../domain/workout";
 import { ACTIVITY_KINDS, MEASURE_KINDS, MUSCLE_GROUPS, SESSION_STATUSES } from "../domain/workout";
 
 export const exerciseDtoSchema: z.ZodType<Exercise> = z.object({
@@ -92,3 +92,21 @@ export const sessionDtoSchema: z.ZodType<WorkoutSession> = z.object({
 });
 
 export const sessionsDtoSchema = z.array(sessionDtoSchema);
+
+export const restDayDtoSchema: z.ZodType<RestDay> = z.object({
+  occurred_on: z.string(),
+});
+
+export const restDaysDtoSchema = z.array(restDayDtoSchema);
+
+export const nextLoadDtoSchema: z.ZodType<NextLoad> = z.object({
+  exercise_id: z.number(),
+  exercise_name: z.string(),
+  measure_kind: z.enum(MEASURE_KINDS),
+  suggested_weight: z.number().nullable(),
+  suggested_reps: z.number().nullable(),
+  suggested_duration_seconds: z.number().nullable(),
+  suggested_intensity: z.number().nullable(),
+});
+
+export const nextLoadsDtoSchema = z.array(nextLoadDtoSchema);
