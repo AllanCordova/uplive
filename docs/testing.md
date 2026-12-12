@@ -20,7 +20,14 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/tasks_spec.rb`: task CRUD + filters + reorder for the signed-in user (cross-user ids → 404) and OpenAPI docs.
 - `spec/requests/auth_spec.rb`: sign-up/sign-in/sign-out, `/me`, verification, password flows.
 - `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
-- `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths.
+- `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths for sign-up, sign-in, `/me`, and sign-out.
+- `spec/requests/auth_account_swagger_spec.rb`: Auth OpenAPI paths for email verification, password reset, password change, and account deletion.
+- `spec/requests/habits_swagger_spec.rb`: Habits OpenAPI paths for CRUD, reorder, and overview.
+- `spec/requests/habit_logs_swagger_spec.rb`: Habit check-in and stats OpenAPI paths.
+- `spec/requests/exercises_swagger_spec.rb`: Exercise OpenAPI paths.
+- `spec/requests/routines_swagger_spec.rb`: Routine OpenAPI paths.
+- `spec/requests/routine_covers_swagger_spec.rb`: Routine cover upload and image OpenAPI paths.
+- `spec/requests/workout_sessions_swagger_spec.rb`: Workout session OpenAPI paths.
 - `spec/habits/streak_calculator_spec.rb`: habit streak pure rules.
 - `spec/habits/history_builder_spec.rb`: month day statuses (completed/missed/skipped/pending/upcoming).
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
