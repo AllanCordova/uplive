@@ -199,7 +199,7 @@ API / ownership:
 
 Out of scope for BL-009: rest timer UX polish, PRs/charts, weekly planner, AI program generation, gym check-in (Wellhub), wearables, supersets/RPE.
 
-Status: in progress (issue [#17](https://github.com/AllanCordova/uplive/issues/17)).
+Status: done (issue [#17](https://github.com/AllanCordova/uplive/issues/17), PR [#23](https://github.com/AllanCordova/uplive/pull/23)).
 
 ## BL-010 — Live session logging UX
 
