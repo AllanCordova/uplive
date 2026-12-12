@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_113000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "exercises", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "measure_kind", default: "weight_reps", null: false
+    t.boolean "archived", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "muscle_group", default: "other", null: false
+    t.text "description"
+    t.string "gif_url"
+    t.string "activity_kind", default: "strength", null: false
+    t.index ["user_id", "name"], name: "index_exercises_on_user_id_and_name"
+    t.index ["user_id"], name: "index_exercises_on_user_id"
+  end
 
   create_table "habit_check_ins", force: :cascade do |t|
     t.bigint "habit_id", null: false
@@ -38,6 +53,64 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200100) do
     t.index ["user_id", "archived"], name: "index_habits_on_user_id_and_archived"
     t.index ["user_id", "position"], name: "index_habits_on_user_id_and_position"
     t.index ["user_id"], name: "index_habits_on_user_id"
+  end
+
+  create_table "routine_exercises", force: :cascade do |t|
+    t.bigint "routine_id", null: false
+    t.bigint "exercise_id", null: false
+    t.integer "position", default: 0, null: false
+    t.integer "target_sets", default: 3, null: false
+    t.integer "target_reps"
+    t.decimal "target_weight", precision: 8, scale: 2
+    t.integer "target_duration_seconds"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "target_intensity"
+    t.index ["exercise_id"], name: "index_routine_exercises_on_exercise_id"
+    t.index ["routine_id", "position"], name: "index_routine_exercises_on_routine_id_and_position"
+    t.index ["routine_id"], name: "index_routine_exercises_on_routine_id"
+  end
+
+  create_table "routines", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.integer "position", default: 0, null: false
+    t.boolean "archived", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "schedule_days", default: [], null: false, array: true
+    t.boolean "repeats", default: true, null: false
+    t.string "cover_url"
+    t.index ["user_id", "position"], name: "index_routines_on_user_id_and_position"
+    t.index ["user_id"], name: "index_routines_on_user_id"
+  end
+
+  create_table "session_exercises", force: :cascade do |t|
+    t.bigint "workout_session_id", null: false
+    t.bigint "exercise_id"
+    t.string "exercise_name", null: false
+    t.string "measure_kind", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_id"], name: "index_session_exercises_on_exercise_id"
+    t.index ["workout_session_id", "position"], name: "index_session_exercises_on_workout_session_id_and_position"
+    t.index ["workout_session_id"], name: "index_session_exercises_on_workout_session_id"
+  end
+
+  create_table "session_sets", force: :cascade do |t|
+    t.bigint "session_exercise_id", null: false
+    t.integer "position", default: 0, null: false
+    t.decimal "weight", precision: 8, scale: 2
+    t.integer "reps"
+    t.integer "duration_seconds"
+    t.boolean "completed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "intensity"
+    t.index ["session_exercise_id", "position"], name: "index_session_sets_on_session_exercise_id_and_position"
+    t.index ["session_exercise_id"], name: "index_session_sets_on_session_exercise_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -85,8 +158,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200100) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "workout_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "routine_id"
+    t.string "name", null: false
+    t.string "status", default: "in_progress", null: false
+    t.date "occurred_on", null: false
+    t.datetime "started_at", null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["routine_id"], name: "index_workout_sessions_on_routine_id"
+    t.index ["user_id", "occurred_on"], name: "index_workout_sessions_on_user_id_and_occurred_on"
+    t.index ["user_id", "status"], name: "index_workout_sessions_on_user_id_and_status"
+    t.index ["user_id"], name: "index_workout_sessions_on_user_id"
+  end
+
+  add_foreign_key "exercises", "users"
   add_foreign_key "habit_check_ins", "habits"
   add_foreign_key "habits", "users"
+  add_foreign_key "routine_exercises", "exercises"
+  add_foreign_key "routine_exercises", "routines"
+  add_foreign_key "routines", "users"
+  add_foreign_key "session_exercises", "exercises"
+  add_foreign_key "session_exercises", "workout_sessions"
+  add_foreign_key "session_sets", "session_exercises"
   add_foreign_key "sessions", "users"
   add_foreign_key "tasks", "users"
+  add_foreign_key "workout_sessions", "routines"
+  add_foreign_key "workout_sessions", "users"
 end
