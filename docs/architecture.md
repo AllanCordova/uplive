@@ -138,7 +138,7 @@ uplive/
 ### Auth (BL-002)
 
 - **Entity**: User (`name`, `email`, password digest) and Session (hashed token, expiry).
-- **API**: sign-up, sign-in, sign-out, `/me`, delete account, email verification, forgot/reset/change password.
+- **API**: `POST /sign_up`, `POST /sign_in`, `DELETE /sign_out`, `GET /me`, `DELETE /account`, `POST /email_verification`, `POST /email_verification/resend`, `POST /password_reset`, `PATCH /password_reset`, `PATCH /password`.
 - **API layers**: auth controllers → use cases in `app/domain/auth/` → `UserRepository` / `SessionRepository` / `MailerPort` → ActiveRecord and Action Mailer adapters. Wired in `AuthComposition`.
 - **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`.
 - **Web layers**: `app/auth/` with `AuthGateway`, composition root, and UI routes; Axios sends cookies (`withCredentials`).
@@ -159,6 +159,6 @@ uplive/
 
 - **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
 - **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord and mailers stay behind adapters.
-- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`).
+- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`). The YAML is generated from request specs that declare each system route, including Auth, Tasks, and Habits.
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
 - **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).
