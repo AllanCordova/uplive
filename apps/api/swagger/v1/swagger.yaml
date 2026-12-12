@@ -149,9 +149,35 @@ paths:
       summary: List tasks
       tags:
       - Tasks
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: priority
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: starred
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: due
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
-          description: tasks listed
+          description: tasks filtered by status
           content:
             application/json:
               schema:
@@ -168,6 +194,39 @@ paths:
                       nullable: true
                     position:
                       type: integer
+                    status:
+                      type: string
+                      enum:
+                      - pending
+                      - completed
+                    completed_at:
+                      type: string
+                      format: date-time
+                      nullable: true
+                    due_at:
+                      type: string
+                      format: date-time
+                      nullable: true
+                    priority:
+                      type: string
+                      enum:
+                      - none
+                      - low
+                      - medium
+                      - high
+                    starred:
+                      type: boolean
+                    color:
+                      type: string
+                      enum:
+                      - none
+                      - red
+                      - orange
+                      - yellow
+                      - green
+                      - blue
+                      - purple
+                      - gray
                     created_at:
                       type: string
                       format: date-time
@@ -178,6 +237,10 @@ paths:
                   - id
                   - title
                   - position
+                  - status
+                  - priority
+                  - starred
+                  - color
                   - created_at
                   - updated_at
     post:
@@ -204,6 +267,16 @@ paths:
                     description:
                       type: string
                       nullable: true
+                    status:
+                      type: string
+                    due_at:
+                      type: string
+                      format: date-time
+                      nullable: true
+                    priority:
+                      type: string
+                    starred:
+                      type: boolean
                   required:
                   - title
               required:
@@ -223,7 +296,7 @@ paths:
         '200':
           description: task found
         '404':
-          description: task missing
+          description: another user's task
     patch:
       summary: Update task
       tags:
@@ -246,6 +319,16 @@ paths:
                     description:
                       type: string
                       nullable: true
+                    status:
+                      type: string
+                    due_at:
+                      type: string
+                      format: date-time
+                      nullable: true
+                    priority:
+                      type: string
+                    starred:
+                      type: boolean
     delete:
       summary: Delete task
       tags:

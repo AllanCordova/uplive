@@ -7,11 +7,13 @@ import type { Weekday } from "../habits/domain/habit";
 import { habitServices } from "../habits/composition";
 import { HomeDashboard } from "../home/ui/home-dashboard";
 import { taskServices } from "../tasks/composition";
+import { workoutServices } from "../workouts/composition";
+import { scheduledToday, todayIso } from "../workouts/ui/routine-schedule";
 
 export function meta(_args: Route.MetaArgs) {
   return [
     { title: "upLive — Home" },
-    { name: "description", content: "Your day at a glance — schedule and habits." },
+    { name: "description", content: "Your day at a glance — schedule, habits, and today’s workout." },
   ];
 }
 
@@ -20,13 +22,28 @@ export async function clientLoader() {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
     const weekday = new Date().getDay() as Weekday;
-    const [tasksDueToday, pendingTasks, habits] = await Promise.all([
+    const [tasksDueToday, pendingTasks, habits, routines, sessions] = await Promise.all([
       taskServices.listTasks({ status: "pending", due: "today" }),
       taskServices.listTasks({ status: "pending" }),
       habitServices.listHabits(false),
+      workoutServices.listRoutines(false),
+      workoutServices.listSessions(),
     ]);
     const habitsToday = habits.filter((habit) => habit.schedule_days.includes(weekday));
-    return { user, tasksDueToday, pendingTasks, habitsToday };
+    const routinesToday = routines.filter((routine) => scheduledToday(routine, weekday));
+    const activeSession = sessions.find((session) => session.status === "in_progress") ?? null;
+    const completedToday = sessions.filter(
+      (session) => session.status === "completed" && session.occurred_on === todayIso(),
+    );
+    return {
+      user,
+      tasksDueToday,
+      pendingTasks,
+      habitsToday,
+      routinesToday,
+      activeSession,
+      completedToday,
+    };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -51,6 +68,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           tasksDueToday={loaderData.tasksDueToday}
           pendingTasks={loaderData.pendingTasks}
           habitsToday={loaderData.habitsToday}
+          routinesToday={loaderData.routinesToday}
+          activeSession={loaderData.activeSession}
+          completedToday={loaderData.completedToday}
         />
       </main>
     </div>

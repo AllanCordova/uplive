@@ -25,6 +25,8 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/habits/history_builder_spec.rb`: month day statuses (completed/missed/skipped/pending/upcoming).
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
 - `spec/requests/habits_spec.rb`: habit CRUD, ownership, check-ins, archive filter, stats, overview.
+- `spec/requests/workouts_spec.rb`: exercises/routines (GIF, muscle group, how-to, show, cover upload), starter cardio and sport libraries, starter edits kept on the next list, deleting a session-history exercise, start session from routine, previous/suggested load, auto-complete a set when required numbers are filled (weight/reps or intensity/time), complete with routine target sync, ownership, and account deletion after a routine and session exist.
+- `spec/requests/workout_session_finish_spec.rb`: zero reps are rejected and Finish still completes an in-progress session without writing an invalid routine target.
 
 ## Frontend (`apps/web`)
 
@@ -44,6 +46,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
 - `app/habits/domain/habit-stats.test.ts`: habit stats DTO Zod parsing.
+- `app/workouts/domain/workout.test.ts`: exercise, routine, and session DTO Zod parsing, including routine `cover_url`.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 
 ## Suggested local checklist

@@ -3,14 +3,19 @@ import { Flex, Progress, Typography } from "antd";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Habit, Weekday } from "../../habits/domain/habit";
-import { WEEKDAY_LABELS, WEEKDAYS } from "../../habits/domain/habit";
 import type { Task } from "../../tasks/domain/task";
+import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
+import { HomeWeekStrip } from "./home-week-strip";
+import { HomeWorkoutCard } from "./home-workout-card";
 
 type HomeDashboardProps = {
   userName: string;
   tasksDueToday: Task[];
   pendingTasks: Task[];
   habitsToday: Habit[];
+  routinesToday: Routine[];
+  activeSession: WorkoutSession | null;
+  completedToday: WorkoutSession[];
 };
 
 function greetingForHour(hour: number) {
@@ -28,6 +33,9 @@ export function HomeDashboard({
   tasksDueToday,
   pendingTasks,
   habitsToday,
+  routinesToday,
+  activeSession,
+  completedToday,
 }: HomeDashboardProps) {
   const now = new Date();
   const weekday = now.getDay() as Weekday;
@@ -49,32 +57,7 @@ export function HomeDashboard({
         <Typography.Text type="secondary">{dateLabel}</Typography.Text>
       </Flex>
 
-      <div className="grid grid-cols-7 gap-2">
-        {WEEKDAYS.map((day) => {
-          const active = day === weekday;
-          return (
-            <div
-              key={day}
-              className={
-                active
-                  ? "rounded-2xl bg-[#e6f4ff] px-1 py-3 text-center"
-                  : "rounded-2xl px-1 py-3 text-center"
-              }
-            >
-              <div
-                className={`text-xs ${active ? "font-semibold text-[#1677ff]" : "text-[rgba(0,0,0,0.45)]"}`}
-              >
-                {WEEKDAY_LABELS[day]}
-              </div>
-              <div
-                className={`mt-1 text-sm ${active ? "font-semibold text-[#1677ff]" : "text-[rgba(0,0,0,0.88)]"}`}
-              >
-                {weekDayDate(now, day)}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <HomeWeekStrip now={now} weekday={weekday} />
 
       <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
         <Flex align="center" gap={20}>
@@ -100,6 +83,12 @@ export function HomeDashboard({
           </Flex>
         </Flex>
       </div>
+
+      <HomeWorkoutCard
+        routinesToday={routinesToday}
+        activeSession={activeSession}
+        completedToday={completedToday}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <HubLink
@@ -187,11 +176,4 @@ function HubLink({
       </Flex>
     </Link>
   );
-}
-
-/** Calendar day-of-month for a weekday in the same week as `anchor`. */
-function weekDayDate(anchor: Date, weekday: Weekday) {
-  const start = new Date(anchor);
-  start.setDate(anchor.getDate() - anchor.getDay() + weekday);
-  return start.getDate();
 }

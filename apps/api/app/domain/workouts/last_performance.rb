@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module Workouts
+  # Previous completed work and a simple next-load hint.
+  module LastPerformance
+    LOAD_STEP = 2.5
+
+    module_function
+
+    def snapshot(sets, target_reps: nil)
+      completed = Array(sets).select(&:completed)
+      return nil if completed.empty?
+
+      last = completed.last
+      hit_target = target_reps.present? && completed.all? { |set| set.reps.to_i >= target_reps }
+      suggested_weight = last.weight
+      if hit_target && last.weight.present?
+        suggested_weight = last.weight.to_f + LOAD_STEP
+      end
+
+      {
+        weight: last.weight&.to_f,
+        reps: last.reps,
+        duration_seconds: last.duration_seconds,
+        intensity: last.intensity,
+        suggested_weight: suggested_weight&.to_f,
+        suggested_reps: target_reps || last.reps,
+        suggested_intensity: last.intensity
+      }
+    end
+  end
+end

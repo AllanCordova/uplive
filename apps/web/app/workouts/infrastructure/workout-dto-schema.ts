@@ -1,0 +1,94 @@
+import { z } from "zod";
+import type { Exercise, Routine, WorkoutSession } from "../domain/workout";
+import { ACTIVITY_KINDS, MEASURE_KINDS, MUSCLE_GROUPS, SESSION_STATUSES } from "../domain/workout";
+
+export const exerciseDtoSchema: z.ZodType<Exercise> = z.object({
+  id: z.number(),
+  name: z.string(),
+  measure_kind: z.enum(MEASURE_KINDS),
+  activity_kind: z.enum(ACTIVITY_KINDS),
+  muscle_group: z.enum(MUSCLE_GROUPS),
+  description: z.string().nullable(),
+  gif_url: z.string().nullable(),
+  archived: z.boolean(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const exercisesDtoSchema = z.array(exerciseDtoSchema);
+
+export const routineDtoSchema: z.ZodType<Routine> = z.object({
+  id: z.number(),
+  name: z.string(),
+  notes: z.string().nullable(),
+  cover_url: z.string().nullable(),
+  position: z.number(),
+  archived: z.boolean(),
+  schedule_days: z.array(z.number().int().min(0).max(6)),
+  repeats: z.boolean(),
+  exercises: z.array(
+    z.object({
+      id: z.number(),
+      exercise_id: z.number(),
+      exercise_name: z.string(),
+      measure_kind: z.enum(MEASURE_KINDS),
+      position: z.number(),
+      target_sets: z.number(),
+      target_reps: z.number().nullable(),
+      target_weight: z.number().nullable(),
+      target_duration_seconds: z.number().nullable(),
+      target_intensity: z.number().nullable(),
+    }),
+  ),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const routinesDtoSchema = z.array(routineDtoSchema);
+
+const previousSchema = z
+  .object({
+    weight: z.number().nullable(),
+    reps: z.number().nullable(),
+    duration_seconds: z.number().nullable(),
+    intensity: z.number().nullable(),
+    suggested_weight: z.number().nullable(),
+    suggested_reps: z.number().nullable(),
+    suggested_intensity: z.number().nullable(),
+  })
+  .nullable();
+
+export const sessionDtoSchema: z.ZodType<WorkoutSession> = z.object({
+  id: z.number(),
+  routine_id: z.number().nullable(),
+  name: z.string(),
+  status: z.enum(SESSION_STATUSES),
+  occurred_on: z.string(),
+  started_at: z.string(),
+  completed_at: z.string().nullable(),
+  exercises: z.array(
+    z.object({
+      id: z.number(),
+      exercise_id: z.number().nullable(),
+      exercise_name: z.string(),
+      measure_kind: z.enum(MEASURE_KINDS),
+      position: z.number(),
+      previous: previousSchema,
+      sets: z.array(
+        z.object({
+          id: z.number(),
+          position: z.number(),
+          weight: z.number().nullable(),
+          reps: z.number().nullable(),
+          duration_seconds: z.number().nullable(),
+          intensity: z.number().nullable(),
+          completed: z.boolean(),
+        }),
+      ),
+    }),
+  ),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const sessionsDtoSchema = z.array(sessionDtoSchema);

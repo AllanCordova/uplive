@@ -51,6 +51,8 @@ flowchart TD
   Web --> WebLib[app/lib]
   Web --> WebComponents[app/components]
   Web --> WebTasks[app/tasks]
+  Web --> WebHabits[app/habits]
+  Web --> WebWorkouts[app/workouts]
   Web --> WebTheme[app/theme]
   Web --> WebPublic[public]
 ```
@@ -64,8 +66,12 @@ uplive/
 │   │   │   ├── controllers/     # HTTP adapters
 │   │   │   ├── domain/auth/     # Auth entities, ports, use cases
 │   │   │   ├── domain/tasks/    # Task entities, ports, use cases
+│   │   │   ├── domain/habits/   # Habit entities, ports, use cases
+│   │   │   ├── domain/workouts/ # Workout entities, ports, use cases
 │   │   │   ├── infrastructure/auth/   # User/session repos + mailer adapter
 │   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
+│   │   │   ├── infrastructure/habits/ # ActiveRecord habit repository
+│   │   │   ├── infrastructure/workouts/ # Workout repository, covers, starter library
 │   │   │   ├── models/          # ActiveRecord models
 │   │   │   ├── jobs/
 │   │   │   └── mailers/
@@ -81,6 +87,8 @@ uplive/
 │       │   ├── components/      # Shared UI (Paginator, ...)
 │       │   ├── lib/             # Shared Axios instance (withCredentials)
 │       │   ├── tasks/           # Todolist: domain, application, infrastructure, ui
+│       │   ├── habits/          # Habits: domain, infrastructure, ui, composition
+│       │   ├── workouts/        # Workouts: domain, infrastructure, ui, composition
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       └── public/
 ├── docs/
@@ -132,8 +140,8 @@ uplive/
 - **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. `/schedule` loads pending tasks by default; `TaskList` filters/sorts through the gateway.
 - **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
-- **Product direction**: Life OS on web first — Tasks, Habits, and (planned) Workouts as separate concrete domains; same API intended for a future mobile client. See `docs/backlog.md` (BL-009+).
-- **Web shell**: `/` is a home hub (greeting, week strip, today progress, links to Schedule/Habits). Nav: Home · Schedule · Habits (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`. Workouts nav lands with BL-009.
+- **Product direction**: Life OS on web first — Tasks, Habits, and Workouts as separate concrete domains; same API intended for a future mobile client. See `docs/backlog.md` (BL-009+).
+- **Web shell**: `/` is a home hub (greeting, week strip, today progress, today’s workout, links to Schedule/Habits/Workouts). Nav: Home · Schedule · Habits · Workouts (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`; workouts at `/workouts`.
 
 ### Auth (BL-002)
 
@@ -147,6 +155,13 @@ uplive/
 ### User-owned tasks (BL-003)
 
 - Tasks are private to the signed-in user. See backlog BL-003.
+
+### Workouts (BL-009)
+
+- **Entities**: Exercise (`name`, `activity_kind` `strength`/`cardio`/`sport`, `measure_kind`, `muscle_group`, `description`, `gif_url`), Routine + RoutineExercise (targets including intensity/time, `schedule_days`, `repeats`, optional still `cover_url`), WorkoutSession + SessionExercise + SessionSet (performed log, including `intensity`).
+- **Rules**: user-owned; first exercise list seeds strength lifts plus 10 cardio activities and 10 sports; existing libraries gain any missing catalog names and missing starter GIFs, without overwriting edited names, descriptions, or measure kinds; deleting an exercise used only in session history clears the session link and keeps the frozen name; account deletion removes sessions and routines before exercises; routines repeat on weekdays like habits; completed sessions are immutable; starting from a routine freezes exercise names/measure and creates empty sets from `target_sets`; strength sessions log kg/reps; cardio and sport log intensity (1–10) and time; session show includes last completed numbers and a suggested next load (`+2.5 kg` when every completed set hit the routine rep target); a set is complete when its required numbers are filled and greater than zero; zero or negative reps and durations are rejected; **Finish** waits for pending set saves, completes the session in one transaction, and copies today’s last valid completed set onto the routine.
+- **API**: `CRUD /exercises` including `GET /exercises/:id`, `CRUD /routines`, `POST /routines/:id/cover` for a PNG, JPEG, or WebP cover up to 2 MB, `GET /routine_covers/:filename`, `GET/POST /workout_sessions`, `POST .../complete`, `DELETE` cancel in-progress, `PATCH .../sets/:set_id`. Wired in `WorkoutComposition`. Uploaded covers are stored under `storage/routine_covers`.
+- **Web**: `/workouts`, `/workouts/exercises`, `/workouts/exercises/:exerciseId`, `/workouts/routines/:routineId`, `/workouts/routines/:routineId/edit`, `/workouts/sessions/:sessionId`. On desktop, `/workouts` puts Routines and Completed today in two equal columns, then the create-routine form spans both columns below. Create and edit both accept a cover upload. The routine list shows that cover, or the routine initial when no cover is set. Exercise demo GIFs stay on exercise cards and the session. Routine names, notes, and exercise names stay in English. Creating or editing a routine is two steps: Details, then Activities. On Activities, the routine list stays beside the picker, and Add, Back, and Save stay in a sticky footer so the list updates in view. The picker has a compact Strength / Cardio / Sport type control with icons; strength keeps muscle-group filters, cardio and sport show those libraries and ask for intensity and minutes. Exercise cards use a taller demo area. The live session shows one activity at a time with Previous/Next and a single Finish. Home shows today’s planned session. Rest timer stays in BL-010.
 
 ### Habits (BL-007 / BL-008)
 
