@@ -47,6 +47,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
 - `app/habits/domain/habit-stats.test.ts`: habit stats DTO Zod parsing.
 - `app/workouts/domain/workout.test.ts`: exercise, routine, and session DTO Zod parsing, including routine `cover_url`.
+- `app/workouts/ui/cover-file.test.ts`: cover upload rejects files over 2 MB and non PNG/JPEG/WebP types.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 
 ## Suggested local checklist

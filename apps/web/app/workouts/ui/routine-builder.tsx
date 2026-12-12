@@ -2,6 +2,7 @@ import { Button, Checkbox, Flex, Form, Input, Steps, Switch, Typography } from "
 import { useState } from "react";
 import { WEEKDAY_LABELS, WEEKDAYS, type Weekday } from "../../habits/domain/habit";
 import type { ActivityKind, Exercise, Routine, RoutineInput } from "../domain/workout";
+import { coverFileError } from "./cover-file";
 import { RoutineCoverField } from "./routine-cover-field";
 import { RoutineExerciseDrafts, type ExerciseDraft } from "./routine-exercise-drafts";
 
@@ -45,11 +46,23 @@ export function RoutineBuilder({
   const [form] = Form.useForm<FormValues>();
   const [drafts, setDrafts] = useState<ExerciseDraft[]>(() => draftsFromRoutine(routine));
   const [cover, setCover] = useState<File | null>(null);
+  const [coverError, setCoverError] = useState<string>();
   const [listError, setListError] = useState<string>();
   const [step, setStep] = useState(0);
 
+  function keepCoverOnDetails() {
+    if (!cover) return false;
+    const problem = coverFileError(cover);
+    if (!problem) return false;
+    setCoverError(problem);
+    setStep(0);
+    return true;
+  }
+
   async function goToActivities() {
     await form.validateFields(["name"]);
+    if (keepCoverOnDetails()) return;
+    setCoverError(undefined);
     setListError(undefined);
     setStep(1);
   }
@@ -59,22 +72,34 @@ export function RoutineBuilder({
       await goToActivities();
       return;
     }
+    if (keepCoverOnDetails()) return;
     if (drafts.length === 0) {
       setListError("Add at least one exercise");
       setStep(1);
       return;
     }
     setListError(undefined);
-    await onSubmit(
-      {
-        name: values.name.trim(),
-        notes: values.notes?.trim() ?? "",
-        schedule_days: values.schedule_days ?? [],
-        repeats: values.repeats ?? true,
-        exercises: drafts.map(({ name: _name, measure_kind: _kind, ...row }) => row),
-      },
-      cover,
-    );
+    try {
+      await onSubmit(
+        {
+          name: values.name.trim(),
+          notes: values.notes?.trim() ?? "",
+          schedule_days: values.schedule_days ?? [],
+          repeats: values.repeats ?? true,
+          exercises: drafts.map(({ name: _name, measure_kind: _kind, ...row }) => row),
+        },
+        cover,
+      );
+    } catch (error) {
+      const text = error instanceof Error ? error.message : "Could not save routine";
+      if (text.toLowerCase().includes("cover")) {
+        setCoverError(text);
+        setStep(0);
+        return;
+      }
+      setListError(text);
+      return;
+    }
     if (routine) return;
     form.resetFields();
     setDrafts([]);
@@ -112,7 +137,13 @@ export function RoutineBuilder({
           </Form.Item>
         </div>
         <Form.Item label="Cover">
-          <RoutineCoverField coverUrl={routine?.cover_url} file={cover} onChange={setCover} />
+          <RoutineCoverField
+            coverUrl={routine?.cover_url}
+            file={cover}
+            error={coverError}
+            onChange={setCover}
+            onError={setCoverError}
+          />
         </Form.Item>
         <Form.Item name="notes" label="Notes">
           <Input.TextArea rows={3} maxLength={2000} />
