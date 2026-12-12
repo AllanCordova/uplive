@@ -2,9 +2,11 @@ import { App, Card, Empty, Flex, Segmented, Typography } from "antd";
 import { useMemo, useState } from "react";
 import type { HabitServices } from "../composition";
 import type { Habit, HabitInput, Weekday } from "../domain/habit";
+import { habitInputFromTemplate, type HabitTemplate } from "../domain/habit-templates";
 import { HabitForm } from "./habit-form";
 import { HabitRow } from "./habit-row";
 import { HabitStatsPanel } from "./habit-stats-panel";
+import { HabitTemplatePicker } from "./habit-template-picker";
 
 type HabitListProps = {
   initialHabits: Habit[];
@@ -23,6 +25,8 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
   const [habits, setHabits] = useState(initialHabits);
   const [scope, setScope] = useState<"today" | "all">("today");
   const [statsHabit, setStatsHabit] = useState<Habit | null>(null);
+  const [draft, setDraft] = useState<HabitInput>();
+  const [draftKey, setDraftKey] = useState("custom");
   const weekday = new Date().getDay() as Weekday;
   const date = todayIso();
 
@@ -35,9 +39,21 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
     setHabits(await services.listHabits(false));
   }
 
+  function chooseTemplate(template: HabitTemplate) {
+    setDraft(habitInputFromTemplate(template));
+    setDraftKey(template.id);
+    document.getElementById("habit-create-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clearDraft() {
+    setDraft(undefined);
+    setDraftKey("custom");
+  }
+
   async function handleCreate(input: HabitInput) {
     await services.createHabit(input);
     await reload();
+    clearDraft();
     message.success("Habit created");
   }
 
@@ -59,8 +75,19 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
 
   return (
     <Flex vertical gap={24}>
-      <Card title="New habit" className="shadow-sm">
-        <HabitForm submitLabel="Add habit" onSubmit={handleCreate} />
+      <HabitTemplatePicker
+        existingTitles={habits.map((habit) => habit.title)}
+        onChoose={chooseTemplate}
+      />
+
+      <Card id="habit-create-form" title={draft ? "New habit from ready habit" : "New habit"} className="shadow-sm">
+        <HabitForm
+          key={draftKey}
+          initial={draft}
+          submitLabel="Add habit"
+          onSubmit={handleCreate}
+          onCancel={draft ? clearDraft : undefined}
+        />
       </Card>
 
       <Card

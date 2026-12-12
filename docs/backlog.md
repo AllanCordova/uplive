@@ -264,6 +264,22 @@ Out of scope: weekly “3× per week” habit goals that ignore weekdays (possib
 
 Status: todo (issue [#21](https://github.com/AllanCordova/uplive/issues/21)).
 
+## BL-014 — Ready habit templates
+
+Let a person start habits from a short catalog, the way To-Do List - Schedule Planner offers ready habits, and still create a custom habit.
+
+Requirements:
+
+- `/habits` shows ready habits such as “It's time to pray.”, “It's time to study.”, and “Drink water, keep healthy”.
+- Each ready habit shows a title and weekday schedule. Choosing one fills the new-habit form so the person can adjust days, color, or title before saving.
+- Saving creates a normal user-owned habit through the existing create flow. The template itself is not stored.
+- A ready habit already on the person’s list shows as added and cannot be added again by the same title.
+- Creating a habit from scratch stays available.
+
+Out of scope: reminders, habit icons stored on the habit, and seeding templates automatically for every new account.
+
+Status: in progress (issue [#27](https://github.com/AllanCordova/uplive/issues/27)).
+
 ## Future (not scheduled)
 
 Ideas; do not implement until a backlog ID is opened:
