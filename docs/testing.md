@@ -24,6 +24,10 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/auth_account_swagger_spec.rb`: Auth OpenAPI paths for email verification, password reset, password change, and account deletion.
 - `spec/requests/habits_swagger_spec.rb`: Habits OpenAPI paths for CRUD, reorder, and overview.
 - `spec/requests/habit_logs_swagger_spec.rb`: Habit check-in and stats OpenAPI paths.
+- `spec/requests/exercises_swagger_spec.rb`: Exercise OpenAPI paths.
+- `spec/requests/routines_swagger_spec.rb`: Routine OpenAPI paths.
+- `spec/requests/routine_covers_swagger_spec.rb`: Routine cover upload and image OpenAPI paths.
+- `spec/requests/workout_sessions_swagger_spec.rb`: Workout session OpenAPI paths.
 - `spec/habits/streak_calculator_spec.rb`: habit streak pure rules.
 - `spec/habits/history_builder_spec.rb`: month day statuses (completed/missed/skipped/pending/upcoming).
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.

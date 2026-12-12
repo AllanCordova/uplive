@@ -174,6 +174,6 @@ uplive/
 
 - **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
 - **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord and mailers stay behind adapters.
-- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`). The YAML is generated from request specs that declare each system route, including Auth, Tasks, and Habits.
+- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`). The YAML is generated from request specs that declare each system route, including Auth, Tasks, Habits, and Workouts.
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
 - **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).

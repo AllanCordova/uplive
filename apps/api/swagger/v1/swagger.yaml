@@ -243,6 +243,95 @@ paths:
       responses:
         '204':
           description: signed out
+  "/exercises":
+    get:
+      summary: List exercises
+      tags:
+      - Workouts
+      parameters:
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: exercises listed
+    post:
+      summary: Create exercise
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '201':
+          description: exercise created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exercise:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    measure_kind:
+                      type: string
+                    activity_kind:
+                      type: string
+                    muscle_group:
+                      type: string
+                    description:
+                      type: string
+                    gif_url:
+                      type: string
+                  required:
+                  - name
+              required:
+              - exercise
+  "/exercises/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show exercise
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: exercise found
+    patch:
+      summary: Update exercise
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: exercise updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exercise:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    description:
+                      type: string
+    delete:
+      summary: Delete exercise
+      tags:
+      - Workouts
+      responses:
+        '204':
+          description: exercise deleted
   "/habits/{habit_id}/check_ins":
     parameters:
     - name: habit_id
@@ -446,6 +535,145 @@ paths:
       responses:
         '200':
           description: API is healthy
+  "/routines/{id}/cover":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Upload routine cover
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: cover uploaded
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: file
+        required: true
+  "/routine_covers/{filename}":
+    parameters:
+    - name: filename
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Show routine cover
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: cover image
+  "/routines":
+    get:
+      summary: List routines
+      tags:
+      - Workouts
+      parameters:
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: routines listed
+    post:
+      summary: Create routine
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '201':
+          description: routine created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                routine:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    notes:
+                      type: string
+                    repeats:
+                      type: boolean
+                    schedule_days:
+                      type: array
+                      items:
+                        type: integer
+                    exercises:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          exercise_id:
+                            type: integer
+                          target_sets:
+                            type: integer
+                          target_reps:
+                            type: integer
+                          target_weight:
+                            type: number
+                          target_duration_seconds:
+                            type: integer
+                          target_intensity:
+                            type: integer
+                  required:
+                  - name
+              required:
+              - routine
+  "/routines/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show routine
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: routine found
+    patch:
+      summary: Update routine
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: routine updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                routine:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    notes:
+                      type: string
+    delete:
+      summary: Delete routine
+      tags:
+      - Workouts
+      responses:
+        '204':
+          description: routine deleted
   "/tasks":
     get:
       summary: List tasks
@@ -667,6 +895,119 @@ paths:
       responses:
         '204':
           description: all tasks deleted
+  "/workout_sessions":
+    get:
+      summary: List workout sessions
+      tags:
+      - Workouts
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: sessions listed
+    post:
+      summary: Start workout session
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '201':
+          description: session started
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                routine_id:
+                  type: integer
+                name:
+                  type: string
+                occurred_on:
+                  type: string
+                  format: date
+  "/workout_sessions/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show workout session
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: session found
+    delete:
+      summary: Cancel workout session
+      tags:
+      - Workouts
+      responses:
+        '200':
+          description: session cancelled
+  "/workout_sessions/{id}/complete":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Complete workout session
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: session completed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                update_routine:
+                  type: boolean
+  "/workout_sessions/{id}/sets/{set_id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: set_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update session set
+      tags:
+      - Workouts
+      parameters: []
+      responses:
+        '200':
+          description: set updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weight:
+                  type: number
+                reps:
+                  type: integer
+                duration_seconds:
+                  type: integer
+                intensity:
+                  type: integer
 servers:
 - url: http://{defaultHost}
   variables:
