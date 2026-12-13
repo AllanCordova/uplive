@@ -46,6 +46,15 @@ export const routineDtoSchema: z.ZodType<Routine> = z.object({
 
 export const routinesDtoSchema = z.array(routineDtoSchema);
 
+const previousSetSchema = z
+  .object({
+    weight: z.number().nullable(),
+    reps: z.number().nullable(),
+    duration_seconds: z.number().nullable(),
+    intensity: z.number().nullable(),
+  })
+  .nullable();
+
 const previousSchema = z
   .object({
     weight: z.number().nullable(),
@@ -83,6 +92,7 @@ export const sessionDtoSchema: z.ZodType<WorkoutSession> = z.object({
           duration_seconds: z.number().nullable(),
           intensity: z.number().nullable(),
           completed: z.boolean(),
+          previous: previousSetSchema.optional().transform((value) => value ?? null),
         }),
       ),
     }),

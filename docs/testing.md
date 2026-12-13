@@ -33,7 +33,9 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
 - `spec/requests/habits_spec.rb`: habit CRUD, category, ownership, check-ins, local `today` counts, archive filter, stats, overview.
 - `spec/requests/workouts_spec.rb`: exercises/routines (GIF, muscle group, how-to, show, cover upload), starter cardio libraries with character demo GIFs, sports without a demo GIF, a known custom exercise name filled with a matching GIF, starter edits kept on the next list, deleting a session-history exercise, start session from routine, previous/suggested load, auto-complete a set when required numbers are filled (weight/reps or intensity/time), complete with routine target sync, ownership, and account deletion after a routine and session exist.
+- `spec/workouts/last_performance_spec.rb`: pure domain rules for per-set previous maps and next-load snapshots.
 - `spec/requests/workout_session_finish_spec.rb`: zero reps are rejected and Finish still completes an in-progress session without writing an invalid routine target.
+- `spec/requests/workout_session_previous_spec.rb`: per-set previous values scoped to the same routine while new session sets stay empty.
 - `spec/requests/workout_plan_spec.rb`: rest days, rest cleared when a session starts, and next-load suggestions that do not auto-apply.
 - `spec/requests/workout_plan_swagger_spec.rb`: rest-day and next-load OpenAPI paths.
 
@@ -62,6 +64,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/cover-file.test.ts`: cover upload rejects files over 2 MB and non PNG/JPEG/WebP types.
 - `app/workouts/ui/routine-schedule.test.ts`: today scheduling and planned weekdays for the home week strip.
 - `app/workouts/domain/workout.test.ts` also parses rest-day and next-load DTOs.
+- `app/workouts/domain/rest-timer.test.ts`: pure rest timer countdown, pause/resume, `±15s` adjustments, preset durations, and per-set previous formatting.
+- `app/workouts/ui/session-logger.test.tsx`: read-only per-set previous hints with empty inputs, rest timer auto-start on set completion, and reload restoration from `localStorage`.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 - `app/components/back-button.test.tsx`: back navigation uses in-app history when present and falls back to `fallbackTo` otherwise.
 

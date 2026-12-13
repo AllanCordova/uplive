@@ -70,7 +70,9 @@ export default function WorkoutSessionRoute({ loaderData }: Route.ComponentProps
             busy={busy}
             onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
             onUpdateSet={async (setId, input) => {
-              setSession(await workoutServices.updateSet(session.id, setId, input));
+              const updated = await workoutServices.updateSet(session.id, setId, input);
+              setSession(updated);
+              return updated;
             }}
             onComplete={async () => {
               await withBusy(async () => {

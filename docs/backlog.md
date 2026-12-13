@@ -216,7 +216,7 @@ Requirements:
 
 Out of scope: Apple Watch sync, plate calculator, supersets, RPE, video.
 
-Status: todo (issue [#18](https://github.com/AllanCordova/uplive/issues/18)).
+Status: done (issue [#18](https://github.com/AllanCordova/uplive/issues/18)).
 
 ## BL-011 — Workout history and personal records
 

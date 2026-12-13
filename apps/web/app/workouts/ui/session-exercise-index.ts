@@ -11,3 +11,8 @@ export function writeExerciseIndex(sessionId: number, index: number) {
   if (typeof localStorage === "undefined") return;
   localStorage.setItem(keyFor(sessionId), String(index));
 }
+
+export function clearExerciseIndex(sessionId: number) {
+  if (typeof localStorage === "undefined") return;
+  localStorage.removeItem(keyFor(sessionId));
+}

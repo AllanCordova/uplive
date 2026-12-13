@@ -1,26 +1,33 @@
-import { Button, Flex, Typography } from "antd";
+import { Button, Flex, Popconfirm, Typography } from "antd";
 import { useRef, useState } from "react";
-import type { Exercise, WorkoutSession } from "../domain/workout";
+import type { Exercise, SessionSetInput, WorkoutSession } from "../domain/workout";
+import { RestTimerBar } from "./rest-timer-bar";
+import {
+  clearExerciseIndex,
+  readExerciseIndex,
+  writeExerciseIndex,
+} from "./session-exercise-index";
 import { SessionExerciseStage } from "./session-exercise-stage";
-import { readExerciseIndex, writeExerciseIndex } from "./session-exercise-index";
+import { useRestTimer } from "./use-rest-timer";
 
 type SessionLoggerProps = {
   session: WorkoutSession;
   exercises: Exercise[];
   busy: boolean;
-  onUpdateSet: (
-    setId: number,
-    input: {
-      weight?: number | null;
-      reps?: number | null;
-      duration_seconds?: number | null;
-      intensity?: number | null;
-    },
-  ) => Promise<void>;
+  onUpdateSet: (setId: number, input: SessionSetInput) => Promise<WorkoutSession>;
   onComplete: () => Promise<void>;
   onCancel: () => Promise<void>;
   onOpenExercise: (exerciseId: number) => void;
 };
+
+function completedSetIdsFrom(session: WorkoutSession): Set<number> {
+  return new Set(
+    session.exercises
+      .flatMap((exercise) => exercise.sets)
+      .filter((set) => set.completed)
+      .map((set) => set.id),
+  );
+}
 
 export function SessionLogger({
   session,
@@ -34,11 +41,15 @@ export function SessionLogger({
   const count = session.exercises.length;
   const pendingSave = useRef(Promise.resolve());
   const saveFailed = useRef(false);
+  const completedSetIds = useRef<Set<number>>(completedSetIdsFrom(session));
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(() => readExerciseIndex(session.id, count));
+  const restTimer = useRestTimer(session.id);
+
   const current = session.exercises[index];
   const library = new Map(exercises.map((exercise) => [exercise.id, exercise]));
   const last = index >= count - 1;
+  const inProgress = session.status === "in_progress";
 
   function goTo(next: number) {
     const clamped = Math.min(Math.max(next, 0), Math.max(count - 1, 0));
@@ -46,18 +57,22 @@ export function SessionLogger({
     writeExerciseIndex(session.id, clamped);
   }
 
-  function queueSave(
-    setId: number,
-    input: {
-      weight?: number | null;
-      reps?: number | null;
-      duration_seconds?: number | null;
-      intensity?: number | null;
-    },
-  ) {
+  function queueSave(setId: number, input: SessionSetInput) {
     pendingSave.current = pendingSave.current.catch(() => undefined).then(async () => {
       try {
-        await onUpdateSet(setId, input);
+        const updated = await onUpdateSet(setId, input);
+        const savedSet = updated.exercises
+          .flatMap((exercise) => exercise.sets)
+          .find((set) => set.id === setId);
+        if (savedSet) {
+          const wasCompleted = completedSetIds.current.has(setId);
+          if (savedSet.completed && !wasCompleted) {
+            completedSetIds.current.add(setId);
+            restTimer.start();
+          } else if (!savedSet.completed && wasCompleted) {
+            completedSetIds.current.delete(setId);
+          }
+        }
         saveFailed.current = false;
         setError(null);
       } catch {
@@ -76,9 +91,17 @@ export function SessionLogger({
       await pendingSave.current;
       if (saveFailed.current) throw new Error("set save failed");
       await onComplete();
+      restTimer.clear();
+      clearExerciseIndex(session.id);
     } catch {
       setError("Could not finish this workout. Check the last set and try again.");
     }
+  }
+
+  async function cancel() {
+    await onCancel();
+    restTimer.clear();
+    clearExerciseIndex(session.id);
   }
 
   if (!current) {
@@ -94,10 +117,24 @@ export function SessionLogger({
         <Typography.Text type="secondary">{session.status}</Typography.Text>
       </Flex>
 
+      {inProgress ? (
+        <RestTimerBar
+          timer={restTimer.timer}
+          nowMs={restTimer.nowMs}
+          disabled={busy}
+          onStart={restTimer.start}
+          onPause={restTimer.pause}
+          onResume={restTimer.resume}
+          onReset={restTimer.reset}
+          onAdjust={restTimer.adjust}
+          onSelectPreset={restTimer.selectPreset}
+        />
+      ) : null}
+
       <SessionExerciseStage
         exercise={current}
         guide={current.exercise_id ? library.get(current.exercise_id) : undefined}
-        disabled={session.status !== "in_progress"}
+        disabled={!inProgress}
         onOpenExercise={onOpenExercise}
         onUpdateSet={queueSave}
       />
@@ -118,14 +155,22 @@ export function SessionLogger({
       </Flex>
 
       {error ? <Typography.Text type="danger">{error}</Typography.Text> : null}
-      {session.status === "in_progress" ? (
+      {inProgress ? (
         <Flex gap={8} wrap>
           <Button type="primary" size="large" disabled={busy} onClick={() => void finish()}>
             Finish
           </Button>
-          <Button danger size="large" disabled={busy} onClick={onCancel}>
-            Cancel
-          </Button>
+          <Popconfirm
+            title="Cancel this workout?"
+            description="In-progress sets will be discarded."
+            okText="Cancel workout"
+            okButtonProps={{ danger: true }}
+            onConfirm={() => void cancel()}
+          >
+            <Button danger size="large" disabled={busy}>
+              Cancel
+            </Button>
+          </Popconfirm>
         </Flex>
       ) : null}
     </Flex>

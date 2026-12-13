@@ -8,12 +8,20 @@ module Workouts
       SessionEntity.new(
         **entity.to_h.except(:exercises),
         exercises: entity.exercises.map do |exercise|
+          prior_sets = previous_by_exercise[exercise.exercise_id]
+          prior_by_position = LastPerformance.previous_set_map(prior_sets)
           SessionExerciseEntity.new(
-            **exercise.to_h.except(:previous),
+            **exercise.to_h.except(:previous, :sets),
             previous: LastPerformance.snapshot(
-              previous_by_exercise[exercise.exercise_id],
+              prior_sets,
               target_reps: targets[exercise.exercise_id]
-            )
+            ),
+            sets: exercise.sets.map do |set|
+              SessionSetEntity.new(
+                **set.to_h.except(:previous),
+                previous: prior_by_position[set.position]
+              )
+            end
           )
         end
       )
