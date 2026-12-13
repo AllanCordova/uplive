@@ -15,7 +15,7 @@ type SessionExerciseStageProps = {
       duration_seconds?: number | null;
       intensity?: number | null;
     },
-  ) => Promise<void>;
+  ) => Promise<unknown>;
 };
 
 function hint(previous: PreviousPerformance | null, measureKind: string) {
@@ -50,6 +50,8 @@ export function SessionExerciseStage({
   onOpenExercise,
   onUpdateSet,
 }: SessionExerciseStageProps) {
+  const completedCount = exercise.sets.filter((set) => set.completed).length;
+
   return (
     <Flex vertical gap={16}>
       <button
@@ -71,9 +73,14 @@ export function SessionExerciseStage({
         )}
       </button>
       <div>
-        <Typography.Title level={2} className="!mb-1">
-          {exercise.exercise_name}
-        </Typography.Title>
+        <Flex align="baseline" justify="space-between" gap={12} wrap>
+          <Typography.Title level={2} className="!mb-1">
+            {exercise.exercise_name}
+          </Typography.Title>
+          <Typography.Text type="secondary" className="tabular-nums">
+            {completedCount}/{exercise.sets.length} sets done
+          </Typography.Text>
+        </Flex>
         <Typography.Paragraph type="secondary" className="!mb-0 !text-base">
           {hint(exercise.previous, exercise.measure_kind)}
         </Typography.Paragraph>

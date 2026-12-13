@@ -102,6 +102,13 @@ export type RoutineInput = {
   exercises: RoutineExerciseInput[];
 };
 
+export type PreviousSet = {
+  weight: number | null;
+  reps: number | null;
+  duration_seconds: number | null;
+  intensity: number | null;
+};
+
 export type SessionSet = {
   id: number;
   position: number;
@@ -110,6 +117,7 @@ export type SessionSet = {
   duration_seconds: number | null;
   intensity: number | null;
   completed: boolean;
+  previous: PreviousSet | null;
 };
 
 export type PreviousPerformance = {

@@ -2,13 +2,13 @@
 
 module Workouts
   SessionSetEntity = Data.define(
-    :id, :position, :weight, :reps, :duration_seconds, :intensity, :completed
+    :id, :position, :weight, :reps, :duration_seconds, :intensity, :completed, :previous
   ) do
     def as_json(*)
       {
         id:, position:,
         weight: weight&.to_f,
-        reps:, duration_seconds:, intensity:, completed:
+        reps:, duration_seconds:, intensity:, completed:, previous:
       }
     end
   end

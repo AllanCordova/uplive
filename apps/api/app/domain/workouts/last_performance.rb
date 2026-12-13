@@ -7,6 +7,19 @@ module Workouts
 
     module_function
 
+    def previous_set_map(sets)
+      Array(sets).each_with_object({}) do |set, map|
+        next unless set.completed
+
+        map[set.position] = {
+          weight: set.weight&.to_f,
+          reps: set.reps,
+          duration_seconds: set.duration_seconds,
+          intensity: set.intensity
+        }
+      end
+    end
+
     def snapshot(sets, target_reps: nil)
       completed = Array(sets).select(&:completed)
       return nil if completed.empty?

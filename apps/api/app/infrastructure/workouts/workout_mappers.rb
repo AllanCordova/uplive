@@ -41,7 +41,7 @@ module Workouts
               SessionSetEntity.new(
                 id: set.id, position: set.position, weight: set.weight,
                 reps: set.reps, duration_seconds: set.duration_seconds,
-                intensity: set.intensity, completed: set.completed
+                intensity: set.intensity, completed: set.completed, previous: nil
               )
             end
           )
