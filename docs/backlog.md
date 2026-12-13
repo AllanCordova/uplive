@@ -270,11 +270,13 @@ Let a person start habits from a short catalog, the way To-Do List - Schedule Pl
 
 Requirements:
 
-- `/habits` shows ready habits such as “It's time to pray.”, “It's time to study.”, and “Drink water, keep healthy”.
-- Each ready habit shows a title and weekday schedule. Choosing one fills the new-habit form so the person can adjust days, color, or title before saving.
-- Saving creates a normal user-owned habit through the existing create flow. The template itself is not stored.
-- A ready habit already on the person’s list shows as added and cannot be added again by the same title.
-- Creating a habit from scratch stays available.
+- `/habits` shows only the person’s habits. A plus button in the top right opens `/habits/new`.
+- `/habits/new` shows a centered ready-habit gallery such as “It's time to pray.”, “It's time to study.”, and “Drink water, keep healthy”, plus more starter habits. The gallery keeps up to 5 cards in each column and fills the last column.
+- The ready-habit gallery has a search input and a category select. Each ready habit has a category. Adding a ready habit stores that category on the habit.
+- Each ready habit card shows an icon, name, and schedule. Every-day habits show “Every day”. Other schedules show weekday badges.
+- Cards are selectable. After at least one card is selected, an Add button appears on the right of the Ready habits title.
+- Add creates the selected habits and returns to `/habits`. The create form is not part of this step; the form stays on habit edit.
+- A ready habit already on the person’s list shows as added and cannot be selected again.
 
 Out of scope: reminders, habit icons stored on the habit, and seeding templates automatically for every new account.
 

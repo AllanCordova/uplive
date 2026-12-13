@@ -38,7 +38,8 @@ class HabitCheckInsController < ApplicationController
       habit_id: params[:habit_id],
       user_id: current_user.id,
       occurred_on:,
-      count:
+      count:,
+      today: ::Habits::ClientToday.call(params[:today])
     )
     render json: check_in
   rescue ArgumentError, Date::Error, TypeError

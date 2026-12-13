@@ -373,7 +373,12 @@ paths:
       summary: Set habit check-in
       tags:
       - Habits
-      parameters: []
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: check-in saved
@@ -404,6 +409,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: stats returned
@@ -418,6 +428,11 @@ paths:
         required: false
         schema:
           type: boolean
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: habits listed
@@ -425,7 +440,12 @@ paths:
       summary: Create habit
       tags:
       - Habits
-      parameters: []
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '201':
           description: habit created
@@ -443,6 +463,8 @@ paths:
                     description:
                       type: string
                     color:
+                      type: string
+                    category:
                       type: string
                     schedule_days:
                       type: array
@@ -466,6 +488,12 @@ paths:
       summary: Show habit
       tags:
       - Habits
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: habit found
@@ -473,7 +501,12 @@ paths:
       summary: Update habit
       tags:
       - Habits
-      parameters: []
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: habit updated
@@ -487,6 +520,8 @@ paths:
                   type: object
                   properties:
                     title:
+                      type: string
+                    category:
                       type: string
                     archived:
                       type: boolean
@@ -502,7 +537,12 @@ paths:
       summary: Reorder habits
       tags:
       - Habits
-      parameters: []
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: habits reordered
@@ -523,6 +563,12 @@ paths:
       summary: Habits overview
       tags:
       - Habits
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: today overview

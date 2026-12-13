@@ -141,7 +141,7 @@ uplive/
 - **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
 - **Product direction**: Life OS on web first — Tasks, Habits, and Workouts as separate concrete domains; same API intended for a future mobile client. See `docs/backlog.md` (BL-009+).
-- **Web shell**: `/` is a home hub (greeting, week strip with planned-workout markers, today progress, today’s workout with routine covers plus Open/Start buttons, links to Schedule/Habits/Workouts). Nav: Home · Schedule · Habits · Workouts (light blue active/hover). Tasks live at `/schedule`; habits at `/habits`; workouts at `/workouts`.
+- **Web shell**: `/` is a home hub (greeting, week strip with planned-workout markers, today progress, today’s workout with routine covers plus Open/Start buttons, links to Schedule/Habits/Workouts). Nav: Home · Schedule · Habits · Workouts (light blue active/hover). Tasks live at `/schedule`; habits at `/habits` and `/habits/new`; workouts at `/workouts`.
 
 ### Auth (BL-002)
 
@@ -165,10 +165,10 @@ uplive/
 
 ### Habits (BL-007 / BL-008 / BL-014)
 
-- **Entity**: Habit (`title`, optional `description`, `color`, `schedule_days` 0–6, `target_per_day`, `archived`, `position`) and HabitCheckIn (`occurred_on`, `count`).
-- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned. Month history statuses via `Habits::HistoryBuilder` (`completed` / `missed` / `skipped` / `pending` / `upcoming`); rolling completion rates via `Habits::CompletionRateCalculator`. Ready habit templates live in the web catalog; choosing one only prefills create, and the saved record is a normal habit.
+- **Entity**: Habit (`title`, optional `description`, `color`, `category`, `schedule_days` 0–6, `target_per_day`, `archived`, `position`) and HabitCheckIn (`occurred_on`, `count`). Habit categories are `general`, `health`, `fitness`, `mind`, `learning`, `home`, and `productivity`.
+- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned. Habit reads accept the browser local date as `today` so completion state follows the person’s calendar day. Month history statuses via `Habits::HistoryBuilder` (`completed` / `missed` / `skipped` / `pending` / `upcoming`); rolling completion rates via `Habits::CompletionRateCalculator`. Ready habit templates live in the web catalog; selecting cards and adding them creates normal habits. The habit form is used when editing.
 - **API**: `GET/POST /habits`, `GET/PATCH/DELETE /habits/:id`, `PATCH /habits/reorder`, `PUT /habits/:id/check_ins/:date`, `GET /habits/:id/check_ins?from&to`, `GET /habits/:id/stats?month=YYYY-MM`, `GET /habits/overview`. Wired in `HabitComposition`.
-- **Web**: `/habits` with `HabitGateway` / `habitServices`; ready habits can be chosen to fill the new-habit form; calendar icon opens a stats drawer (7/30-day rates, streaks, month heatmap). Home hub surfaces today’s habits.
+- **Web**: `/habits` shows the habit list. A plus button opens `/habits/new`, a centered ready-habit gallery with up to 5 cards per column. The gallery filters by search text and category. Cards are selectable; weekday badges appear when a habit is not every day. An Add button on the Ready habits title creates the selection, stores each template category, and returns to `/habits`. The habit form on edit can change the category. The calendar icon opens a stats drawer (7/30-day rates, streaks, month heatmap). Home hub surfaces today’s habits.
 
 ## Boundaries
 

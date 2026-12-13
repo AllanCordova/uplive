@@ -1,68 +1,78 @@
-import {
-  BookOutlined,
-  CoffeeOutlined,
-  ReadOutlined,
-  SmileOutlined,
-  ThunderboltOutlined,
-  TrophyOutlined,
-} from "@ant-design/icons";
-import { Button, Card, Flex, Typography } from "antd";
-import type { ReactNode } from "react";
-import { WEEKDAY_LABELS, type Weekday } from "../domain/habit";
+import { Button, Card, Empty } from "antd";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
   HABIT_TEMPLATES,
+  filterHabitTemplates,
   templateAlreadyAdded,
   type HabitTemplate,
 } from "../domain/habit-templates";
-
-const TEMPLATE_ICONS: Record<string, ReactNode> = {
-  pray: <SmileOutlined />,
-  study: <ReadOutlined />,
-  water: <CoffeeOutlined />,
-  read: <BookOutlined />,
-  walk: <ThunderboltOutlined />,
-  workout: <TrophyOutlined />,
-};
+import { HabitTemplateCard } from "./habit-template-card";
+import { HabitTemplateFilters, type HabitCategoryFilter } from "./habit-template-filters";
 
 type HabitTemplatePickerProps = {
   existingTitles: string[];
-  onChoose: (template: HabitTemplate) => void;
+  selectedIds: string[];
+  adding: boolean;
+  onToggle: (template: HabitTemplate) => void;
+  onAdd: () => void;
 };
 
-export function HabitTemplatePicker({ existingTitles, onChoose }: HabitTemplatePickerProps) {
+const GALLERY_ROWS = 5;
+const GALLERY_COLUMNS = Math.ceil(HABIT_TEMPLATES.length / GALLERY_ROWS);
+
+export function HabitTemplatePicker({
+  existingTitles,
+  selectedIds,
+  adding,
+  onToggle,
+  onAdd,
+}: HabitTemplatePickerProps) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<HabitCategoryFilter>("all");
+  const visibleTemplates = useMemo(
+    () => filterHabitTemplates(HABIT_TEMPLATES, query, category),
+    [query, category],
+  );
+
   return (
-    <Card title="Ready habits" className="shadow-sm">
-      <Typography.Paragraph type="secondary" className="!mt-0">
-        Choose a ready habit to fill the form, then adjust it before saving.
-      </Typography.Paragraph>
-      <Flex vertical gap={12}>
-        {HABIT_TEMPLATES.map((template) => {
-          const added = templateAlreadyAdded(existingTitles, template);
-          return (
-            <Flex
-              key={template.id}
-              align="center"
-              gap={12}
-              className="rounded-2xl border border-black/5 bg-white px-3 py-3 shadow-sm"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f0f7fc] text-lg text-[#1677ff]">
-                {TEMPLATE_ICONS[template.id]}
-              </span>
-              <div className="min-w-0 flex-1">
-                <Typography.Text strong className="!block">
-                  {template.title}
-                </Typography.Text>
-                <Typography.Text type="secondary" className="!text-xs">
-                  {(template.schedule_days as Weekday[]).map((day) => WEEKDAY_LABELS[day]).join(", ")}
-                </Typography.Text>
-              </div>
-              <Button type={added ? "default" : "primary"} disabled={added} onClick={() => onChoose(template)}>
-                {added ? "Added" : "Choose"}
-              </Button>
-            </Flex>
-          );
-        })}
-      </Flex>
-    </Card>
+    <div className="mx-auto w-full">
+      <Card
+        title="Ready habits"
+        className="shadow-sm"
+        extra={
+          selectedIds.length > 0 ? (
+            <Button type="primary" loading={adding} onClick={onAdd}>
+              Add {selectedIds.length}
+            </Button>
+          ) : null
+        }
+      >
+        <HabitTemplateFilters
+          query={query}
+          category={category}
+          onQuery={setQuery}
+          onCategory={setCategory}
+        />
+        {visibleTemplates.length === 0 ? (
+          <Empty description="No ready habits match these filters." />
+        ) : (
+          <div
+            className="grid grid-cols-2 gap-2 md:grid-flow-col md:grid-cols-[repeat(var(--ready-habit-columns),minmax(0,1fr))] md:grid-rows-5"
+            style={{ "--ready-habit-columns": GALLERY_COLUMNS } as CSSProperties}
+          >
+            {visibleTemplates.map((template) => (
+              <HabitTemplateCard
+                key={template.id}
+                template={template}
+                added={templateAlreadyAdded(existingTitles, template)}
+                selected={selectedIds.includes(template.id)}
+                adding={adding}
+                onToggle={onToggle}
+              />
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }

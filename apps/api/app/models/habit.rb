@@ -1,5 +1,6 @@
 class Habit < ApplicationRecord
   COLORS = Task::COLORS
+  CATEGORIES = %w[general health fitness mind learning home productivity].freeze
   WEEKDAYS = (0..6).to_a.freeze
 
   belongs_to :user
@@ -7,6 +8,7 @@ class Habit < ApplicationRecord
 
   validates :title, presence: true
   validates :color, inclusion: { in: COLORS }
+  validates :category, inclusion: { in: CATEGORIES }
   validates :target_per_day, numericality: { only_integer: true, greater_than: 0 }
   validate :schedule_days_must_be_weekdays
 

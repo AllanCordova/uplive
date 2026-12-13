@@ -7,7 +7,7 @@ module Habits
     end
 
     def call(user_id:, today: Date.current)
-      habits = @repository.list(user_id:, archived: false).select do |habit|
+      habits = @repository.list(user_id:, archived: false, today:).select do |habit|
         habit.schedule_days.include?(today.wday)
       end
       completed = habits.count { |habit| habit.today_count >= habit.target_per_day }

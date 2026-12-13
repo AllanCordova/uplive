@@ -41,12 +41,45 @@ RSpec.describe "Habits", type: :request do
     body = JSON.parse(response.body)
     expect(body["title"]).to eq("Meditate")
     expect(body["schedule_days"]).to eq([ 0, 6 ])
+    expect(body["category"]).to eq("general")
     expect(Habit.find(body["id"]).user_id).to eq(current_user.id)
+  end
+
+  it "stores a habit category" do
+    post "/habits", params: {
+      habit: { title: "Floss", schedule_days: [ 0, 1, 2, 3, 4, 5, 6 ], category: "health" }
+    }, as: :json
+
+    expect(response).to have_http_status(:created)
+    expect(JSON.parse(response.body)["category"]).to eq("health")
+  end
+
+  it "rejects an unknown habit category" do
+    post "/habits", params: {
+      habit: { title: "Floss", schedule_days: [ 1 ], category: "finance" }
+    }, as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it "rejects empty schedule_days" do
     post "/habits", params: { habit: { title: "X", schedule_days: [] } }, as: :json
     expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "counts a check-in on the client's local today" do
+    local_today = Date.current - 1
+    habit = create_habit!(schedule_days: [ local_today.wday ])
+
+    put "/habits/#{habit.id}/check_ins/#{local_today.iso8601}",
+        params: { count: 1, today: local_today.iso8601 },
+        as: :json
+    expect(response).to have_http_status(:ok)
+
+    get "/habits", params: { today: local_today.iso8601 }
+    body = JSON.parse(response.body).find { |row| row["id"] == habit.id }
+    expect(body["today_count"]).to eq(1)
+    expect(body["current_streak"]).to eq(1)
   end
 
   it "sets a check-in for today and updates streak" do

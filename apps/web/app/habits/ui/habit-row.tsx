@@ -76,7 +76,14 @@ export function HabitRow({
             disabled={busy}
             onClick={() => onOpenStats(habit)}
           />
-          <Button type="text" size="small" icon={<EditOutlined />} disabled={busy} onClick={() => setEditing(true)} />
+          <Button
+            type="text"
+            size="small"
+            icon={<EditOutlined />}
+            aria-label={`Edit ${habit.title}`}
+            disabled={busy}
+            onClick={() => setEditing(true)}
+          />
           <Popconfirm
             title="Delete this habit?"
             okText="Delete"
@@ -90,7 +97,13 @@ export function HabitRow({
               }
             }}
           >
-            <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              aria-label={`Delete ${habit.title}`}
+            />
           </Popconfirm>
         </div>
 
@@ -131,6 +144,7 @@ export function HabitRow({
             title: habit.title,
             description: habit.description ?? undefined,
             color: habit.color,
+            category: habit.category,
             schedule_days: habit.schedule_days as Weekday[],
             target_per_day: habit.target_per_day,
             archived: habit.archived,

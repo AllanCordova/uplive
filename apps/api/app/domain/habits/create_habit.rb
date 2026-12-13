@@ -6,14 +6,16 @@ module Habits
       @repository = repository
     end
 
-    def call(user_id:, **attributes)
+    def call(user_id:, today: Date.current, **attributes)
       @repository.create(
         user_id:,
         title: attributes.fetch(:title),
         description: attributes[:description],
         color: attributes.fetch(:color, "none"),
+        category: attributes.fetch(:category, "general"),
         schedule_days: attributes.fetch(:schedule_days),
-        target_per_day: attributes.fetch(:target_per_day, 1)
+        target_per_day: attributes.fetch(:target_per_day, 1),
+        today:
       )
     end
   end

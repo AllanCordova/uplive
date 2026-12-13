@@ -15,6 +15,7 @@ RSpec.describe "Habits API", type: :request do
       tags "Habits"
       produces "application/json"
       parameter name: :archived, in: :query, type: :boolean, required: false
+      parameter name: :today, in: :query, type: :string, required: false
 
       response "200", "habits listed" do
         before { habit! }
@@ -26,6 +27,7 @@ RSpec.describe "Habits API", type: :request do
       tags "Habits"
       consumes "application/json"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       parameter name: :habit, in: :body, schema: {
         type: :object,
         properties: {
@@ -33,6 +35,7 @@ RSpec.describe "Habits API", type: :request do
             type: :object,
             properties: {
               title: { type: :string }, description: { type: :string }, color: { type: :string },
+              category: { type: :string },
               schedule_days: { type: :array, items: { type: :integer } }, target_per_day: { type: :integer }
             },
             required: %w[title schedule_days]
@@ -54,6 +57,7 @@ RSpec.describe "Habits API", type: :request do
     get "Show habit" do
       tags "Habits"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       response "200", "habit found" do
         let(:id) { habit!.id }
         run_test!
@@ -64,8 +68,9 @@ RSpec.describe "Habits API", type: :request do
       tags "Habits"
       consumes "application/json"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       parameter name: :habit, in: :body, schema: {
-        type: :object, properties: { habit: { type: :object, properties: { title: { type: :string }, archived: { type: :boolean } } } }
+        type: :object, properties: { habit: { type: :object, properties: { title: { type: :string }, category: { type: :string }, archived: { type: :boolean } } } }
       }
       response "200", "habit updated" do
         let(:id) { habit!.id }
@@ -88,6 +93,7 @@ RSpec.describe "Habits API", type: :request do
       tags "Habits"
       consumes "application/json"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       parameter name: :payload, in: :body, schema: {
         type: :object, properties: { ids: { type: :array, items: { type: :integer } } }, required: %w[ids]
       }
@@ -104,6 +110,7 @@ RSpec.describe "Habits API", type: :request do
     get "Habits overview" do
       tags "Habits"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       response "200", "today overview" do
         before { habit!(schedule_days: [ Date.current.wday ]) }
         run_test!

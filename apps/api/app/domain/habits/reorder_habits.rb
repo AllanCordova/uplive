@@ -6,8 +6,8 @@ module Habits
       @repository = repository
     end
 
-    def call(ids, user_id:)
-      @repository.reorder(ids, user_id:)
+    def call(ids, user_id:, today: Date.current)
+      @repository.reorder(ids, user_id:, today:)
     end
   end
 end

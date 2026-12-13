@@ -26,6 +26,14 @@ function currentMonth() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
+function monthLabel(month: string) {
+  const [year, mon] = month.split("-").map(Number);
+  return new Date(year, mon - 1, 1).toLocaleDateString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+}
+
 export function HabitStatsPanel({ habit, open, onClose, loadStats }: HabitStatsPanelProps) {
   return (
     <Drawer
@@ -60,7 +68,7 @@ function HabitStatsPanelBody({
           aria-label="Previous month"
           onClick={() => setMonth((value) => shiftMonth(value, -1))}
         />
-        <Typography.Text strong>{month}</Typography.Text>
+        <Typography.Text strong>{monthLabel(month)}</Typography.Text>
         <Button
           type="text"
           icon={<RightOutlined />}
