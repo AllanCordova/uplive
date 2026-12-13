@@ -2,6 +2,7 @@ class Routine < ApplicationRecord
   WEEKDAYS = (0..6).to_a.freeze
 
   belongs_to :user
+  belongs_to :habit, optional: true
   has_many :routine_exercises, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :routine
   has_many :workout_sessions, dependent: :nullify
 

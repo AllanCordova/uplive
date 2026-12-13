@@ -653,6 +653,9 @@ paths:
                       type: string
                     repeats:
                       type: boolean
+                    habit_id:
+                      type: integer
+                      nullable: true
                     schedule_days:
                       type: array
                       items:
@@ -713,6 +716,9 @@ paths:
                       type: string
                     notes:
                       type: string
+                    habit_id:
+                      type: integer
+                      nullable: true
     delete:
       summary: Delete routine
       tags:

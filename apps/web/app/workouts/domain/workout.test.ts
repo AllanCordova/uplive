@@ -29,17 +29,21 @@ describe("workout dto schemas", () => {
       archived: false,
       schedule_days: [1, 3, 5],
       repeats: true,
+      habit_id: 9,
       exercises: [],
       created_at: "2026-12-11T00:00:00Z",
       updated_at: "2026-12-11T00:00:00Z",
     });
     expect(routine.schedule_days).toEqual([1, 3, 5]);
+    expect(routine.habit_id).toBe(9);
   });
 
   it("parses a session with sets", () => {
     const session = sessionDtoSchema.parse({
       id: 1,
       routine_id: 2,
+      linked_habit_id: 9,
+      habit_incremented: true,
       name: "Push",
       status: "in_progress",
       occurred_on: "2026-12-11",
@@ -70,6 +74,8 @@ describe("workout dto schemas", () => {
       updated_at: "2026-12-11T12:00:00Z",
     });
     expect(session.exercises[0]?.sets).toHaveLength(1);
+    expect(session.linked_habit_id).toBe(9);
+    expect(session.habit_incremented).toBe(true);
   });
 
   it("parses rest days and next-load suggestions", async () => {

@@ -38,6 +38,7 @@ RSpec.describe "Routines API", type: :request do
             type: :object,
             properties: {
               name: { type: :string }, notes: { type: :string }, repeats: { type: :boolean },
+              habit_id: { type: :integer, nullable: true },
               schedule_days: { type: :array, items: { type: :integer } },
               exercises: {
                 type: :array,
@@ -82,7 +83,17 @@ RSpec.describe "Routines API", type: :request do
       consumes "application/json"
       produces "application/json"
       parameter name: :routine, in: :body, schema: {
-        type: :object, properties: { routine: { type: :object, properties: { name: { type: :string }, notes: { type: :string } } } }
+        type: :object,
+        properties: {
+          routine: {
+            type: :object,
+            properties: {
+              name: { type: :string },
+              notes: { type: :string },
+              habit_id: { type: :integer, nullable: true }
+            }
+          }
+        }
       }
       response "200", "routine updated" do
         let(:id) { routine!.id }

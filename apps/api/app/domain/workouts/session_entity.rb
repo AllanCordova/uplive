@@ -25,12 +25,12 @@ module Workouts
   end
 
   SessionEntity = Data.define(
-    :id, :routine_id, :name, :status, :occurred_on, :started_at, :completed_at,
-    :exercises, :created_at, :updated_at
+    :id, :routine_id, :linked_habit_id, :habit_incremented, :name, :status, :occurred_on,
+    :started_at, :completed_at, :exercises, :created_at, :updated_at
   ) do
     def as_json(*)
       {
-        id:, routine_id:, name:, status:,
+        id:, routine_id:, linked_habit_id:, habit_incremented:, name:, status:,
         occurred_on: occurred_on.iso8601,
         started_at:, completed_at:,
         exercises: exercises.map(&:as_json),

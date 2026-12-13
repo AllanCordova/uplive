@@ -22,11 +22,15 @@ module WorkoutComposition
   end
   def destroy_routine = Workouts::DestroyRoutine.new(repository:)
 
+  def habit_port
+    Workouts::ActiveRecordHabitCheckInAdapter.new
+  end
+
   def list_sessions = Workouts::ListSessions.new(repository:)
   def show_session = Workouts::ShowSession.new(repository:)
   def start_session = Workouts::StartSession.new(repository:)
-  def complete_session = Workouts::CompleteSession.new(repository:)
-  def cancel_session = Workouts::CancelSession.new(repository:)
+  def complete_session = Workouts::CompleteSession.new(repository:, habit_port:)
+  def cancel_session = Workouts::CancelSession.new(repository:, habit_port:)
   def update_session_set = Workouts::UpdateSessionSet.new(repository:)
 
   def list_rest_days = Workouts::ListRestDays.new(repository:)

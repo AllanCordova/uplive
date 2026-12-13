@@ -4,6 +4,7 @@ import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workouts";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
+import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
 import { WorkoutHome } from "../workouts/ui/workout-home";
 
@@ -18,13 +19,21 @@ export async function clientLoader() {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const [exercises, routines, sessions, restDays] = await Promise.all([
+    const [exercises, routines, sessions, restDays, habits] = await Promise.all([
       workoutServices.listExercises(false),
       workoutServices.listRoutines(false),
       workoutServices.listSessions(),
       workoutServices.listRestDays(),
+      habitServices.listHabits(false),
     ]);
-    return { user, exercises, routines, sessions, restDays };
+    return {
+      user,
+      exercises,
+      routines,
+      sessions,
+      restDays,
+      habits: habits.map(({ id, title }) => ({ id, title })),
+    };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -67,6 +76,7 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
           initialRoutines={loaderData.routines}
           initialSessions={loaderData.sessions}
           initialRestDays={loaderData.restDays}
+          habits={loaderData.habits}
           services={workoutServices}
         />
       </main>

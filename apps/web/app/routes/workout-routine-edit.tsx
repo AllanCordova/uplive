@@ -4,6 +4,7 @@ import type { Route } from "./+types/workout-routine-edit";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { BackButton } from "../components/back-button";
+import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
 import { RoutineBuilder } from "../workouts/ui/routine-builder";
 
@@ -15,11 +16,17 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const [routine, exercises] = await Promise.all([
+    const [routine, exercises, habits] = await Promise.all([
       workoutServices.showRoutine(Number(params.routineId)),
       workoutServices.listExercises(false),
+      habitServices.listHabits(false),
     ]);
-    return { user, routine, exercises };
+    return {
+      user,
+      routine,
+      exercises,
+      habits: habits.map(({ id, title }) => ({ id, title })),
+    };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/workouts");
@@ -52,6 +59,7 @@ export default function WorkoutRoutineEditRoute({ loaderData }: Route.ComponentP
         <Card className="shadow-sm">
           <RoutineBuilder
             exercises={loaderData.exercises}
+            habits={loaderData.habits}
             routine={loaderData.routine}
             submitLabel="Save changes"
             onCreateExercise={(name, activityKind) =>

@@ -17,12 +17,12 @@ module Workouts
 
   RoutineEntity = Data.define(
     :id, :name, :notes, :cover_url, :position, :archived, :schedule_days, :repeats,
-    :exercises, :created_at, :updated_at
+    :habit_id, :exercises, :created_at, :updated_at
   ) do
     def as_json(*)
       {
         id:, name:, notes:, cover_url:, position:, archived:,
-        schedule_days:, repeats:,
+        schedule_days:, repeats:, habit_id:,
         exercises: exercises.map(&:as_json),
         created_at:, updated_at:
       }
