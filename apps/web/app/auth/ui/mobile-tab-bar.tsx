@@ -1,4 +1,4 @@
-import { CalendarDays, CircleCheck, Dumbbell, House, User } from "lucide-react";
+import { CalendarDays, CircleCheck, Dumbbell, House, User, Utensils } from "lucide-react";
 import { Link, useLocation } from "react-router";
 
 const MOBILE_TABS = [
@@ -27,6 +27,12 @@ const MOBILE_TABS = [
     match: (path: string) => path.startsWith("/workouts"),
   },
   {
+    to: "/nutrition",
+    label: "Nutrition",
+    Icon: Utensils,
+    match: (path: string) => path.startsWith("/nutrition"),
+  },
+  {
     to: "/profile",
     label: "Profile",
     Icon: User,
@@ -42,7 +48,7 @@ export function MobileTabBar() {
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-900/[0.08] bg-white/85 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-2xl md:hidden"
     >
-      <div className="mx-auto grid min-h-[60px] max-w-lg grid-cols-5 items-center px-1">
+      <div className="mx-auto grid min-h-[60px] max-w-lg grid-cols-6 items-center px-1">
         {MOBILE_TABS.map(({ to, label, Icon, match }) => {
           const active = match(pathname);
           return (
@@ -55,17 +61,17 @@ export function MobileTabBar() {
               <span
                 className={
                   active
-                    ? "flex items-center justify-center rounded-full bg-[#eff6ff] px-3 py-1 text-[#007aff]"
-                    : "flex items-center justify-center px-3 py-1 text-[#64748b]"
+                    ? "flex items-center justify-center rounded-full bg-[#eff6ff] px-2.5 py-1 text-[#007aff]"
+                    : "flex items-center justify-center px-2.5 py-1 text-[#64748b]"
                 }
               >
-                <Icon size={20} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+                <Icon size={19} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
               </span>
               <span
                 className={
                   active
-                    ? "text-[11px] font-semibold leading-none text-[#007aff]"
-                    : "text-[11px] font-medium leading-none text-[#64748b]"
+                    ? "text-[10px] font-semibold leading-none text-[#007aff]"
+                    : "text-[10px] font-medium leading-none text-[#64748b]"
                 }
               >
                 {label}

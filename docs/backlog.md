@@ -291,18 +291,19 @@ Add a **Nutrition** domain separate from Tasks, Habits, and Workouts: a fast dai
 Entities (decided):
 
 - **Nutrition goal** (one per user): `calories_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g`. Editable directly in kcal/grams; web offers an optional Mifflin-St Jeor + activity-level TDEE calculator helper that prefills targets without forcing them.
-- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Users can create/edit/archive custom foods and optionally search Open Food Facts (proxied via a backend `FoodSearchPort` adapter) to import packaged products into their library.
-- **Meal entry**: one logged item on a local calendar date (`occurred_on` `YYYY-MM-DD`, `meal_slot`: `breakfast` | `lunch` | `dinner` | `snacks`, optional `food_id` nullified if food is deleted, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`). Editing or deleting a food never rewrites historical diary entries.
+- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, optional `image_url`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Users can create/edit/archive custom foods and browse/search Open Food Facts (proxied via a backend `FoodSearchPort` adapter with product images) to import packaged products into their library.
+- **Meal entry**: one logged item on a local calendar date (`occurred_on` `YYYY-MM-DD`, `meal_slot`: `breakfast` | `lunch` | `dinner` | `snacks`, optional `food_id` nullified if food is deleted, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`, plus linked food `image_url` when available). Editing or deleting a food never rewrites historical diary entries.
 
 Behavior:
 
 - Daily diary (`/nutrition`) navigated by local date (`YYYY-MM-DD`) with a clean, guilt-free summary bar (consumed vs. target for kcal, protein, carbs, fat; no automatic workout-calorie subtraction).
 - Fast logging loop: recent/frequent foods shown first, **Quick Add** (log kcal + P/C/F directly without creating a food), and **Copy meal** / **Copy previous day** into the selected date.
+- Home (`/`) displays a Today's nutrition summary card linking to `/nutrition`; both desktop nav and the mobile bottom tab bar include `Nutrition`.
 - Authenticated, email-verified only; all operations scoped to `current_user`. Deleting a user removes their nutrition goal, foods, and meal entries.
 
-Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), weekly averages & Home card (`BL-017`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
+Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), weekly averages & consistency summary (`BL-017`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
 
-Status: todo (issue [#32](https://github.com/AllanCordova/uplive/issues/32)).
+Status: done (issue [#32](https://github.com/AllanCordova/uplive/issues/32)).
 
 ## BL-016 — Saved meals and recipes
 

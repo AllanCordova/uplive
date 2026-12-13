@@ -45,4 +45,16 @@ Rails.application.routes.draw do
       patch "sets/:set_id", action: :update_set
     end
   end
+
+  resources :foods, only: %i[index create update destroy] do
+    collection { get :search }
+  end
+  scope :nutrition do
+    resource :goal, only: %i[show update], controller: "nutrition_goals"
+    get :diary, to: "nutrition_diary#show"
+    post :entries, to: "nutrition_diary#create_entry"
+    patch "entries/:id", to: "nutrition_diary#update_entry"
+    delete "entries/:id", to: "nutrition_diary#destroy_entry"
+    post "entries/copy", to: "nutrition_diary#copy"
+  end
 end

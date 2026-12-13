@@ -1,0 +1,92 @@
+import type { AxiosInstance } from "axios";
+import type { NutritionGateway } from "../domain/nutrition-gateway";
+import type {
+  CreateFoodEntryInput,
+  CreateQuickEntryInput,
+  FoodInput,
+  MealSlot,
+  NutritionGoalInput,
+  UpdateEntryInput,
+} from "../domain/nutrition";
+import {
+  dailyDiaryDtoSchema,
+  externalFoodsDtoSchema,
+  foodDtoSchema,
+  foodsDtoSchema,
+  mealEntriesDtoSchema,
+  mealEntryDtoSchema,
+  nutritionGoalDtoSchema,
+} from "./nutrition-dto-schema";
+
+export class HttpNutritionGateway implements NutritionGateway {
+  constructor(private readonly client: AxiosInstance) {}
+
+  async getGoal() {
+    const { data } = await this.client.get("/nutrition/goal");
+    return nutritionGoalDtoSchema.parse(data);
+  }
+
+  async updateGoal(input: NutritionGoalInput) {
+    const { data } = await this.client.patch("/nutrition/goal", { goal: input });
+    return nutritionGoalDtoSchema.parse(data);
+  }
+
+  async listFoods(params?: { query?: string; archived?: boolean }) {
+    const query: Record<string, string | boolean> = {};
+    if (params?.query) query.q = params.query;
+    if (params?.archived) query.archived = true;
+    const { data } = await this.client.get("/foods", { params: query });
+    return foodsDtoSchema.parse(data);
+  }
+
+  async createFood(input: FoodInput) {
+    const { data } = await this.client.post("/foods", { food: input });
+    return foodDtoSchema.parse(data);
+  }
+
+  async updateFood(id: number, input: Partial<FoodInput>) {
+    const { data } = await this.client.patch(`/foods/${id}`, { food: input });
+    return foodDtoSchema.parse(data);
+  }
+
+  async deleteFood(id: number) {
+    await this.client.delete(`/foods/${id}`);
+  }
+
+  async searchExternalFoods(query = "") {
+    const trimmed = query.trim();
+    const { data } = await this.client.get("/foods/search", {
+      params: trimmed ? { q: trimmed } : undefined,
+    });
+    return externalFoodsDtoSchema.parse(data);
+  }
+
+  async getDiary(date: string) {
+    const { data } = await this.client.get("/nutrition/diary", { params: { date } });
+    return dailyDiaryDtoSchema.parse(data);
+  }
+
+  async createEntry(input: CreateFoodEntryInput | CreateQuickEntryInput) {
+    const { data } = await this.client.post("/nutrition/entries", { entry: input });
+    return mealEntryDtoSchema.parse(data);
+  }
+
+  async updateEntry(id: number, input: UpdateEntryInput) {
+    const { data } = await this.client.patch(`/nutrition/entries/${id}`, { entry: input });
+    return mealEntryDtoSchema.parse(data);
+  }
+
+  async deleteEntry(id: number) {
+    await this.client.delete(`/nutrition/entries/${id}`);
+  }
+
+  async copyEntries(fromDate: string, toDate: string, mealSlot?: MealSlot) {
+    const payload: { from_date: string; to_date: string; meal_slot?: MealSlot } = {
+      from_date: fromDate,
+      to_date: toDate,
+    };
+    if (mealSlot) payload.meal_slot = mealSlot;
+    const { data } = await this.client.post("/nutrition/entries/copy", payload);
+    return mealEntriesDtoSchema.parse(data);
+  }
+}

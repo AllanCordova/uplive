@@ -8,6 +8,9 @@ class User < ApplicationRecord
   has_many :workout_rest_days, dependent: :destroy
   has_many :routines, dependent: :destroy
   has_many :exercises, dependent: :destroy
+  has_one :nutrition_goal, dependent: :destroy
+  has_many :meal_entries, dependent: :destroy
+  has_many :foods, dependent: :destroy
 
 
   normalizes :email, with: ->(email) { email.strip.downcase }

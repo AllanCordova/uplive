@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_113000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_125500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_113000) do
     t.boolean "custom", default: true, null: false
     t.index ["user_id", "name"], name: "index_exercises_on_user_id_and_name"
     t.index ["user_id"], name: "index_exercises_on_user_id"
+  end
+
+  create_table "foods", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "brand"
+    t.decimal "serving_size", precision: 8, scale: 2, default: "100.0", null: false
+    t.string "serving_unit", default: "g", null: false
+    t.decimal "calories", precision: 8, scale: 2, default: "0.0", null: false
+    t.decimal "protein_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.decimal "carbs_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.decimal "fat_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.string "source", default: "custom", null: false
+    t.string "external_id"
+    t.boolean "archived", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "image_url"
+    t.index ["user_id", "archived"], name: "index_foods_on_user_id_and_archived"
+    t.index ["user_id", "external_id"], name: "index_foods_on_user_id_and_external_id"
+    t.index ["user_id", "name"], name: "index_foods_on_user_id_and_name"
+    t.index ["user_id"], name: "index_foods_on_user_id"
   end
 
   create_table "habit_check_ins", force: :cascade do |t|
@@ -57,6 +79,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_113000) do
     t.index ["user_id", "category"], name: "index_habits_on_user_id_and_category"
     t.index ["user_id", "position"], name: "index_habits_on_user_id_and_position"
     t.index ["user_id"], name: "index_habits_on_user_id"
+  end
+
+  create_table "meal_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "food_id"
+    t.date "occurred_on", null: false
+    t.string "meal_slot", null: false
+    t.string "name", null: false
+    t.decimal "quantity", precision: 8, scale: 2, default: "1.0", null: false
+    t.string "unit", default: "serving", null: false
+    t.decimal "calories", precision: 8, scale: 2, default: "0.0", null: false
+    t.decimal "protein_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.decimal "carbs_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.decimal "fat_g", precision: 7, scale: 2, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["food_id"], name: "index_meal_entries_on_food_id"
+    t.index ["user_id", "occurred_on", "meal_slot"], name: "index_meal_entries_on_user_id_and_occurred_on_and_meal_slot"
+    t.index ["user_id", "occurred_on"], name: "index_meal_entries_on_user_id_and_occurred_on"
+    t.index ["user_id"], name: "index_meal_entries_on_user_id"
+  end
+
+  create_table "nutrition_goals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "calories_target", default: 2000, null: false
+    t.decimal "protein_target_g", precision: 6, scale: 1, default: "150.0", null: false
+    t.decimal "carbs_target_g", precision: 6, scale: 1, default: "200.0", null: false
+    t.decimal "fat_target_g", precision: 6, scale: 1, default: "65.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_nutrition_goals_on_user_id", unique: true
   end
 
   create_table "routine_exercises", force: :cascade do |t|
@@ -196,8 +250,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_113000) do
   end
 
   add_foreign_key "exercises", "users"
+  add_foreign_key "foods", "users"
   add_foreign_key "habit_check_ins", "habits"
   add_foreign_key "habits", "users"
+  add_foreign_key "meal_entries", "foods", on_delete: :nullify
+  add_foreign_key "meal_entries", "users"
+  add_foreign_key "nutrition_goals", "users"
   add_foreign_key "routine_exercises", "exercises"
   add_foreign_key "routine_exercises", "routines"
   add_foreign_key "routines", "habits", on_delete: :nullify

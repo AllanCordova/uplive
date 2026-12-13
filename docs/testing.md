@@ -40,6 +40,9 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/workout_habit_link_spec.rb`: linking a routine to a habit, auto check-in respecting `schedule_days` and `target_per_day`, extra same-day sessions, safe undo on cancel, foreign habit rejection, and habit deletion nullification.
 - `spec/requests/workout_plan_spec.rb`: rest days and rest cleared when a session starts.
 - `spec/requests/workout_plan_swagger_spec.rb`: rest-day OpenAPI paths.
+- `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation.
+- `spec/requests/nutrition_spec.rb`: nutrition goals, starter food seeding, scaled frozen meal entries, Quick Add, copy meals, recent food ordering, ownership isolation, and account deletion cleanup.
+- `spec/requests/nutrition_swagger_spec.rb`: Nutrition OpenAPI paths for goals, foods, external search, daily diary, entries, and copy.
 
 ## Frontend (`apps/web`)
 
@@ -57,7 +60,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/domain/task-input-schema.test.ts`: Zod task input validation.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
-- `app/auth/ui/mobile-tab-bar.test.tsx`: 5-tab iOS mobile bottom navigation routes and active tab highlighting.
+- `app/auth/ui/mobile-tab-bar.test.tsx`: 6-tab iOS mobile bottom navigation routes (including Nutrition) and active tab highlighting.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
 - `app/habits/domain/habit-schedule.test.ts`: short schedule labels for every day, weekdays, and custom days.
 - `app/habits/domain/habit-templates.test.ts`: ready habit catalog is unique, validates, detects an already added title, and filters by title and category.
@@ -77,6 +80,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/completed-today-card.test.tsx`: undo confirmation on completed workout sessions.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 - `app/components/back-button.test.tsx`: back navigation uses in-app history when present and falls back to `fallbackTo` otherwise.
+- `app/nutrition/domain/tdee-calculator.test.ts`: Mifflin-St Jeor target estimation, macro preview scaling, and Zod input schemas.
+- `app/nutrition/ui/nutrition-diary-view.test.tsx`: daily macro summary, food logging modal, copy previous day flow, and Open Food Facts browsing with product images + library save in the Food library drawer.
 
 ## Suggested local checklist
 
