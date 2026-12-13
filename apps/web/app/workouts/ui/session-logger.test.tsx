@@ -11,6 +11,8 @@ function buildSession(): WorkoutSession {
   return {
     id: 42,
     routine_id: 7,
+    linked_habit_id: null,
+    habit_incremented: false,
     name: "Push",
     status: "in_progress",
     occurred_on: "2026-12-12",

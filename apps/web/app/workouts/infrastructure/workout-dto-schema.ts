@@ -26,6 +26,7 @@ export const routineDtoSchema: z.ZodType<Routine> = z.object({
   archived: z.boolean(),
   schedule_days: z.array(z.number().int().min(0).max(6)),
   repeats: z.boolean(),
+  habit_id: z.number().nullable().optional().transform((value) => value ?? null),
   exercises: z.array(
     z.object({
       id: z.number(),
@@ -70,6 +71,8 @@ const previousSchema = z
 export const sessionDtoSchema: z.ZodType<WorkoutSession> = z.object({
   id: z.number(),
   routine_id: z.number().nullable(),
+  linked_habit_id: z.number().nullable().optional().transform((value) => value ?? null),
+  habit_incremented: z.boolean().optional().default(false),
   name: z.string(),
   status: z.enum(SESSION_STATUSES),
   occurred_on: z.string(),

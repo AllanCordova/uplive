@@ -1,18 +1,28 @@
-import { App, Button, Card, Empty, Flex, Segmented, Typography } from "antd";
+import { App, Card, Empty, Flex, Segmented } from "antd";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
-import type { ActivityKind, Exercise, RestDay, Routine, WorkoutSession } from "../domain/workout";
+import type {
+  ActivityKind,
+  Exercise,
+  LinkedHabitOption,
+  RestDay,
+  Routine,
+  WorkoutSession,
+} from "../domain/workout";
+import { CompletedTodayCard } from "./completed-today-card";
 import { RoutineBuilder } from "./routine-builder";
 import { RoutineRow } from "./routine-row";
 import { scheduledToday, todayIso } from "./routine-schedule";
+import { WorkoutTodayBanner } from "./workout-today-banner";
 
 type WorkoutHomeProps = {
   initialExercises: Exercise[];
   initialRoutines: Routine[];
   initialSessions: WorkoutSession[];
   initialRestDays: RestDay[];
+  habits?: LinkedHabitOption[];
   services: WorkoutServices;
 };
 
@@ -21,6 +31,7 @@ export function WorkoutHome({
   initialRoutines,
   initialSessions,
   initialRestDays,
+  habits = [],
   services,
 }: WorkoutHomeProps) {
   const { message } = App.useApp();
@@ -85,43 +96,27 @@ export function WorkoutHome({
     }
   }
 
+  async function handleUndoCompleted(sessionId: number) {
+    setBusy(true);
+    try {
+      await services.cancelSession(sessionId);
+      await reload();
+      message.success("Session undone");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Flex vertical gap={24}>
-      {active ? (
-        <Card className="shadow-sm">
-          <Flex align="center" justify="space-between" gap={12} wrap>
-            <div>
-              <Typography.Text strong>Session in progress</Typography.Text>
-              <Typography.Paragraph type="secondary" className="!mb-0 !text-sm">
-                {active.name} · {active.occurred_on}
-              </Typography.Paragraph>
-            </div>
-            <Button type="primary" onClick={() => navigate(`/workouts/sessions/${active.id}`)}>
-              Continue workout
-            </Button>
-          </Flex>
-        </Card>
-      ) : (
-        <Card className="shadow-sm">
-          <Flex align="center" justify="space-between" gap={12} wrap>
-            <div>
-              <Typography.Text strong>{restToday ? "Rest day" : "Today"}</Typography.Text>
-              <Typography.Paragraph type="secondary" className="!mb-0 !text-sm">
-                {restToday
-                  ? "Rest is marked for today. Start a session to clear it."
-                  : completedToday.length > 0
-                    ? "Today already has a completed session."
-                    : "Start a planned routine or mark today as rest."}
-              </Typography.Paragraph>
-            </div>
-            {completedToday.length === 0 ? (
-              <Button disabled={busy} onClick={() => void setRest(!restToday)}>
-                {restToday ? "Undo rest" : "Mark rest"}
-              </Button>
-            ) : null}
-          </Flex>
-        </Card>
-      )}
+      <WorkoutTodayBanner
+        active={active}
+        restToday={restToday}
+        hasCompletedToday={completedToday.length > 0}
+        busy={busy}
+        onContinue={(sessionId) => navigate(`/workouts/sessions/${sessionId}`)}
+        onToggleRest={() => void setRest(!restToday)}
+      />
 
       <div className="grid items-stretch gap-6 lg:grid-cols-2">
         <Card
@@ -163,24 +158,17 @@ export function WorkoutHome({
           )}
         </Card>
 
-        <Card title="Completed today" className="h-full shadow-sm">
-          {completedToday.length === 0 ? (
-            <Empty description="No completed sessions today." />
-          ) : (
-            <Flex vertical gap={8}>
-              {completedToday.map((session) => (
-                <Typography.Text key={session.id}>
-                  {session.name} · {session.exercises.length} exercises
-                </Typography.Text>
-              ))}
-            </Flex>
-          )}
-        </Card>
+        <CompletedTodayCard
+          sessions={completedToday}
+          busy={busy}
+          onUndo={handleUndoCompleted}
+        />
       </div>
 
       <Card title="New routine" className="shadow-sm">
         <RoutineBuilder
           exercises={exercises}
+          habits={habits}
           onCreateExercise={handleCreateExercise}
           onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
           onSubmit={async (input, cover) => {

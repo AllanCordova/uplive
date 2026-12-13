@@ -51,7 +51,7 @@ class RoutinesController < ApplicationController
 
   def routine_attributes
     params.require(:routine).permit(
-      :name, :notes, :archived, :repeats,
+      :name, :notes, :archived, :repeats, :habit_id,
       schedule_days: [],
       exercises: [
         :exercise_id, :target_sets, :target_reps, :target_weight,

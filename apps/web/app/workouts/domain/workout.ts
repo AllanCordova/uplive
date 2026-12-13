@@ -70,6 +70,11 @@ export type RoutineExercise = {
   target_intensity: number | null;
 };
 
+export type LinkedHabitOption = {
+  id: number;
+  title: string;
+};
+
 export type Routine = {
   id: number;
   name: string;
@@ -79,6 +84,7 @@ export type Routine = {
   archived: boolean;
   schedule_days: number[];
   repeats: boolean;
+  habit_id: number | null;
   exercises: RoutineExercise[];
   created_at: string;
   updated_at: string;
@@ -99,6 +105,7 @@ export type RoutineInput = {
   archived?: boolean;
   schedule_days?: number[];
   repeats?: boolean;
+  habit_id?: number | null;
   exercises: RoutineExerciseInput[];
 };
 
@@ -143,6 +150,8 @@ export type SessionExercise = {
 export type WorkoutSession = {
   id: number;
   routine_id: number | null;
+  linked_habit_id: number | null;
+  habit_incremented: boolean;
   name: string;
   status: SessionStatus;
   occurred_on: string;

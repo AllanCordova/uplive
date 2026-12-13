@@ -5,6 +5,7 @@ import type { Route } from "./+types/workout-routine";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { BackButton } from "../components/back-button";
+import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
 import { todayIso } from "../workouts/ui/routine-schedule";
 import { RoutineDetail } from "../workouts/ui/routine-detail";
@@ -18,13 +19,21 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
     const routineId = Number(params.routineId);
-    const [routine, exercises, sessions, nextLoads] = await Promise.all([
+    const [routine, exercises, sessions, nextLoads, habits] = await Promise.all([
       workoutServices.showRoutine(routineId),
       workoutServices.listExercises(false),
       workoutServices.listSessions("in_progress"),
       workoutServices.showRoutineNextLoad(routineId),
+      habitServices.listHabits(false),
     ]);
-    return { user, routine, exercises, sessions, nextLoads };
+    return {
+      user,
+      routine,
+      exercises,
+      sessions,
+      nextLoads,
+      habits: habits.map(({ id, title }) => ({ id, title })),
+    };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/workouts");
@@ -60,6 +69,7 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
         <RoutineDetail
           routine={routine}
           exercises={loaderData.exercises}
+          habits={loaderData.habits}
           nextLoads={nextLoads}
           busy={busy}
           hasActive={hasActive}
@@ -87,6 +97,7 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
                 notes: routine.notes ?? undefined,
                 schedule_days: routine.schedule_days,
                 repeats: routine.repeats,
+                habit_id: routine.habit_id,
                 exercises: routine.exercises.map((item) => {
                   const suggestion = byExercise.get(item.exercise_id);
                   return {

@@ -52,9 +52,10 @@ module Workouts
       raise NotFoundError, "Couldn't find Routine with 'id'=#{id}"
     end
 
-    def create_routine(user_id:, name:, notes: nil, exercises: [], schedule_days: [], repeats: true)
+    def create_routine(user_id:, name:, notes: nil, exercises: [], schedule_days: [], repeats: true, habit_id: nil)
       Routine.transaction do
         routine = Routine.new(user_id:, name: name.to_s.strip, notes:,
+                              habit_id: resolve_habit_id(user_id, habit_id),
                               schedule_days: normalize_days(schedule_days),
                               repeats: ActiveModel::Type::Boolean.new.cast(repeats))
         raise ValidationError, routine.errors.full_messages unless routine.save
@@ -68,6 +69,7 @@ module Workouts
         routine = routine_scope(user_id).find(id)
         attrs = attributes.slice(:name, :notes, :archived, :repeats)
         attrs[:name] = attrs[:name].to_s.strip if attrs.key?(:name)
+        attrs[:habit_id] = resolve_habit_id(user_id, attributes[:habit_id]) if attributes.key?(:habit_id)
         if attributes.key?(:schedule_days)
           attrs[:schedule_days] = normalize_days(attributes[:schedule_days])
         end
@@ -111,9 +113,10 @@ module Workouts
 
     def complete_session(id, user_id:, update_routine: false)
       WorkoutSession.transaction do
-        session = session_scope(user_id).includes(session_exercises: :session_sets).find(id)
+        session = session_scope(user_id).includes(:routine, session_exercises: :session_sets).find(id)
         raise ValidationError, [ "Session is not in progress" ] unless session.editable?
-        session.update!(status: "completed", completed_at: Time.current)
+        linked_habit_id = session.linked_habit_id || session.routine&.habit_id
+        session.update!(status: "completed", completed_at: Time.current, linked_habit_id:)
         sync_routine_targets!(session) if update_routine && session.routine_id
         to_session(session.reload)
       end
@@ -125,7 +128,7 @@ module Workouts
 
     def cancel_session(id, user_id:)
       session = session_scope(user_id).find(id)
-      raise ValidationError, [ "Session is not in progress" ] unless session.editable?
+      raise ValidationError, [ "Session is already cancelled" ] if session.status == "cancelled"
       session.update!(status: "cancelled", completed_at: Time.current)
       to_session(session)
     rescue ActiveRecord::RecordNotFound

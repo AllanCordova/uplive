@@ -3,6 +3,7 @@ class WorkoutSession < ApplicationRecord
 
   belongs_to :user
   belongs_to :routine, optional: true
+  belongs_to :linked_habit, class_name: "Habit", optional: true
   has_many :session_exercises, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :workout_session
 
   validates :name, presence: true

@@ -1,13 +1,14 @@
-import { Button, Card, Flex, Typography } from "antd";
+import { Button, Card, Flex, Tag, Typography } from "antd";
 import { Link } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
-import type { Exercise, NextLoad, Routine } from "../domain/workout";
+import type { Exercise, LinkedHabitOption, NextLoad, Routine } from "../domain/workout";
 import { RoutineNextLoad } from "./routine-next-load";
 import { routineTargetSummary } from "./routine-target-summary";
 
 type RoutineDetailProps = {
   routine: Routine;
   exercises: Exercise[];
+  habits?: LinkedHabitOption[];
   nextLoads: NextLoad[];
   busy: boolean;
   hasActive: boolean;
@@ -19,6 +20,7 @@ type RoutineDetailProps = {
 export function RoutineDetail({
   routine,
   exercises,
+  habits = [],
   nextLoads,
   busy,
   hasActive,
@@ -30,6 +32,9 @@ export function RoutineDetail({
     ? routine.schedule_days.map((day) => WEEKDAY_LABELS[day as Weekday]).join(" ") || "Any day"
     : "One-off";
   const library = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+  const linkedHabit = routine.habit_id
+    ? habits.find((habit) => habit.id === routine.habit_id) ?? null
+    : null;
 
   return (
     <Flex vertical gap={16}>
@@ -46,7 +51,10 @@ export function RoutineDetail({
             <Typography.Title level={3} className="!mb-1">
               {routine.name}
             </Typography.Title>
-            <Typography.Text type="secondary">{days}</Typography.Text>
+            <Flex align="center" gap={8} wrap>
+              <Typography.Text type="secondary">{days}</Typography.Text>
+              {linkedHabit ? <Tag color="blue">Linked habit: {linkedHabit.title}</Tag> : null}
+            </Flex>
             {routine.notes ? (
               <Typography.Paragraph className="!mb-0 !mt-2">{routine.notes}</Typography.Paragraph>
             ) : null}

@@ -1,13 +1,20 @@
-import { Button, Checkbox, Flex, Form, Input, Steps, Switch, Typography } from "antd";
+import { Button, Flex, Form, Steps, Typography } from "antd";
 import { useState } from "react";
-import { WEEKDAY_LABELS, WEEKDAYS, type Weekday } from "../../habits/domain/habit";
-import type { ActivityKind, Exercise, Routine, RoutineInput } from "../domain/workout";
+import type { Weekday } from "../../habits/domain/habit";
+import type {
+  ActivityKind,
+  Exercise,
+  LinkedHabitOption,
+  Routine,
+  RoutineInput,
+} from "../domain/workout";
 import { coverFileError } from "./cover-file";
-import { RoutineCoverField } from "./routine-cover-field";
+import { RoutineDetailsStep } from "./routine-details-step";
 import { RoutineExerciseDrafts, type ExerciseDraft } from "./routine-exercise-drafts";
 
 type RoutineBuilderProps = {
   exercises: Exercise[];
+  habits?: LinkedHabitOption[];
   routine?: Routine;
   submitLabel?: string;
   onCreateExercise: (name: string, activityKind: ActivityKind) => Promise<Exercise>;
@@ -20,6 +27,7 @@ type FormValues = {
   notes?: string;
   schedule_days?: Weekday[];
   repeats?: boolean;
+  habit_id?: number | null;
 };
 
 function draftsFromRoutine(routine?: Routine): ExerciseDraft[] {
@@ -37,6 +45,7 @@ function draftsFromRoutine(routine?: Routine): ExerciseDraft[] {
 
 export function RoutineBuilder({
   exercises,
+  habits = [],
   routine,
   submitLabel = "Save routine",
   onCreateExercise,
@@ -86,6 +95,7 @@ export function RoutineBuilder({
           notes: values.notes?.trim() ?? "",
           schedule_days: values.schedule_days ?? [],
           repeats: values.repeats ?? true,
+          habit_id: values.habit_id ?? null,
           exercises: drafts.map(({ name: _name, measure_kind: _kind, ...row }) => row),
         },
         cover,
@@ -119,6 +129,7 @@ export function RoutineBuilder({
         notes: routine?.notes ?? undefined,
         schedule_days: (routine?.schedule_days as Weekday[] | undefined) ?? [1, 3, 5],
         repeats: routine?.repeats ?? true,
+        habit_id: routine?.habit_id ?? undefined,
       }}
     >
       <Steps
@@ -128,35 +139,14 @@ export function RoutineBuilder({
       />
 
       <div className={step === 0 ? undefined : "hidden"}>
-        <div className="grid gap-x-4 md:grid-cols-2">
-          <Form.Item name="name" label="Routine name" rules={[{ required: true, message: "Name is required" }]}>
-            <Input placeholder="Push" maxLength={80} />
-          </Form.Item>
-          <Form.Item name="repeats" label="Repeat weekly" valuePropName="checked">
-            <Switch />
-          </Form.Item>
-        </div>
-        <Form.Item label="Cover">
-          <RoutineCoverField
-            coverUrl={routine?.cover_url}
-            file={cover}
-            error={coverError}
-            onChange={setCover}
-            onError={setCoverError}
-          />
-        </Form.Item>
-        <Form.Item name="notes" label="Notes">
-          <Input.TextArea rows={3} maxLength={2000} />
-        </Form.Item>
-        <Form.Item
-          name="schedule_days"
-          label="Weekdays"
-          help="Like habits: which days this routine repeats."
-        >
-          <Checkbox.Group
-            options={WEEKDAYS.map((day) => ({ label: WEEKDAY_LABELS[day], value: day }))}
-          />
-        </Form.Item>
+        <RoutineDetailsStep
+          coverUrl={routine?.cover_url}
+          cover={cover}
+          coverError={coverError}
+          habits={habits}
+          onCoverChange={setCover}
+          onCoverError={setCoverError}
+        />
       </div>
 
       <div className={step === 1 ? undefined : "hidden"}>

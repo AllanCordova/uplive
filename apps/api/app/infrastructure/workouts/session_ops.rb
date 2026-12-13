@@ -6,8 +6,8 @@ module Workouts
       routine = routine_scope(user_id).includes(routine_exercises: :exercise).find(routine_id)
       raise ValidationError, [ "Routine has no exercises" ] if routine.routine_exercises.empty?
       session = WorkoutSession.create!(
-        user_id:, routine:, name: routine.name, status: "in_progress",
-        occurred_on: day, started_at: Time.current
+        user_id:, routine:, linked_habit_id: routine.habit_id, name: routine.name,
+        status: "in_progress", occurred_on: day, started_at: Time.current
       )
       routine.routine_exercises.each_with_index do |item, index|
         se = session.session_exercises.create!(
@@ -53,6 +53,22 @@ module Workouts
           target_intensity: last.intensity || item.target_intensity
         )
       end
+    end
+
+    def resolve_habit_id(user_id, habit_id)
+      return nil if habit_id.blank?
+
+      Habit.where(user_id:).find(habit_id).id
+    rescue ActiveRecord::RecordNotFound
+      raise ValidationError, [ "Habit not found" ]
+    end
+
+    def mark_habit_incremented(id, user_id:, incremented:)
+      session = session_scope(user_id).includes(session_exercises: :session_sets).find(id)
+      session.update!(habit_incremented: incremented)
+      to_session(session.reload)
+    rescue ActiveRecord::RecordNotFound
+      raise NotFoundError, "Couldn't find WorkoutSession with 'id'=#{id}"
     end
   end
 end

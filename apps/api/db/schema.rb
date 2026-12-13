@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_213000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,6 +84,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_213000) do
     t.integer "schedule_days", default: [], null: false, array: true
     t.boolean "repeats", default: true, null: false
     t.string "cover_url"
+    t.bigint "habit_id"
+    t.index ["habit_id"], name: "index_routines_on_habit_id"
     t.index ["user_id", "position"], name: "index_routines_on_user_id_and_position"
     t.index ["user_id"], name: "index_routines_on_user_id"
   end
@@ -179,6 +181,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_213000) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "linked_habit_id"
+    t.boolean "habit_incremented", default: false, null: false
+    t.index ["linked_habit_id"], name: "index_workout_sessions_on_linked_habit_id"
     t.index ["routine_id"], name: "index_workout_sessions_on_routine_id"
     t.index ["user_id", "occurred_on"], name: "index_workout_sessions_on_user_id_and_occurred_on"
     t.index ["user_id", "status"], name: "index_workout_sessions_on_user_id_and_status"
@@ -190,6 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_213000) do
   add_foreign_key "habits", "users"
   add_foreign_key "routine_exercises", "exercises"
   add_foreign_key "routine_exercises", "routines"
+  add_foreign_key "routines", "habits", on_delete: :nullify
   add_foreign_key "routines", "users"
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "workout_sessions"
@@ -197,6 +203,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_213000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "tasks", "users"
   add_foreign_key "workout_rest_days", "users"
+  add_foreign_key "workout_sessions", "habits", column: "linked_habit_id", on_delete: :nullify
   add_foreign_key "workout_sessions", "routines"
   add_foreign_key "workout_sessions", "users"
 end
