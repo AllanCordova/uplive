@@ -39,7 +39,7 @@ export default function WorkoutExerciseRoute({ loaderData }: Route.ComponentProp
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <Flex vertical gap={8} className="mb-8">
-          <BackButton label="Back" />
+          <BackButton fallbackTo="/workouts/exercises" label="Back" />
           <Typography.Title level={2} className="!mb-0">
             Exercise
           </Typography.Title>

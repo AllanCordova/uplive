@@ -31,7 +31,7 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/habits/streak_calculator_spec.rb`: habit streak pure rules.
 - `spec/habits/history_builder_spec.rb`: month day statuses (completed/missed/skipped/pending/upcoming).
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
-- `spec/requests/habits_spec.rb`: habit CRUD, ownership, check-ins, archive filter, stats, overview.
+- `spec/requests/habits_spec.rb`: habit CRUD, category, ownership, check-ins, local `today` counts, archive filter, stats, overview.
 - `spec/requests/workouts_spec.rb`: exercises/routines (GIF, muscle group, how-to, show, cover upload), starter cardio libraries with character demo GIFs, sports without a demo GIF, a known custom exercise name filled with a matching GIF, starter edits kept on the next list, deleting a session-history exercise, start session from routine, previous/suggested load, auto-complete a set when required numbers are filled (weight/reps or intensity/time), complete with routine target sync, ownership, and account deletion after a routine and session exist.
 - `spec/requests/workout_session_finish_spec.rb`: zero reps are rejected and Finish still completes an in-progress session without writing an invalid routine target.
 - `spec/requests/workout_plan_spec.rb`: rest days, rest cleared when a session starts, and next-load suggestions that do not auto-apply.
@@ -54,13 +54,16 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
-- `app/habits/domain/habit-templates.test.ts`: ready habit templates validate and detect an already added title.
+- `app/habits/domain/habit-schedule.test.ts`: short schedule labels for every day, weekdays, and custom days.
+- `app/habits/domain/habit-templates.test.ts`: ready habit catalog is unique, validates, detects an already added title, and filters by title and category.
+- Habits UI routes: `/habits` lists habits; `/habits/new` shows a ready-habit gallery with up to 5 cards per column, search, and a category filter, then selects habits and adds them without the edit form.
 - `app/habits/domain/habit-stats.test.ts`: habit stats DTO Zod parsing.
 - `app/workouts/domain/workout.test.ts`: exercise, routine, and session DTO Zod parsing, including routine `cover_url`.
 - `app/workouts/ui/cover-file.test.ts`: cover upload rejects files over 2 MB and non PNG/JPEG/WebP types.
 - `app/workouts/ui/routine-schedule.test.ts`: today scheduling and planned weekdays for the home week strip.
 - `app/workouts/domain/workout.test.ts` also parses rest-day and next-load DTOs.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
+- `app/components/back-button.test.tsx`: back navigation uses in-app history when present and falls back to `fallbackTo` otherwise.
 
 ## Suggested local checklist
 
