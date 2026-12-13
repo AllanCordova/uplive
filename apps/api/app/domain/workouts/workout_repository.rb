@@ -25,6 +25,5 @@ module Workouts
 
     def list_rest_days(user_id:) = raise NotImplementedError
     def set_rest_day(user_id:, occurred_on:, rest:) = raise NotImplementedError
-    def next_load(id, user_id:) = raise NotImplementedError
   end
 end

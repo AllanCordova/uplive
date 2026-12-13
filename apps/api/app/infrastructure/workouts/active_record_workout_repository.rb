@@ -9,7 +9,6 @@ module Workouts
     include SessionHistory
     include RoutineCoverOps
     include RestDayOps
-    include NextLoadOps
 
     def list_exercises(user_id:, archived: false)
       StarterExercises.ensure_for!(user_id:) unless archived
@@ -31,8 +30,10 @@ module Workouts
 
     def update_exercise(id, user_id:, **attributes)
       record = exercise_scope(user_id).find(id)
+      raise ValidationError, [ "Built-in exercises cannot be edited" ] unless record.custom
+
       record.assign_attributes(attributes.slice(
-        :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url
+        :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url, :supports_distance
       ))
       record.name = record.name.to_s.strip if attributes.key?(:name)
       save_exercise!(record)
@@ -140,7 +141,7 @@ module Workouts
       raise ValidationError, [ "Completed sessions are immutable" ] unless session.editable?
       set = SessionSet.joins(session_exercise: :workout_session)
         .where(workout_sessions: { id: session.id, user_id: }).find(set_id)
-      set.assign_attributes(attributes.slice(:weight, :reps, :duration_seconds, :intensity))
+      set.assign_attributes(attributes.slice(:weight, :reps, :duration_seconds, :distance_km, :intensity))
       set.completed = set_complete?(set)
       raise ValidationError, set.errors.full_messages unless set.save
       find_session(session.id, user_id:)
@@ -159,23 +160,6 @@ module Workouts
       to_exercise(record)
     end
 
-    def measure_kind_for(attributes)
-      return attributes[:measure_kind] if attributes[:measure_kind].present?
-      %w[cardio sport].include?(attributes[:activity_kind]) ? "intensity_duration" : "weight_reps"
-    end
-
-    def exercise_create_attrs(user_id, attributes)
-      {
-        user_id:,
-        name: attributes[:name].to_s.strip,
-        activity_kind: attributes[:activity_kind] || "strength",
-        measure_kind: measure_kind_for(attributes),
-        muscle_group: attributes[:muscle_group] || "other",
-        description: attributes[:description],
-        gif_url: attributes[:gif_url].presence || StarterCatalog.gif_for(attributes[:name])
-      }
-    end
-
     def replace_routine_exercises!(routine, user_id, exercises)
       routine.routine_exercises.destroy_all
       Array(exercises).each_with_index do |item, index|
@@ -187,6 +171,7 @@ module Workouts
           target_reps: attrs[:target_reps],
           target_weight: attrs[:target_weight],
           target_duration_seconds: attrs[:target_duration_seconds],
+          target_distance_km: attrs[:target_distance_km],
           target_intensity: attrs[:target_intensity]
         )
         raise ValidationError, row.errors.full_messages unless row.save

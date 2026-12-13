@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
 import type {
-  ActivityKind,
   Exercise,
   LinkedHabitOption,
   RestDay,
@@ -75,12 +74,6 @@ export function WorkoutHome({
     } finally {
       setBusy(false);
     }
-  }
-
-  async function handleCreateExercise(name: string, activityKind: ActivityKind) {
-    const exercise = await services.createExercise({ name, activity_kind: activityKind });
-    setExercises((current) => [...current, exercise].sort((a, b) => a.name.localeCompare(b.name)));
-    return exercise;
   }
 
   async function handleStart(routineId: number) {
@@ -165,20 +158,21 @@ export function WorkoutHome({
         />
       </div>
 
-      <Card title="New routine" className="shadow-sm">
-        <RoutineBuilder
-          exercises={exercises}
-          habits={habits}
-          onCreateExercise={handleCreateExercise}
-          onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
-          onSubmit={async (input, cover) => {
-            const routine = await services.createRoutine(input);
-            if (cover) await services.uploadRoutineCover(routine.id, cover);
-            await reload();
-            message.success("Routine saved");
-          }}
-        />
-      </Card>
+      <RoutineBuilder
+        title="New routine"
+        exercises={exercises}
+        habits={habits}
+        onCreateCustomExercise={(activityKind) =>
+          navigate(`/workouts/exercises/new?activityKind=${activityKind}&returnTo=/workouts`)
+        }
+        onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
+        onSubmit={async (input, cover) => {
+          const routine = await services.createRoutine(input);
+          if (cover) await services.uploadRoutineCover(routine.id, cover);
+          await reload();
+          message.success("Routine saved");
+        }}
+      />
     </Flex>
   );
 }

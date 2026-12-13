@@ -3,7 +3,6 @@ import type { WorkoutGateway } from "../domain/workout-gateway";
 import type {
   Exercise,
   ExerciseInput,
-  NextLoad,
   RestDay,
   Routine,
   RoutineInput,
@@ -13,7 +12,6 @@ import type {
 import {
   exerciseDtoSchema,
   exercisesDtoSchema,
-  nextLoadsDtoSchema,
   restDaysDtoSchema,
   routineDtoSchema,
   routinesDtoSchema,
@@ -129,10 +127,5 @@ export class HttpWorkoutGateway implements WorkoutGateway {
   async setRestDay(occurredOn: string, rest: boolean): Promise<RestDay[]> {
     const { data } = await this.http.put(`/workout_rest_days/${occurredOn}`, { rest });
     return restDaysDtoSchema.parse(data);
-  }
-
-  async showRoutineNextLoad(id: number): Promise<NextLoad[]> {
-    const { data } = await this.http.get(`/routines/${id}/next_load`);
-    return nextLoadsDtoSchema.parse(data);
   }
 }

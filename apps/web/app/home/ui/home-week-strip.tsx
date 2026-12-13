@@ -18,23 +18,23 @@ export function HomeWeekStrip({ now, weekday, plannedDays }: HomeWeekStripProps)
             key={day}
             className={
               active
-                ? "rounded-2xl bg-[#e6f4ff] px-1 py-3 text-center"
+                ? "rounded-2xl bg-[#eff6ff] px-1 py-3 text-center"
                 : "rounded-2xl px-1 py-3 text-center"
             }
           >
             <div
-              className={`text-xs ${active ? "font-semibold text-[#1677ff]" : "text-[rgba(0,0,0,0.45)]"}`}
+              className={`text-xs ${active ? "font-semibold text-[#007aff]" : "text-slate-400"}`}
             >
               {WEEKDAY_LABELS[day]}
             </div>
             <div
-              className={`mt-1 text-sm ${active ? "font-semibold text-[#1677ff]" : "text-[rgba(0,0,0,0.88)]"}`}
+              className={`mt-1 text-sm ${active ? "font-semibold text-[#007aff]" : "text-[#0f172a]"}`}
             >
               {weekDayDate(now, day)}
             </div>
             <div className="mt-1 flex justify-center">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${planned ? "bg-[#69b1ff]" : "bg-transparent"}`}
+                className={`h-1.5 w-1.5 rounded-full ${planned ? "bg-[#007aff]" : "bg-transparent"}`}
                 aria-label={planned ? "Workout planned" : undefined}
               />
             </div>

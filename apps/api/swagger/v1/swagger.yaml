@@ -286,6 +286,8 @@ paths:
                       type: string
                     gif_url:
                       type: string
+                    supports_distance:
+                      type: boolean
                   required:
                   - name
               required:
@@ -323,8 +325,18 @@ paths:
                   properties:
                     name:
                       type: string
+                    measure_kind:
+                      type: string
+                    activity_kind:
+                      type: string
+                    muscle_group:
+                      type: string
                     description:
                       type: string
+                    gif_url:
+                      type: string
+                    supports_distance:
+                      type: boolean
     delete:
       summary: Delete exercise
       tags:
@@ -675,6 +687,8 @@ paths:
                             type: number
                           target_duration_seconds:
                             type: integer
+                          target_distance_km:
+                            type: number
                           target_intensity:
                             type: integer
                   required:
@@ -980,20 +994,6 @@ paths:
                   type: boolean
               required:
               - rest
-  "/routines/{routine_id}/next_load":
-    parameters:
-    - name: routine_id
-      in: path
-      required: true
-      schema:
-        type: integer
-    get:
-      summary: Show routine next-load suggestion
-      tags:
-      - Workouts
-      responses:
-        '200':
-          description: next load suggested
   "/workout_sessions":
     get:
       summary: List workout sessions
@@ -1105,6 +1105,8 @@ paths:
                   type: integer
                 duration_seconds:
                   type: integer
+                distance_km:
+                  type: number
                 intensity:
                   type: integer
 servers:

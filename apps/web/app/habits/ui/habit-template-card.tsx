@@ -25,10 +25,10 @@ export function HabitTemplateCard({
       aria-pressed={selected}
       onClick={() => onToggle(template)}
       className={`flex h-full min-h-20 w-full items-center gap-2 rounded-xl border px-2.5 py-3 text-left transition-colors ${
-        selected ? "border-[#69b1ff] bg-[#e6f4ff]" : "border-black/5 bg-[#fafafa]"
-      } ${added ? "cursor-not-allowed opacity-60" : "hover:border-[#69b1ff]"}`}
+        selected ? "border-[#007aff] bg-[#eff6ff]" : "border-slate-200/70 bg-slate-50/80"
+      } ${added ? "cursor-not-allowed opacity-60" : "hover:border-[#007aff]"}`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-[#1677ff]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-[#007aff]">
         {HABIT_TEMPLATE_ICONS[template.id]}
       </span>
       <span className="min-w-0 flex-1">

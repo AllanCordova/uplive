@@ -3,7 +3,6 @@ import type { WorkoutGateway } from "./domain/workout-gateway";
 import type {
   Exercise,
   ExerciseInput,
-  NextLoad,
   RestDay,
   Routine,
   RoutineInput,
@@ -16,6 +15,8 @@ export type WorkoutServices = {
   listExercises: (archived?: boolean) => Promise<Exercise[]>;
   showExercise: (id: number) => Promise<Exercise>;
   createExercise: (input: ExerciseInput) => Promise<Exercise>;
+  updateExercise: (id: number, input: ExerciseInput) => Promise<Exercise>;
+  deleteExercise: (id: number) => Promise<void>;
   listRoutines: (archived?: boolean) => Promise<Routine[]>;
   showRoutine: (id: number) => Promise<Routine>;
   createRoutine: (input: RoutineInput) => Promise<Routine>;
@@ -34,7 +35,6 @@ export type WorkoutServices = {
   updateSet: (sessionId: number, setId: number, input: SessionSetInput) => Promise<WorkoutSession>;
   listRestDays: () => Promise<RestDay[]>;
   setRestDay: (occurredOn: string, rest: boolean) => Promise<RestDay[]>;
-  showRoutineNextLoad: (id: number) => Promise<NextLoad[]>;
 };
 
 export function createWorkoutServices(
@@ -44,6 +44,8 @@ export function createWorkoutServices(
     listExercises: (archived) => gateway.listExercises(archived),
     showExercise: (id) => gateway.showExercise(id),
     createExercise: (input) => gateway.createExercise(input),
+    updateExercise: (id, input) => gateway.updateExercise(id, input),
+    deleteExercise: (id) => gateway.deleteExercise(id),
     listRoutines: (archived) => gateway.listRoutines(archived),
     showRoutine: (id) => gateway.showRoutine(id),
     createRoutine: (input) => gateway.createRoutine(input),
@@ -58,7 +60,6 @@ export function createWorkoutServices(
     updateSet: (sessionId, setId, input) => gateway.updateSet(sessionId, setId, input),
     listRestDays: () => gateway.listRestDays(),
     setRestDay: (occurredOn, rest) => gateway.setRestDay(occurredOn, rest),
-    showRoutineNextLoad: (id) => gateway.showRoutineNextLoad(id),
   };
 }
 

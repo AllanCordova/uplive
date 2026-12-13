@@ -31,7 +31,8 @@ RSpec.describe "Exercises API", type: :request do
             type: :object,
             properties: {
               name: { type: :string }, measure_kind: { type: :string }, activity_kind: { type: :string },
-              muscle_group: { type: :string }, description: { type: :string }, gif_url: { type: :string }
+              muscle_group: { type: :string }, description: { type: :string }, gif_url: { type: :string },
+              supports_distance: { type: :boolean }
             },
             required: %w[name]
           }
@@ -62,7 +63,17 @@ RSpec.describe "Exercises API", type: :request do
       consumes "application/json"
       produces "application/json"
       parameter name: :exercise, in: :body, schema: {
-        type: :object, properties: { exercise: { type: :object, properties: { name: { type: :string }, description: { type: :string } } } }
+        type: :object,
+        properties: {
+          exercise: {
+            type: :object,
+            properties: {
+              name: { type: :string }, measure_kind: { type: :string }, activity_kind: { type: :string },
+              muscle_group: { type: :string }, description: { type: :string }, gif_url: { type: :string },
+              supports_distance: { type: :boolean }
+            }
+          }
+        }
       }
       response "200", "exercise updated" do
         let(:id) { exercise!.id }

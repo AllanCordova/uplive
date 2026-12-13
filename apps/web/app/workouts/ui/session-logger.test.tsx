@@ -26,11 +26,13 @@ function buildSession(): WorkoutSession {
         exercise_id: 1,
         exercise_name: "Bench Press",
         measure_kind: "weight_reps",
+        supports_distance: false,
         position: 0,
         previous: {
           weight: 60,
           reps: 10,
           duration_seconds: null,
+          distance_km: null,
           intensity: null,
           suggested_weight: 62.5,
           suggested_reps: 10,
@@ -43,9 +45,10 @@ function buildSession(): WorkoutSession {
             weight: null,
             reps: null,
             duration_seconds: null,
+            distance_km: null,
             intensity: null,
             completed: false,
-            previous: { weight: 60, reps: 10, duration_seconds: null, intensity: null },
+            previous: { weight: 60, reps: 10, duration_seconds: null, distance_km: null, intensity: null },
           },
           {
             id: 102,
@@ -53,6 +56,7 @@ function buildSession(): WorkoutSession {
             weight: null,
             reps: null,
             duration_seconds: null,
+            distance_km: null,
             intensity: null,
             completed: false,
             previous: null,
@@ -75,11 +79,24 @@ function LoggerHarness({ initial }: { initial: WorkoutSession }) {
           if (set.id !== setId) return set;
           const weight = input.weight !== undefined ? input.weight : set.weight;
           const reps = input.reps !== undefined ? input.reps : set.reps;
+          const duration_seconds =
+            input.duration_seconds !== undefined ? input.duration_seconds : set.duration_seconds;
+          const distance_km = input.distance_km !== undefined ? input.distance_km : set.distance_km;
+          const intensity = input.intensity !== undefined ? input.intensity : set.intensity;
+          const completed =
+            exercise.measure_kind === "intensity_duration"
+              ? intensity != null &&
+                ((duration_seconds != null && duration_seconds > 0) ||
+                  (distance_km != null && distance_km > 0))
+              : weight != null && reps != null && reps > 0;
           return {
             ...set,
             weight,
             reps,
-            completed: weight != null && reps != null && reps > 0,
+            duration_seconds,
+            distance_km,
+            intensity,
+            completed,
           };
         }),
       })),
@@ -142,5 +159,48 @@ describe("SessionLogger", () => {
 
     expect(screen.getByText("Resting")).toBeInTheDocument();
     expect(screen.getByLabelText("Rest countdown").textContent).toMatch(/^00:4[45]$/);
+  });
+
+  it("logs cardio distance and human-readable intensity level", async () => {
+    const user = userEvent.setup();
+    const base = buildSession();
+    const cardioSession: WorkoutSession = {
+      ...base,
+      exercises: [
+        {
+          id: 20,
+          exercise_id: 2,
+          exercise_name: "Running",
+          measure_kind: "intensity_duration",
+          supports_distance: true,
+          position: 0,
+          previous: null,
+          sets: [
+            {
+              id: 201,
+              position: 0,
+              weight: null,
+              reps: null,
+              duration_seconds: null,
+              distance_km: null,
+              intensity: null,
+              completed: false,
+              previous: null,
+            },
+          ],
+        },
+      ],
+    };
+
+    render(<LoggerHarness initial={cardioSession} />);
+
+    await user.click(screen.getByText("Distance"));
+    await user.type(screen.getByPlaceholderText("km"), "5.5");
+    await user.click(screen.getByRole("combobox", { name: "Set 1 intensity" }));
+    await user.click(await screen.findByText("Hard"));
+
+    await waitFor(() => {
+      expect(screen.getByText("1/1 sets done")).toBeInTheDocument();
+    });
   });
 });

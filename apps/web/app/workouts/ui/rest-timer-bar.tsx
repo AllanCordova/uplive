@@ -58,16 +58,16 @@ export function RestTimerBar({
     <div
       className={`rounded-xl border px-4 py-3 ${
         finished
-          ? "border-[#b7eb8f] bg-[#f6ffed]"
+          ? "border-emerald-300 bg-emerald-50/80"
           : timer.status === "running"
-            ? "border-[#91caff] bg-[#e6f4ff]/50"
-            : "border-black/5 bg-[#fafafa]"
+            ? "border-[#007aff]/35 bg-[#eff6ff]/70"
+            : "border-slate-200/70 bg-slate-50/80"
       }`}
     >
       <Flex vertical gap={10}>
         <Flex align="center" justify="space-between" gap={12} wrap>
           <Flex align="center" gap={8}>
-            <ClockCircleOutlined className="text-base text-[#1677ff]" />
+            <ClockCircleOutlined className="text-base text-[#007aff]" />
             <Typography.Text strong>{statusLabel}</Typography.Text>
             <Typography.Text
               strong

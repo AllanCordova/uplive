@@ -72,13 +72,13 @@ export function HomeDashboard({
 
       <HomeWeekStrip now={now} weekday={weekday} plannedDays={plannedWeekdays(routines)} />
 
-      <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+      <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-5 shadow-xs">
         <Flex align="center" gap={20}>
           <Progress
             type="circle"
             percent={habitPct}
             size={88}
-            strokeColor="#69b1ff"
+            strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#007aff"}
             format={() => `${habitsDone.length}/${habitTotal || 0}`}
           />
           <Flex vertical gap={4} className="min-w-0">
@@ -113,22 +113,24 @@ export function HomeDashboard({
         <HomeHubLink
           to="/schedule"
           title="Schedule"
+          tintClassName="bg-[#eff6ff] text-[#007aff]"
           subtitle={
             tasksDueToday.length > 0
               ? `${tasksDueToday.length} due today`
               : `${pendingTasks.length} open tasks`
           }
-          icon={<CalendarOutlined className="!text-xl !text-[#69b1ff]" />}
+          icon={<CalendarOutlined className="!text-xl !text-[#007aff]" />}
         />
         <HomeHubLink
           to="/habits"
           title="Habits"
+          tintClassName="bg-[#eff6ff] text-[#007aff]"
           subtitle={
             habitTotal === 0
               ? "Build your routine"
               : `${habitsDone.length} of ${habitTotal} done`
           }
-          icon={<CheckCircleOutlined className="!text-xl !text-[#69b1ff]" />}
+          icon={<CheckCircleOutlined className="!text-xl !text-[#007aff]" />}
         />
       </div>
 
@@ -142,18 +144,18 @@ export function HomeDashboard({
                 <Link
                   key={habit.id}
                   to="/habits"
-                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3 no-underline shadow-[0_1px_0_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f0f7fc]"
+                  className="flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-white px-4 py-3 no-underline shadow-xs transition-colors hover:bg-[#eff6ff]/60"
                 >
-                  <Typography.Text className={done ? "!text-[rgba(0,0,0,0.45)] line-through" : ""}>
+                  <Typography.Text className={done ? "!text-[#94a3b8] line-through" : ""}>
                     {habit.title}
                   </Typography.Text>
                   <Flex align="center" gap={8}>
                     {habit.current_streak > 0 ? (
-                      <Typography.Text type="secondary" className="!text-xs">
-                        <FireOutlined /> {habit.current_streak}
+                      <Typography.Text type="secondary" className="!text-xs tabular-nums">
+                        <FireOutlined className="!text-[#f59e0b]" /> {habit.current_streak}
                       </Typography.Text>
                     ) : null}
-                    <Typography.Text type="secondary" className="!text-xs">
+                    <Typography.Text type="secondary" className="!text-xs tabular-nums">
                       {habit.today_count}/{habit.target_per_day}
                     </Typography.Text>
                   </Flex>

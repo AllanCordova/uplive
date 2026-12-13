@@ -60,16 +60,25 @@ describe("formatPreviousSet", () => {
   it("formats each measure kind and falls back to em dash", () => {
     expect(formatPreviousSet(null, "weight_reps")).toBe("—");
     expect(
-      formatPreviousSet({ weight: 80, reps: 10, duration_seconds: null, intensity: null }, "weight_reps"),
+      formatPreviousSet({ weight: 80, reps: 10, duration_seconds: null, distance_km: null, intensity: null }, "weight_reps"),
     ).toBe("80 kg × 10");
     expect(
-      formatPreviousSet({ weight: null, reps: 12, duration_seconds: null, intensity: null }, "reps_only"),
+      formatPreviousSet({ weight: null, reps: 12, duration_seconds: null, distance_km: null, intensity: null }, "reps_only"),
     ).toBe("12 reps");
     expect(
-      formatPreviousSet({ weight: null, reps: null, duration_seconds: 60, intensity: null }, "duration"),
+      formatPreviousSet({ weight: null, reps: null, duration_seconds: 60, distance_km: null, intensity: null }, "duration"),
     ).toBe("60 sec");
     expect(
-      formatPreviousSet({ weight: null, reps: null, duration_seconds: 1200, intensity: 7 }, "intensity_duration"),
-    ).toBe("Int 7 · 20 min");
+      formatPreviousSet(
+        { weight: null, reps: null, duration_seconds: 1200, distance_km: null, intensity: 7 },
+        "intensity_duration",
+      ),
+    ).toBe("Hard · 20 min");
+    expect(
+      formatPreviousSet(
+        { weight: null, reps: null, duration_seconds: null, distance_km: 5, intensity: 6 },
+        "intensity_duration",
+      ),
+    ).toBe("Moderate · 5 km");
   });
 });

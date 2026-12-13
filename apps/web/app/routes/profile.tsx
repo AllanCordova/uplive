@@ -53,10 +53,10 @@ export default function ProfileRoute({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
+    <div className="min-h-screen uplive-page">
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+        <Flex vertical gap={8} className="mb-5 md:mb-8">
           <BackButton to="/" label="Back to home" />
           <Typography.Title level={2} className="!mb-0">
             Profile

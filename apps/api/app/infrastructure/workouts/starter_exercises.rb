@@ -11,7 +11,7 @@ module Workouts
         replace_off_pattern_gifs!(user_id:)
         insert_missing!(user_id:)
       else
-        StarterCatalog.entries.each { |entry| Exercise.create!(user_id:, **entry) }
+        StarterCatalog.entries.each { |entry| Exercise.create!(user_id:, custom: false, **entry) }
       end
     end
 
@@ -33,7 +33,7 @@ module Workouts
       StarterCatalog.entries.each do |entry|
         next if existing.include?(entry[:name])
 
-        Exercise.create!(user_id:, **entry)
+        Exercise.create!(user_id:, custom: false, **entry)
       end
     end
   end

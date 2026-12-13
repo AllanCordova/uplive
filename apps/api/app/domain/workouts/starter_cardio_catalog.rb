@@ -16,7 +16,12 @@ module Workouts
       { name: "Rowing Machine", gif_url: "#{GIF}/rowing-machine.gif", description: "Drive with the legs, then hinge and pull. Stroke rate sets intensity." },
       { name: "Stair Climbing", gif_url: "#{GIF}/stair-climbing.gif", description: "Climb stairs or a stair machine. Pace and step height set intensity." }
     ].map do |entry|
-      entry.merge(activity_kind: "cardio", measure_kind: "intensity_duration", muscle_group: "other")
+      entry.merge(
+        activity_kind: "cardio",
+        measure_kind: "intensity_duration",
+        muscle_group: "other",
+        supports_distance: entry[:name] != "Jump Rope"
+      )
     end.freeze
   end
 end

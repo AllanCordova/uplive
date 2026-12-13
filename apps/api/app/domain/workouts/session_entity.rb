@@ -2,23 +2,25 @@
 
 module Workouts
   SessionSetEntity = Data.define(
-    :id, :position, :weight, :reps, :duration_seconds, :intensity, :completed, :previous
+    :id, :position, :weight, :reps, :duration_seconds, :distance_km, :intensity, :completed, :previous
   ) do
     def as_json(*)
       {
         id:, position:,
         weight: weight&.to_f,
-        reps:, duration_seconds:, intensity:, completed:, previous:
+        reps:, duration_seconds:,
+        distance_km: distance_km&.to_f,
+        intensity:, completed:, previous:
       }
     end
   end
 
   SessionExerciseEntity = Data.define(
-    :id, :exercise_id, :exercise_name, :measure_kind, :position, :sets, :previous
+    :id, :exercise_id, :exercise_name, :measure_kind, :supports_distance, :position, :sets, :previous
   ) do
     def as_json(*)
       {
-        id:, exercise_id:, exercise_name:, measure_kind:, position:,
+        id:, exercise_id:, exercise_name:, measure_kind:, supports_distance:, position:,
         sets: sets.map(&:as_json), previous:
       }
     end

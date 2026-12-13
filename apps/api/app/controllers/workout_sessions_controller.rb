@@ -53,7 +53,7 @@ class WorkoutSessionsController < ApplicationController
   end
 
   def update_set
-    attrs = params.permit(:weight, :reps, :duration_seconds, :intensity).to_h.symbolize_keys
+    attrs = params.permit(:weight, :reps, :duration_seconds, :distance_km, :intensity).to_h.symbolize_keys
     render json: @update_session_set.call(
       session_id: params[:id], set_id: params[:set_id], user_id: current_user.id, **attrs
     )

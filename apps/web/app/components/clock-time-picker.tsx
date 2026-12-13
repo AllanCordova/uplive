@@ -68,17 +68,17 @@ function ClockFace({
         <button
           type="button"
           className={`border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums ${
-            mode === "hour" ? "text-[#16a34a]" : "text-[rgba(0,0,0,0.45)]"
+            mode === "hour" ? "text-[#007aff]" : "text-slate-400"
           }`}
           onClick={() => setMode("hour")}
         >
           {String(activeHour).padStart(2, "0")}
         </button>
-        <Typography.Text className="!text-3xl !text-[rgba(0,0,0,0.45)]">:</Typography.Text>
+        <Typography.Text className="!text-3xl !text-slate-400">:</Typography.Text>
         <button
           type="button"
           className={`border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums ${
-            mode === "minute" ? "text-[#16a34a]" : "text-[rgba(0,0,0,0.45)]"
+            mode === "minute" ? "text-[#007aff]" : "text-slate-400"
           }`}
           onClick={() => setMode("minute")}
         >
@@ -95,9 +95,9 @@ function ClockFace({
       </Flex>
 
       <svg viewBox="0 0 200 200" className="h-52 w-52 select-none" role="img" aria-label="Clock">
-        <circle cx="100" cy="100" r="92" fill="#f7faf7" stroke="#e5e7eb" strokeWidth="2" />
-        <line x1="100" y1="100" x2={hand.x} y2={hand.y} stroke="#22c55e" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="100" cy="100" r="5" fill="#22c55e" />
+        <circle cx="100" cy="100" r="92" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="2" />
+        <line x1="100" y1="100" x2={hand.x} y2={hand.y} stroke="#007aff" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="100" cy="100" r="5" fill="#007aff" />
         {ticks.map((tick, index) => {
           const point = polar(mode === "hour" ? tick % 12 : index, 12, 72);
           const active = mode === "hour" ? tick === activeHour : tick === activeMinute;
@@ -107,7 +107,7 @@ function ClockFace({
               className="cursor-pointer"
               onClick={() => (mode === "hour" ? pickHour(tick) : pickMinute(tick))}
             >
-              <circle cx={point.x} cy={point.y} r={active ? 16 : 14} fill={active ? "#22c55e" : "transparent"} />
+              <circle cx={point.x} cy={point.y} r={active ? 16 : 14} fill={active ? "#007aff" : "transparent"} />
               <text
                 x={point.x}
                 y={point.y}

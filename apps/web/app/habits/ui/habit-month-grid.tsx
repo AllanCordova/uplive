@@ -2,11 +2,11 @@ import { Typography } from "antd";
 import type { HabitHistoryDay, HabitDayStatus } from "../domain/habit-stats";
 
 const CELL: Record<HabitDayStatus, string> = {
-  completed: "bg-[#69b1ff] text-white",
+  completed: "bg-[#007aff] text-white",
   missed: "bg-[#ffccc7] text-[#a8071a]",
-  skipped: "bg-transparent text-[rgba(0,0,0,0.25)]",
-  pending: "bg-[#e6f4ff] text-[#1677ff] ring-1 ring-[#69b1ff]",
-  upcoming: "bg-[#f5f5f5] text-[rgba(0,0,0,0.45)]",
+  skipped: "bg-transparent text-slate-300",
+  pending: "bg-[#eff6ff] text-[#007aff] ring-1 ring-[#007aff]/50",
+  upcoming: "bg-slate-100 text-slate-400",
 };
 
 type HabitMonthGridProps = {
@@ -41,11 +41,11 @@ export function HabitMonthGrid({ days }: HabitMonthGridProps) {
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-[rgba(0,0,0,0.55)]">
-        <Legend swatch="bg-[#69b1ff]" label="Done" />
+      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-500">
+        <Legend swatch="bg-[#007aff]" label="Done" />
         <Legend swatch="bg-[#ffccc7]" label="Missed" />
-        <Legend swatch="bg-[#e6f4ff] ring-1 ring-[#69b1ff]" label="Today" />
-        <Legend swatch="bg-[#f5f5f5]" label="Upcoming" />
+        <Legend swatch="bg-[#eff6ff] ring-1 ring-[#007aff]/50" label="Today" />
+        <Legend swatch="bg-slate-100" label="Upcoming" />
         <Typography.Text type="secondary" className="!text-[11px]">
           Empty = off schedule
         </Typography.Text>

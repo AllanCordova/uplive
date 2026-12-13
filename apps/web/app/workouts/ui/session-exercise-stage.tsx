@@ -1,4 +1,5 @@
 import { Flex, Typography } from "antd";
+import { formatIntensityLabel } from "../domain/intensity-levels";
 import type { Exercise, PreviousPerformance, SessionExercise } from "../domain/workout";
 import { SessionSetRow } from "./session-set-row";
 
@@ -25,11 +26,13 @@ function hint(previous: PreviousPerformance | null, measureKind: string) {
       : "No previous log yet. Use a load you can control.";
   }
   if (measureKind === "intensity_duration") {
-    const minutes = previous.duration_seconds != null ? Math.round(previous.duration_seconds / 60) : "—";
-    const nextMinutes =
-      previous.duration_seconds != null ? Math.round(previous.duration_seconds / 60) : "—";
-    const intensity = previous.intensity ?? "—";
-    return `Last: intensity ${intensity} · ${minutes} min · Next: intensity ${previous.suggested_intensity ?? intensity} · ${nextMinutes} min`;
+    const metric =
+      previous.distance_km != null
+        ? `${previous.distance_km} km`
+        : `${previous.duration_seconds != null ? Math.round(previous.duration_seconds / 60) : "—"} min`;
+    const intensity = formatIntensityLabel(previous.intensity);
+    const nextIntensity = formatIntensityLabel(previous.suggested_intensity ?? previous.intensity);
+    return `Last: ${intensity} · ${metric} · Next: ${nextIntensity} · ${metric}`;
   }
   if (measureKind === "duration") {
     return `Last: ${previous.duration_seconds ?? "—"} sec · Next: ${previous.duration_seconds ?? "—"} sec`;
@@ -92,6 +95,7 @@ export function SessionExerciseStage({
             index={index}
             set={set}
             measureKind={exercise.measure_kind}
+            supportsDistance={exercise.supports_distance}
             disabled={disabled}
             onChange={(input) => onUpdateSet(set.id, input)}
           />

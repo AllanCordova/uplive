@@ -14,7 +14,9 @@ RSpec.describe "Workouts", type: :request do
   it "creates exercises and routines for the signed-in user" do
     post "/exercises", params: { exercise: { name: "Squat", measure_kind: "weight_reps" } }, as: :json
     expect(response).to have_http_status(:created)
-    exercise_id = JSON.parse(response.body)["id"]
+    created_exercise = JSON.parse(response.body)
+    expect(created_exercise["custom"]).to be(true)
+    exercise_id = created_exercise["id"]
 
     post "/routines", params: {
       routine: {
@@ -47,15 +49,18 @@ RSpec.describe "Workouts", type: :request do
     expect(bench["activity_kind"]).to eq("strength")
     expect(bench["gif_url"]).to include("barbell-bench-press.gif")
     expect(bench["description"]).to be_present
+    expect(bench["custom"]).to be(false)
     expect(body.count { |row| row["activity_kind"] == "cardio" }).to eq(10)
     expect(body.count { |row| row["activity_kind"] == "sport" }).to eq(10)
     running = body.find { |row| row["name"] == "Running" }
     expect(running["measure_kind"]).to eq("intensity_duration")
     expect(running["gif_url"]).to include("running.gif")
+    expect(running["custom"]).to be(false)
     cycling = body.find { |row| row["name"] == "Cycling" }
     expect(cycling["gif_url"]).to include("stationary-bike.gif")
     soccer = body.find { |row| row["name"] == "Soccer" }
     expect(soccer["gif_url"]).to be_nil
+    expect(soccer["custom"]).to be(false)
     strength_and_cardio = body.select { |row| %w[strength cardio].include?(row["activity_kind"]) }
     expect(strength_and_cardio.all? { |row| row["gif_url"].to_s.include?("open-exercises-dataset") }).to be(true)
   end
@@ -108,6 +113,46 @@ RSpec.describe "Workouts", type: :request do
     item = JSON.parse(response.body)["exercises"].first
     expect(item["target_intensity"]).to eq(6)
     expect(item["target_duration_seconds"]).to eq(1500)
+  end
+
+  it "supports distance on cardio except Jump Rope and syncs distance on finish" do
+    get "/exercises"
+    exercises = JSON.parse(response.body)
+    running = exercises.find { |row| row["name"] == "Running" }
+    jump_rope = exercises.find { |row| row["name"] == "Jump Rope" }
+    expect(running["supports_distance"]).to be(true)
+    expect(jump_rope["supports_distance"]).to be(false)
+
+    post "/routines", params: {
+      routine: {
+        name: "Distance run",
+        exercises: [ {
+          exercise_id: running["id"], target_sets: 1,
+          target_duration_seconds: 1800, target_intensity: 4
+        } ]
+      }
+    }, as: :json
+    routine_id = JSON.parse(response.body)["id"]
+
+    post "/workout_sessions", params: { routine_id: }, as: :json
+    session = JSON.parse(response.body)
+    expect(session["exercises"].first["supports_distance"]).to be(true)
+    set_id = session["exercises"].first["sets"].first["id"]
+
+    patch "/workout_sessions/#{session['id']}/sets/#{set_id}", params: {
+      intensity: 8, distance_km: 5.5
+    }, as: :json
+    saved_set = JSON.parse(response.body)["exercises"].first["sets"].first
+    expect(saved_set["completed"]).to be(true)
+    expect(saved_set["distance_km"]).to eq(5.5)
+
+    post "/workout_sessions/#{session['id']}/complete", params: { update_routine: true }, as: :json
+    expect(response).to have_http_status(:ok)
+    get "/routines/#{routine_id}"
+    item = JSON.parse(response.body)["exercises"].first
+    expect(item["target_intensity"]).to eq(8)
+    expect(item["target_distance_km"]).to eq(5.5)
+    expect(item["target_duration_seconds"]).to be_nil
   end
 
   it "shows an exercise for the owner" do
@@ -181,17 +226,50 @@ RSpec.describe "Workouts", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "keeps a user edit to a starter exercise on the next list" do
+  it "rejects editing or deleting a built-in starter exercise" do
     get "/exercises"
     running = JSON.parse(response.body).find { |row| row["name"] == "Running" }
+
     patch "/exercises/#{running['id']}", params: {
       exercise: { description: "Easy conversational pace." }
     }, as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(JSON.parse(response.body)["errors"]).to include("Built-in exercises cannot be edited")
+
+    delete "/exercises/#{running['id']}"
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(JSON.parse(response.body)["errors"]).to include("Built-in exercises cannot be deleted")
+  end
+
+  it "allows editing a custom exercise and keeps edits on the next list" do
+    post "/exercises", params: {
+      exercise: { name: "Tempo Run", activity_kind: "cardio", muscle_group: "other" }
+    }, as: :json
+    expect(response).to have_http_status(:created)
+    created = JSON.parse(response.body)
+    expect(created["custom"]).to be(true)
+
+    patch "/exercises/#{created['id']}", params: {
+      exercise: {
+        name: "Threshold Run",
+        description: "Steady hard pace.",
+        muscle_group: "legs",
+        supports_distance: false,
+        gif_url: "https://example.com/run.gif"
+      }
+    }, as: :json
     expect(response).to have_http_status(:ok)
+    updated = JSON.parse(response.body)
+    expect(updated["name"]).to eq("Threshold Run")
+    expect(updated["custom"]).to be(true)
+    expect(updated["supports_distance"]).to be(false)
 
     get "/exercises"
-    listed = JSON.parse(response.body).find { |row| row["name"] == "Running" }
-    expect(listed["description"]).to eq("Easy conversational pace.")
+    listed = JSON.parse(response.body).find { |row| row["id"] == created["id"] }
+    expect(listed["description"]).to eq("Steady hard pace.")
+    expect(listed["muscle_group"]).to eq("legs")
+    expect(listed["gif_url"]).to eq("https://example.com/run.gif")
+    expect(listed["custom"]).to be(true)
   end
 
   it "deletes an exercise that remains only in session history" do

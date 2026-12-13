@@ -55,7 +55,7 @@ class RoutinesController < ApplicationController
       schedule_days: [],
       exercises: [
         :exercise_id, :target_sets, :target_reps, :target_weight,
-        :target_duration_seconds, :target_intensity
+        :target_duration_seconds, :target_distance_km, :target_intensity
       ]
     ).to_h.symbolize_keys
   end

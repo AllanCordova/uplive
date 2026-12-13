@@ -35,5 +35,4 @@ module WorkoutComposition
 
   def list_rest_days = Workouts::ListRestDays.new(repository:)
   def set_rest_day = Workouts::SetRestDay.new(repository:)
-  def show_routine_next_load = Workouts::ShowRoutineNextLoad.new(repository:)
 end

@@ -10,12 +10,12 @@ export function HomeRoutineCover({ name, coverUrl }: HomeRoutineCoverProps) {
       <img
         src={coverUrl}
         alt=""
-        className="h-20 w-20 shrink-0 rounded-xl bg-[#fafafa] object-cover"
+        className="h-20 w-20 shrink-0 rounded-xl bg-slate-50 object-cover"
       />
     );
   }
   return (
-    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#e6f4ff] text-xl font-semibold text-[#1677ff]">
+    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-xl font-semibold text-[#007aff]">
       {initial}
     </div>
   );

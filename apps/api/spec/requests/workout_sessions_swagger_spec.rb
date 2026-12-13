@@ -99,7 +99,7 @@ RSpec.describe "Workout sessions API", type: :request do
         type: :object,
         properties: {
           weight: { type: :number }, reps: { type: :integer },
-          duration_seconds: { type: :integer }, intensity: { type: :integer }
+          duration_seconds: { type: :integer }, distance_km: { type: :number }, intensity: { type: :integer }
         }
       }
       response "200", "set updated" do

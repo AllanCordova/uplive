@@ -20,7 +20,7 @@ export function HabitStatsSummary({ stats }: HabitStatsSummaryProps) {
             type="circle"
             percent={percent(stats.completion_rate_7d)}
             size={72}
-            strokeColor="#69b1ff"
+            strokeColor="#007aff"
           />
         </StatTile>
         <StatTile label="30-day rate">
@@ -28,14 +28,14 @@ export function HabitStatsSummary({ stats }: HabitStatsSummaryProps) {
             type="circle"
             percent={percent(stats.completion_rate_30d)}
             size={72}
-            strokeColor="#69b1ff"
+            strokeColor="#007aff"
           />
         </StatTile>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <StatTile label="Current streak">
           <Typography.Text strong className="!text-lg">
-            <FireOutlined className="!text-[#fa903e]" /> {stats.current_streak}
+            <FireOutlined className="!text-[#f59e0b]" /> {stats.current_streak}
           </Typography.Text>
         </StatTile>
         <StatTile label="Best streak">
@@ -50,7 +50,7 @@ export function HabitStatsSummary({ stats }: HabitStatsSummaryProps) {
 
 function StatTile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl bg-[#fafafa] px-3 py-3 text-center">
+    <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-3 text-center">
       <Typography.Text type="secondary" className="!mb-2 !block !text-xs">
         {label}
       </Typography.Text>

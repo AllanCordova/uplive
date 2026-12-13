@@ -1,10 +1,13 @@
-import { Flex, Spin, Typography } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import { App, Button, Flex, Spin, Typography } from "antd";
+import { useState } from "react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-exercises";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { BackButton } from "../components/back-button";
 import { workoutServices } from "../workouts/composition";
+import type { Exercise } from "../workouts/domain/workout";
 import { ExerciseLibrary } from "../workouts/ui/exercise-library";
 
 export function meta() {
@@ -32,23 +35,51 @@ export function HydrateFallback() {
 }
 
 export default function WorkoutExercisesRoute({ loaderData }: Route.ComponentProps) {
+  const { message } = App.useApp();
   const navigate = useNavigate();
+  const [exercises, setExercises] = useState(loaderData.exercises);
+
+  async function handleDelete(exercise: Exercise) {
+    try {
+      await workoutServices.deleteExercise(exercise.id);
+      setExercises((current) => current.filter((item) => item.id !== exercise.id));
+      message.success("Exercise deleted");
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not delete exercise");
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
+    <div className="min-h-screen uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-10">
         <Flex vertical gap={8} className="mb-8">
           <BackButton to="/workouts" label="Back to workouts" />
-          <Typography.Title level={2} className="!mb-0">
-            Exercise library
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            Search, filter by muscle group, and open a movement to see the demo.
-          </Typography.Paragraph>
+          <Flex align="start" justify="space-between" gap={16} wrap>
+            <div>
+              <Typography.Title level={2} className="!mb-1">
+                Exercise library
+              </Typography.Title>
+              <Typography.Paragraph type="secondary" className="!mb-0">
+                Search, filter by muscle group, and open a movement to see the demo.
+              </Typography.Paragraph>
+            </div>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate("/workouts/exercises/new?returnTo=/workouts/exercises")}
+            >
+              Create custom exercise
+            </Button>
+          </Flex>
         </Flex>
         <ExerciseLibrary
-          exercises={loaderData.exercises}
+          exercises={exercises}
           onOpen={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
+          onEdit={(exercise) =>
+            navigate(`/workouts/exercises/${exercise.id}/edit?returnTo=/workouts/exercises`)
+          }
+          onDelete={handleDelete}
         />
       </main>
     </div>
