@@ -1,8 +1,10 @@
 # Backlog
 
-Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), and training (workouts) — without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home) and through optional links (e.g. finishing a workout can complete a habit). Mobile is out of scope for now; keep the API shape usable later from another client.
+Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), training (workouts), and nutrition (calories & macros) — without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home) and through optional links (e.g. finishing a workout can complete a habit). Mobile is out of scope for now; keep the API shape usable later from another client.
 
-Research notes for the workouts domain: `reports/Apps de treino bem avaliados.md`.
+Research notes:
+- Workouts domain: `reports/Apps de treino bem avaliados.md`
+- Nutrition domain: `reports/Apps de nutricao bem avaliados.md`
 
 ## BL-001 — Todolist domain
 
@@ -281,6 +283,71 @@ Requirements:
 Out of scope: reminders, habit icons stored on the habit, and seeding templates automatically for every new account.
 
 Status: done (issue [#27](https://github.com/AllanCordova/uplive/issues/27), PR [#28](https://github.com/AllanCordova/uplive/pull/28)).
+
+## BL-015 — Nutrition domain: foods, targets, and daily diary
+
+Add a **Nutrition** domain separate from Tasks, Habits, and Workouts: a fast daily calorie and macronutrient diary inspired by MacroFactor, Cronometer, FatSecret, and Brazil’s daily staples. Nutrition data lives here; tasks, habits, and workouts never store kcal or grams.
+
+Entities (decided):
+
+- **Nutrition goal** (one per user): `calories_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g`. Editable directly in kcal/grams; web offers an optional Mifflin-St Jeor + activity-level TDEE calculator helper that prefills targets without forcing them.
+- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Users can create/edit/archive custom foods and optionally search Open Food Facts (proxied via a backend `FoodSearchPort` adapter) to import packaged products into their library.
+- **Meal entry**: one logged item on a local calendar date (`occurred_on` `YYYY-MM-DD`, `meal_slot`: `breakfast` | `lunch` | `dinner` | `snacks`, optional `food_id` nullified if food is deleted, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`). Editing or deleting a food never rewrites historical diary entries.
+
+Behavior:
+
+- Daily diary (`/nutrition`) navigated by local date (`YYYY-MM-DD`) with a clean, guilt-free summary bar (consumed vs. target for kcal, protein, carbs, fat; no automatic workout-calorie subtraction).
+- Fast logging loop: recent/frequent foods shown first, **Quick Add** (log kcal + P/C/F directly without creating a food), and **Copy meal** / **Copy previous day** into the selected date.
+- Authenticated, email-verified only; all operations scoped to `current_user`. Deleting a user removes their nutrition goal, foods, and meal entries.
+
+Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), weekly averages & Home card (`BL-017`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
+
+Status: todo (issue [#32](https://github.com/AllanCordova/uplive/issues/32)).
+
+## BL-016 — Saved meals and recipes
+
+Let a person group foods they eat together (e.g. “Post-workout shake”, “Standard lunch”) and log them in one click.
+
+Requirements:
+
+- **Saved meal / recipe** (user-owned): `name`, optional `notes`, `default_servings` (decimal > 0, default 1), and ordered ingredient items (`food_id`, `quantity`, `unit`) with computed per-serving kcal and P/C/F totals.
+- CRUD for saved meals; logging a saved meal into any `meal_slot` on a date with a serving multiplier (`0.5×`, `1×`, `1.5×`, custom) creates frozen `MealEntry` snapshot(s) so later recipe edits never alter past days.
+- One-action “Save meal as template” from an already logged meal block on `/nutrition`.
+- Deleting a food referenced by a saved meal is handled cleanly (preserve frozen snapshot or prevent silent corruption).
+
+Out of scope: public recipe sharing, grocery lists, automated meal-plan generation.
+
+Status: todo (issue [#33](https://github.com/AllanCordova/uplive/issues/33)).
+
+## BL-017 — Nutrition weekly summary and Home hub card
+
+Surface consistency across the week and connect Nutrition to the upLive Home day without coupling domains.
+
+Requirements:
+
+- **Weekly summary** on `/nutrition`: 7-day strip with daily calorie totals and rolling 7-day averages for kcal, protein, carbs, and fat against daily targets.
+- **Home hub (`/`)**: compact today’s Nutrition card alongside Schedule, Habits, and today’s Workout showing consumed vs. target kcal + P/C/F and a quick link to `/nutrition`.
+- Nav bar adds `Nutrition` (`/nutrition`) alongside Home · Schedule · Habits · Workouts.
+- Keep domains separate: Habits never show grams/kcal; Workouts never show food logs.
+
+Out of scope: optional Habit auto check-in link (may add later if needed), CSV export, heavy charting libraries.
+
+Status: todo (issue [#34](https://github.com/AllanCordova/uplive/issues/34)).
+
+## BL-018 — Body weight log and adaptive calorie suggestions
+
+Add MacroFactor-inspired body weight tracking and editable weekly target suggestions after the food diary exists.
+
+Requirements:
+
+- **Body weight log** (user-owned): `occurred_on` (unique per user/day), `weight_kg`, optional `notes`.
+- Show logged weight alongside a smoothed weight trend (rolling/EMA trend) so single-day water fluctuations do not distort progress.
+- **Editable weekly calorie suggestion**: when enough recent food + weight data exists (e.g. ≥ 14 logged days in a rolling window) and the user sets a goal direction (`lose` | `maintain` | `gain` with a safe weekly rate), estimate real energy expenditure and show an **editable** suggested calorie/macro target adjustment.
+- Suggestions **never auto-apply** without explicit user confirmation (same trust rule as Workouts `BL-012` next-load suggestions).
+
+Out of scope: body-fat % estimation, smart-scale/wearable Bluetooth sync, medical diagnostics.
+
+Status: todo (issue [#35](https://github.com/AllanCordova/uplive/issues/35)).
 
 ## Future (not scheduled)
 
