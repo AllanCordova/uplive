@@ -17,9 +17,9 @@ module Habits
       raise NotFoundError, "Couldn't find Habit with 'id'=#{id}"
     end
 
-    def create(user_id:, title:, description: nil, color: "none", schedule_days:, target_per_day: 1, today: Date.current)
+    def create(user_id:, title:, description: nil, color: "none", category: "general", schedule_days:, target_per_day: 1, today: Date.current)
       record = Habit.new(
-        user_id:, title:, description:, color:,
+        user_id:, title:, description:, color:, category:,
         schedule_days: Array(schedule_days).map(&:to_i).uniq.sort,
         target_per_day:
       )
@@ -28,7 +28,7 @@ module Habits
 
     def update(id, user_id:, today: Date.current, **attributes)
       record = scoped(user_id).find(id)
-      attrs = attributes.slice(:title, :description, :color, :archived, :target_per_day)
+      attrs = attributes.slice(:title, :description, :color, :category, :archived, :target_per_day)
       if attributes.key?(:schedule_days)
         attrs[:schedule_days] = Array(attributes[:schedule_days]).map(&:to_i).uniq.sort
       end
@@ -53,9 +53,9 @@ module Habits
       list(user_id:, today:)
     end
 
-    def set_check_in(habit_id:, user_id:, occurred_on:, count:)
+    def set_check_in(habit_id:, user_id:, occurred_on:, count:, today: Date.current)
       habit = scoped(user_id).find(habit_id)
-      raise ValidationError, [ "Cannot check in on a future date" ] if occurred_on > Date.current
+      raise ValidationError, [ "Cannot check in on a future date" ] if occurred_on > today
       raise ValidationError, [ "Count must be between 0 and #{habit.target_per_day}" ] if count.negative? || count > habit.target_per_day
 
       check_in = habit.habit_check_ins.find_or_initialize_by(occurred_on:)
@@ -108,6 +108,7 @@ module Habits
         title: habit.title,
         description: habit.description,
         color: habit.color,
+        category: habit.category,
         schedule_days: habit.schedule_days,
         archived: habit.archived,
         position: habit.position,

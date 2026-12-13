@@ -10,7 +10,7 @@ module Habits
       raise NotImplementedError, "#{self.class}#find"
     end
 
-    def create(user_id:, title:, description: nil, color: "none", schedule_days:, target_per_day: 1)
+    def create(user_id:, title:, description: nil, color: "none", category: "general", schedule_days:, target_per_day: 1)
       raise NotImplementedError, "#{self.class}#create"
     end
 
@@ -26,7 +26,7 @@ module Habits
       raise NotImplementedError, "#{self.class}#reorder"
     end
 
-    def set_check_in(habit_id:, user_id:, occurred_on:, count:)
+    def set_check_in(habit_id:, user_id:, occurred_on:, count:, today: Date.current)
       raise NotImplementedError, "#{self.class}#set_check_in"
     end
 

@@ -7,7 +7,7 @@ module Habits
     end
 
     def call(habit_id:, user_id:, month:, today: Date.current)
-      habit = @repository.find(habit_id, user_id:)
+      habit = @repository.find(habit_id, user_id:, today:)
       from = Date.new(month.year, month.month, 1)
       to = from.end_of_month
       window_start = [ from, today - 400 ].min

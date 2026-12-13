@@ -1,4 +1,5 @@
 import { Button, Flex, Spin, Typography } from "antd";
+import { BookOpen } from "lucide-react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workouts";
 import { authGateway } from "../auth/composition";
@@ -44,8 +45,8 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
     <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-10">
-        <Flex align="end" justify="space-between" gap={16} wrap className="mb-8">
-          <Flex vertical gap={8}>
+        <Flex align="start" justify="space-between" gap={24} className="mb-8">
+          <Flex vertical gap={8} className="min-w-0 flex-1">
             <Typography.Title level={2} className="!mb-0">
               Workouts
             </Typography.Title>
@@ -53,7 +54,13 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
               Build routines and log sessions for strength, cardio, and sport.
             </Typography.Paragraph>
           </Flex>
-          <Button onClick={() => navigate("/workouts/exercises")}>Exercise library</Button>
+          <Button
+            size="large"
+            icon={<BookOpen size={18} />}
+            aria-label="Exercise library"
+            className="mt-1"
+            onClick={() => navigate("/workouts/exercises")}
+          />
         </Flex>
         <WorkoutHome
           initialExercises={loaderData.exercises}

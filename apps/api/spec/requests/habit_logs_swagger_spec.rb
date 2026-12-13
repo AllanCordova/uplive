@@ -37,6 +37,7 @@ RSpec.describe "Habit logs API", type: :request do
       tags "Habits"
       consumes "application/json"
       produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
       parameter name: :payload, in: :body, schema: {
         type: :object, properties: { count: { type: :integer } }, required: %w[count]
       }
@@ -57,6 +58,7 @@ RSpec.describe "Habit logs API", type: :request do
       tags "Habits"
       produces "application/json"
       parameter name: :month, in: :query, type: :string, required: false
+      parameter name: :today, in: :query, type: :string, required: false
 
       response "200", "stats returned" do
         let(:habit_id) { habit!.id }

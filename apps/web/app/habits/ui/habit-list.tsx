@@ -1,8 +1,8 @@
-import { App, Card, Empty, Flex, Segmented, Typography } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import { App, Button, Card, Empty, Flex, Segmented, Typography } from "antd";
 import { useMemo, useState } from "react";
 import type { HabitServices } from "../composition";
-import type { Habit, HabitInput, Weekday } from "../domain/habit";
-import { HabitForm } from "./habit-form";
+import { localTodayIso, type Habit, type HabitInput, type Weekday } from "../domain/habit";
 import { HabitRow } from "./habit-row";
 import { HabitStatsPanel } from "./habit-stats-panel";
 
@@ -11,34 +11,23 @@ type HabitListProps = {
   services: HabitServices;
 };
 
-function todayIso() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 export function HabitList({ initialHabits, services }: HabitListProps) {
   const { message } = App.useApp();
   const [habits, setHabits] = useState(initialHabits);
   const [scope, setScope] = useState<"today" | "all">("today");
   const [statsHabit, setStatsHabit] = useState<Habit | null>(null);
   const weekday = new Date().getDay() as Weekday;
-  const date = todayIso();
+  const date = localTodayIso();
 
-  const visible = useMemo(() => {
-    if (scope === "all") return habits;
-    return habits.filter((habit) => habit.schedule_days.includes(weekday));
-  }, [habits, scope, weekday]);
+  const dueToday = useMemo(
+    () => habits.filter((habit) => habit.schedule_days.includes(weekday)),
+    [habits, weekday],
+  );
+  const doneToday = dueToday.filter((habit) => habit.today_count >= habit.target_per_day);
+  const visible = scope === "all" ? habits : dueToday;
 
   async function reload() {
     setHabits(await services.listHabits(false));
-  }
-
-  async function handleCreate(input: HabitInput) {
-    await services.createHabit(input);
-    await reload();
-    message.success("Habit created");
   }
 
   async function handleUpdate(id: number, input: HabitInput) {
@@ -53,21 +42,42 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
   }
 
   async function handleCheckIn(habitId: number, count: number) {
-    await services.setCheckIn(habitId, date, count);
-    await reload();
+    try {
+      await services.setCheckIn(habitId, date, count);
+      await reload();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not update habit");
+    }
   }
 
   return (
-    <Flex vertical gap={24}>
-      <Card title="New habit" className="shadow-sm">
-        <HabitForm submitLabel="Add habit" onSubmit={handleCreate} />
-      </Card>
+    <Flex vertical gap={28}>
+      <Flex align="flex-start" justify="space-between" gap={16}>
+        <Flex vertical gap={8}>
+          <Typography.Title level={2} className="!mb-0">
+            Habits
+          </Typography.Title>
+          <Typography.Paragraph type="secondary" className="!mb-0">
+            {dueToday.length === 0
+              ? "No habits due today."
+              : `${doneToday.length} of ${dueToday.length} done today.`}
+          </Typography.Paragraph>
+        </Flex>
+        <Button
+          type="primary"
+          shape="circle"
+          size="large"
+          icon={<PlusOutlined />}
+          aria-label="Add habit"
+          href="/habits/new"
+        />
+      </Flex>
 
       <Card
         className="shadow-sm"
         title={
           <Flex align="baseline" gap={8}>
-            <span>Habits</span>
+            <span>Your habits</span>
             <Typography.Text type="secondary">{visible.length}</Typography.Text>
           </Flex>
         }
@@ -76,14 +86,18 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
             value={scope}
             onChange={(value) => setScope(value as "today" | "all")}
             options={[
-              { label: "Today", value: "today" },
-              { label: "All", value: "all" },
+              { label: `Today · ${dueToday.length}`, value: "today" },
+              { label: `All · ${habits.length}`, value: "all" },
             ]}
           />
         }
       >
         {visible.length === 0 ? (
-          <Empty description={scope === "today" ? "Nothing scheduled today." : "No habits yet."} />
+          <Empty description={scope === "today" ? "Nothing scheduled today." : "No habits yet."}>
+            <Button type="primary" href="/habits/new">
+              Add habit
+            </Button>
+          </Empty>
         ) : (
           <Flex vertical gap={12}>
             {visible.map((habit) => (

@@ -4,6 +4,7 @@ export default [
   index("routes/home.tsx"),
   route("schedule", "routes/schedule.tsx"),
   route("habits", "routes/habits.tsx"),
+  route("habits/new", "routes/habit-new.tsx"),
   route("workouts", "routes/workouts.tsx"),
   route("workouts/exercises", "routes/workout-exercises.tsx"),
   route("workouts/exercises/:exerciseId", "routes/workout-exercise.tsx"),

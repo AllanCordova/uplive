@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Habit, HabitCheckIn } from "../domain/habit";
-import { HABIT_COLORS } from "../domain/habit";
+import { HABIT_CATEGORIES, HABIT_COLORS } from "../domain/habit";
 import { weekdaySchema } from "../domain/weekday-schema";
 
 export const habitDtoSchema: z.ZodType<Habit> = z.object({
@@ -8,6 +8,7 @@ export const habitDtoSchema: z.ZodType<Habit> = z.object({
   title: z.string(),
   description: z.string().nullable(),
   color: z.enum(HABIT_COLORS),
+  category: z.enum(HABIT_CATEGORIES),
   schedule_days: z.array(weekdaySchema),
   archived: z.boolean(),
   position: z.number(),

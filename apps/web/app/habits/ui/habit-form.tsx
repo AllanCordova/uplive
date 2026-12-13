@@ -1,14 +1,15 @@
-import { Alert, Button, Checkbox, Form, Input, InputNumber, Space, Typography } from "antd";
+import { Alert, Button, Checkbox, Form, Input, InputNumber, Select, Space, Typography } from "antd";
 import { useState } from "react";
 import { TaskColorPicker } from "../../tasks/ui/task-color-picker";
 import { habitInputSchema } from "../domain/habit-input-schema";
-import type { HabitColor, HabitInput, Weekday } from "../domain/habit";
-import { WEEKDAY_LABELS, WEEKDAYS } from "../domain/habit";
+import type { HabitCategory, HabitColor, HabitInput, Weekday } from "../domain/habit";
+import { HABIT_CATEGORIES, HABIT_CATEGORY_LABELS, WEEKDAY_LABELS, WEEKDAYS } from "../domain/habit";
 
 type FormValues = {
   title: string;
   description?: string;
   color?: HabitColor;
+  category?: HabitCategory;
   schedule_days?: Weekday[];
   target_per_day?: number;
 };
@@ -33,6 +34,7 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
       title: values.title,
       description: values.description,
       color: values.color ?? "none",
+      category: values.category ?? "general",
       schedule_days: values.schedule_days ?? [],
       target_per_day: values.target_per_day ?? 1,
       archived: initial?.archived,
@@ -66,6 +68,7 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
         title: initial?.title ?? "",
         description: initial?.description ?? "",
         color: initial?.color ?? "none",
+        category: initial?.category ?? "general",
         schedule_days: initial?.schedule_days ?? [1, 2, 3, 4, 5],
         target_per_day: initial?.target_per_day ?? 1,
       }}
@@ -81,7 +84,7 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
         label="Schedule"
         name="schedule_days"
         validateStatus={daysError ? "error" : undefined}
-        help={daysError ?? "Weekdays this habit is due (0 = Sunday)."}
+        help={daysError ?? "Choose the days this habit repeats."}
       >
         <Checkbox.Group
           options={WEEKDAYS.map((day) => ({ label: WEEKDAY_LABELS[day], value: day }))}
@@ -89,6 +92,15 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
       </Form.Item>
       <Form.Item label="Times per day" name="target_per_day">
         <InputNumber min={1} max={50} className="w-full" size="large" />
+      </Form.Item>
+      <Form.Item label="Category" name="category">
+        <Select
+          size="large"
+          options={HABIT_CATEGORIES.map((category) => ({
+            value: category,
+            label: HABIT_CATEGORY_LABELS[category],
+          }))}
+        />
       </Form.Item>
       <Form.Item label="Color" name="color">
         <TaskColorPicker />

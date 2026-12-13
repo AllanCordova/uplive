@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { HabitInput } from "./habit";
-import { HABIT_COLORS } from "./habit";
+import { HABIT_CATEGORIES, HABIT_COLORS } from "./habit";
 import { weekdaySchema } from "./weekday-schema";
 
 export const habitInputSchema: z.ZodType<HabitInput> = z.object({
@@ -16,6 +16,7 @@ export const habitInputSchema: z.ZodType<HabitInput> = z.object({
     .optional()
     .transform((value) => (value ? value : undefined)),
   color: z.enum(HABIT_COLORS).optional(),
+  category: z.enum(HABIT_CATEGORIES).optional(),
   schedule_days: z.array(weekdaySchema).min(1, "Pick at least one day"),
   archived: z.boolean().optional(),
   target_per_day: z.number().int().min(1).max(50).optional(),

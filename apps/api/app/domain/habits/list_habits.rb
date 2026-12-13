@@ -6,8 +6,8 @@ module Habits
       @repository = repository
     end
 
-    def call(user_id:, archived: false)
-      @repository.list(user_id:, archived:)
+    def call(user_id:, archived: false, today: Date.current)
+      @repository.list(user_id:, archived:, today:)
     end
   end
 end

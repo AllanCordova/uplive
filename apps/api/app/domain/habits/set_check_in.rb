@@ -6,8 +6,8 @@ module Habits
       @repository = repository
     end
 
-    def call(habit_id:, user_id:, occurred_on:, count:)
-      @repository.set_check_in(habit_id:, user_id:, occurred_on:, count:)
+    def call(habit_id:, user_id:, occurred_on:, count:, today: Date.current)
+      @repository.set_check_in(habit_id:, user_id:, occurred_on:, count:, today:)
     end
   end
 end

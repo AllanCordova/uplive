@@ -19,7 +19,8 @@ class HabitStatsController < ApplicationController
     render json: @get_habit_stats.call(
       habit_id: params[:habit_id],
       user_id: current_user.id,
-      month:
+      month:,
+      today: ::Habits::ClientToday.call(params[:today])
     )
   end
 

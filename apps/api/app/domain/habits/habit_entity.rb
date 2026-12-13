@@ -6,6 +6,7 @@ module Habits
     :title,
     :description,
     :color,
+    :category,
     :schedule_days,
     :archived,
     :position,
