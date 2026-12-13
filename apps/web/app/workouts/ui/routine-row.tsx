@@ -25,16 +25,16 @@ export function RoutineRow({
   const initial = routine.name.trim().charAt(0).toUpperCase() || "W";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#fafafa] px-3 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-3 transition-all hover:border-blue-200 hover:bg-[#eff6ff]/50">
       <button type="button" className="flex min-w-0 items-center gap-3 text-left" onClick={onOpen}>
         {routine.cover_url ? (
           <img
             src={routine.cover_url}
             alt=""
-            className="h-16 w-16 shrink-0 rounded-lg bg-white object-cover"
+            className="h-16 w-16 shrink-0 rounded-xl bg-white object-cover shadow-xs"
           />
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-white text-lg font-semibold text-black/45">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-lg font-bold text-[#007aff]">
             {initial}
           </div>
         )}
@@ -45,7 +45,7 @@ export function RoutineRow({
           </Typography.Paragraph>
         </span>
       </button>
-      <Flex gap={8}>
+      <Flex gap={8} className="w-full justify-end sm:w-auto">
         <Button onClick={onOpen}>View</Button>
         <Button
           type="primary"

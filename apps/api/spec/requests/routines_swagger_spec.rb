@@ -47,7 +47,8 @@ RSpec.describe "Routines API", type: :request do
                   properties: {
                     exercise_id: { type: :integer }, target_sets: { type: :integer },
                     target_reps: { type: :integer }, target_weight: { type: :number },
-                    target_duration_seconds: { type: :integer }, target_intensity: { type: :integer }
+                    target_duration_seconds: { type: :integer }, target_distance_km: { type: :number },
+                    target_intensity: { type: :integer }
                   }
                 }
               }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_113000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
     t.text "description"
     t.string "gif_url"
     t.string "activity_kind", default: "strength", null: false
+    t.boolean "supports_distance", default: false, null: false
+    t.boolean "custom", default: true, null: false
     t.index ["user_id", "name"], name: "index_exercises_on_user_id_and_name"
     t.index ["user_id"], name: "index_exercises_on_user_id"
   end
@@ -68,6 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "target_intensity"
+    t.decimal "target_distance_km", precision: 8, scale: 2
     t.index ["exercise_id"], name: "index_routine_exercises_on_exercise_id"
     t.index ["routine_id", "position"], name: "index_routine_exercises_on_routine_id_and_position"
     t.index ["routine_id"], name: "index_routine_exercises_on_routine_id"
@@ -98,6 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "supports_distance", default: false, null: false
     t.index ["exercise_id"], name: "index_session_exercises_on_exercise_id"
     t.index ["workout_session_id", "position"], name: "index_session_exercises_on_workout_session_id_and_position"
     t.index ["workout_session_id"], name: "index_session_exercises_on_workout_session_id"
@@ -113,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_223000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "intensity"
+    t.decimal "distance_km", precision: 8, scale: 2
     t.index ["session_exercise_id", "position"], name: "index_session_sets_on_session_exercise_id_and_position"
     t.index ["session_exercise_id"], name: "index_session_sets_on_session_exercise_id"
   end

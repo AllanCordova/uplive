@@ -1,6 +1,13 @@
 export const MEASURE_KINDS = ["weight_reps", "reps_only", "duration", "intensity_duration"] as const;
 export type MeasureKind = (typeof MEASURE_KINDS)[number];
 
+export const MEASURE_KIND_LABELS: Record<MeasureKind, string> = {
+  weight_reps: "Weight & reps",
+  reps_only: "Reps only",
+  duration: "Duration (seconds)",
+  intensity_duration: "Intensity & duration",
+};
+
 export const ACTIVITY_KINDS = ["strength", "cardio", "sport"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -42,6 +49,8 @@ export type Exercise = {
   muscle_group: MuscleGroup;
   description: string | null;
   gif_url: string | null;
+  supports_distance: boolean;
+  custom: boolean;
   archived: boolean;
   created_at: string;
   updated_at: string;
@@ -54,6 +63,7 @@ export type ExerciseInput = {
   muscle_group?: MuscleGroup;
   description?: string | null;
   gif_url?: string | null;
+  supports_distance?: boolean;
   archived?: boolean;
 };
 
@@ -67,6 +77,7 @@ export type RoutineExercise = {
   target_reps: number | null;
   target_weight: number | null;
   target_duration_seconds: number | null;
+  target_distance_km: number | null;
   target_intensity: number | null;
 };
 
@@ -96,6 +107,7 @@ export type RoutineExerciseInput = {
   target_reps?: number | null;
   target_weight?: number | null;
   target_duration_seconds?: number | null;
+  target_distance_km?: number | null;
   target_intensity?: number | null;
 };
 
@@ -113,6 +125,7 @@ export type PreviousSet = {
   weight: number | null;
   reps: number | null;
   duration_seconds: number | null;
+  distance_km: number | null;
   intensity: number | null;
 };
 
@@ -122,6 +135,7 @@ export type SessionSet = {
   weight: number | null;
   reps: number | null;
   duration_seconds: number | null;
+  distance_km: number | null;
   intensity: number | null;
   completed: boolean;
   previous: PreviousSet | null;
@@ -131,6 +145,7 @@ export type PreviousPerformance = {
   weight: number | null;
   reps: number | null;
   duration_seconds: number | null;
+  distance_km: number | null;
   intensity: number | null;
   suggested_weight: number | null;
   suggested_reps: number | null;
@@ -142,6 +157,7 @@ export type SessionExercise = {
   exercise_id: number | null;
   exercise_name: string;
   measure_kind: MeasureKind;
+  supports_distance: boolean;
   position: number;
   sets: SessionSet[];
   previous: PreviousPerformance | null;
@@ -166,19 +182,10 @@ export type SessionSetInput = {
   weight?: number | null;
   reps?: number | null;
   duration_seconds?: number | null;
+  distance_km?: number | null;
   intensity?: number | null;
 };
 
 export type RestDay = {
   occurred_on: string;
-};
-
-export type NextLoad = {
-  exercise_id: number;
-  exercise_name: string;
-  measure_kind: MeasureKind;
-  suggested_weight: number | null;
-  suggested_reps: number | null;
-  suggested_duration_seconds: number | null;
-  suggested_intensity: number | null;
 };

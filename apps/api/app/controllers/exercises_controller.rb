@@ -51,7 +51,7 @@ class ExercisesController < ApplicationController
 
   def exercise_attributes
     params.require(:exercise).permit(
-      :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url
+      :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url, :supports_distance
     ).to_h.symbolize_keys
   end
 end

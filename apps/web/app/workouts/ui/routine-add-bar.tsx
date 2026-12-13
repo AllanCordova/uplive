@@ -1,103 +1,171 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Button, Flex, Input, InputNumber, Typography } from "antd";
-import type { Exercise } from "../domain/workout";
+import { Button, Flex, InputNumber, Segmented, Tag, Typography } from "antd";
+import type { Exercise, MeasureKind } from "../domain/workout";
 import { DecimalField } from "./decimal-field";
+import { IntensitySelect } from "./intensity-select";
+
+export type CardioMetricMode = "time" | "distance";
 
 type RoutineAddBarProps = {
   picked?: Exercise;
-  customName: string;
-  timed: boolean;
+  measureKind: MeasureKind;
+  supportsDistance: boolean;
+  cardioMode: CardioMetricMode;
   sets: number;
   reps: number | null;
   weight: number | null;
+  durationSeconds: number | null;
   minutes: number | null;
+  distanceKm: number | null;
   intensity: number | null;
-  onCustomName: (value: string) => void;
+  onCardioMode: (mode: CardioMetricMode) => void;
   onSets: (value: number) => void;
   onReps: (value: number | null) => void;
   onWeight: (value: number | null) => void;
+  onDurationSeconds: (value: number | null) => void;
   onMinutes: (value: number | null) => void;
+  onDistanceKm: (value: number | null) => void;
   onIntensity: (value: number | null) => void;
   onAdd: () => void;
-  wide?: boolean;
+  onCreateCustomExercise: () => void;
 };
 
 export function RoutineAddBar({
   picked,
-  customName,
-  timed,
+  measureKind,
+  supportsDistance,
+  cardioMode,
   sets,
   reps,
   weight,
+  durationSeconds,
   minutes,
+  distanceKm,
   intensity,
-  onCustomName,
+  onCardioMode,
   onSets,
   onReps,
   onWeight,
+  onDurationSeconds,
   onMinutes,
+  onDistanceKm,
   onIntensity,
   onAdd,
-  wide = false,
+  onCreateCustomExercise,
 }: RoutineAddBarProps) {
-  const ready = Boolean(picked) || customName.trim().length > 0;
+  const selected = Boolean(picked);
 
   return (
-    <Flex
-      vertical={!wide}
-      align={wide ? "center" : undefined}
-      gap={8}
-      wrap={wide}
-      className="rounded-xl border border-black/5 bg-[#fafafa] px-3 py-3"
+    <div
+      className={
+        selected
+          ? "rounded-xl border border-[#007aff] bg-[#eff6ff]/80 px-3 py-3 ring-2 ring-[#007aff]/20 transition-all duration-200"
+          : "rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-3 transition-all duration-200"
+      }
     >
-      <div className={wide ? "min-w-[12rem] flex-1" : undefined}>
-        <Typography.Text strong className="!mb-2 !block">
-          {picked?.name ?? "Select an activity"}
-        </Typography.Text>
-        <Input
-          value={customName}
-          placeholder={timed ? "Or create a custom activity" : "Or create a custom exercise"}
-          maxLength={80}
-          onChange={(event) => onCustomName(event.target.value)}
-        />
-      </div>
-      <Flex gap={8} wrap>
-        <InputNumber min={1} max={20} value={sets} addonBefore="Sets" onChange={(value) => onSets(value ?? 1)} />
-        {timed ? (
-          <>
-            <InputNumber
-              min={1}
-              max={300}
-              value={minutes ?? undefined}
-              addonBefore="Min"
-              onChange={onMinutes}
-            />
-            <InputNumber
-              min={1}
-              max={10}
-              value={intensity ?? undefined}
-              addonBefore="Intensity"
-              onChange={onIntensity}
-            />
-          </>
-        ) : (
-          <>
-            <InputNumber
-              min={1}
-              max={100}
-              value={reps ?? undefined}
-              addonBefore="Reps"
-              onChange={onReps}
-            />
-            <div className="w-28">
-              <DecimalField value={weight} placeholder="kg" onCommit={onWeight} />
-            </div>
-          </>
-        )}
+      <Flex align="center" justify="space-between" gap={8} wrap className="mb-2.5">
+        <Flex align="center" gap={8} wrap>
+          <Typography.Text strong>{picked?.name ?? "Select an activity above"}</Typography.Text>
+          {selected ? (
+            <Tag color="blue" className="!m-0">
+              Adjust targets before adding
+            </Tag>
+          ) : null}
+        </Flex>
+        <Button icon={<PlusOutlined />} htmlType="button" onClick={onCreateCustomExercise}>
+          Create custom exercise
+        </Button>
       </Flex>
-      <Button type="primary" icon={<PlusOutlined />} disabled={!ready} onClick={onAdd}>
-        Add
-      </Button>
-    </Flex>
+
+      <Flex align="center" justify="space-between" gap={10} wrap>
+        <div
+          data-testid="routine-target-fields"
+          data-highlighted={selected ? "true" : "false"}
+          className={
+            selected
+              ? "rounded-lg border border-[#007aff]/45 bg-white px-2.5 py-2 shadow-xs ring-2 ring-[#007aff]/15 transition-all duration-200"
+              : "rounded-lg border border-transparent px-1 py-1 opacity-60 transition-all duration-200"
+          }
+        >
+          <Flex gap={8} wrap align="center">
+            <InputNumber
+              min={1}
+              max={20}
+              value={sets}
+              addonBefore="Sets"
+              onChange={(value) => onSets(value ?? 1)}
+            />
+            {measureKind === "intensity_duration" ? (
+              <>
+                {supportsDistance ? (
+                  <Segmented
+                    size="small"
+                    orientation="vertical"
+                    value={cardioMode}
+                    onChange={(value) => onCardioMode(value as CardioMetricMode)}
+                    options={[
+                      { value: "time", label: "Time" },
+                      { value: "distance", label: "Distance" },
+                    ]}
+                  />
+                ) : null}
+                {supportsDistance && cardioMode === "distance" ? (
+                  <div className="w-28">
+                    <DecimalField value={distanceKm} min={0.01} placeholder="km" onCommit={onDistanceKm} />
+                  </div>
+                ) : (
+                  <InputNumber
+                    min={1}
+                    max={300}
+                    value={minutes ?? undefined}
+                    addonBefore="Min"
+                    onChange={onMinutes}
+                  />
+                )}
+                <IntensitySelect
+                  value={intensity}
+                  onChange={onIntensity}
+                  className="min-w-[9.5rem]"
+                />
+              </>
+            ) : measureKind === "duration" ? (
+              <InputNumber
+                min={1}
+                max={3600}
+                value={durationSeconds ?? undefined}
+                addonBefore="Sec"
+                onChange={onDurationSeconds}
+              />
+            ) : (
+              <>
+                <InputNumber
+                  min={1}
+                  max={100}
+                  value={reps ?? undefined}
+                  addonBefore="Reps"
+                  onChange={onReps}
+                />
+                {measureKind === "weight_reps" ? (
+                  <div className="w-28">
+                    <DecimalField value={weight} placeholder="kg" onCommit={onWeight} />
+                  </div>
+                ) : null}
+              </>
+            )}
+          </Flex>
+        </div>
+
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          htmlType="button"
+          className="w-full sm:w-auto"
+          disabled={!selected}
+          onClick={onAdd}
+        >
+          Add
+        </Button>
+      </Flex>
+    </div>
   );
 }

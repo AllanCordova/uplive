@@ -1,7 +1,6 @@
 import type {
   Exercise,
   ExerciseInput,
-  NextLoad,
   RestDay,
   Routine,
   RoutineInput,
@@ -36,5 +35,4 @@ export interface WorkoutGateway {
 
   listRestDays(): Promise<RestDay[]>;
   setRestDay(occurredOn: string, rest: boolean): Promise<RestDay[]>;
-  showRoutineNextLoad(id: number): Promise<NextLoad[]>;
 }

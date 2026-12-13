@@ -11,11 +11,13 @@ describe("workout dto schemas", () => {
       muscle_group: "legs",
       description: "Sit down and stand up.",
       gif_url: "https://example.com/squat.gif",
+      custom: false,
       archived: false,
       created_at: "2026-12-11T00:00:00Z",
       updated_at: "2026-12-11T00:00:00Z",
     });
     expect(exercise.name).toBe("Squat");
+    expect(exercise.custom).toBe(false);
   });
 
   it("parses a routine with weekday schedule", async () => {
@@ -74,26 +76,66 @@ describe("workout dto schemas", () => {
       updated_at: "2026-12-11T12:00:00Z",
     });
     expect(session.exercises[0]?.sets).toHaveLength(1);
+    expect(session.exercises[0]?.supports_distance).toBe(false);
+    expect(session.exercises[0]?.sets[0]?.distance_km).toBeNull();
     expect(session.linked_habit_id).toBe(9);
     expect(session.habit_incremented).toBe(true);
   });
 
-  it("parses rest days and next-load suggestions", async () => {
-    const { nextLoadsDtoSchema, restDaysDtoSchema } = await import("../infrastructure/workout-dto-schema");
+  it("parses cardio distance fields on exercise, routine, and session", async () => {
+    const { routineDtoSchema } = await import("../infrastructure/workout-dto-schema");
+    const exercise = exerciseDtoSchema.parse({
+      id: 2,
+      name: "Running",
+      measure_kind: "intensity_duration",
+      activity_kind: "cardio",
+      muscle_group: "other",
+      description: null,
+      gif_url: null,
+      supports_distance: true,
+      custom: true,
+      archived: false,
+      created_at: "2026-12-11T00:00:00Z",
+      updated_at: "2026-12-11T00:00:00Z",
+    });
+    expect(exercise.supports_distance).toBe(true);
+    expect(exercise.custom).toBe(true);
+
+    const routine = routineDtoSchema.parse({
+      id: 3,
+      name: "5K Run",
+      notes: null,
+      cover_url: null,
+      position: 0,
+      archived: false,
+      schedule_days: [2],
+      repeats: true,
+      habit_id: null,
+      exercises: [
+        {
+          id: 9,
+          exercise_id: 2,
+          exercise_name: "Running",
+          measure_kind: "intensity_duration",
+          position: 0,
+          target_sets: 1,
+          target_reps: null,
+          target_weight: null,
+          target_duration_seconds: null,
+          target_distance_km: 5,
+          target_intensity: 6,
+        },
+      ],
+      created_at: "2026-12-11T00:00:00Z",
+      updated_at: "2026-12-11T00:00:00Z",
+    });
+    expect(routine.exercises[0]?.target_distance_km).toBe(5);
+  });
+
+  it("parses rest days", async () => {
+    const { restDaysDtoSchema } = await import("../infrastructure/workout-dto-schema");
     expect(restDaysDtoSchema.parse([{ occurred_on: "2026-12-12" }])).toEqual([
       { occurred_on: "2026-12-12" },
     ]);
-    const loads = nextLoadsDtoSchema.parse([
-      {
-        exercise_id: 3,
-        exercise_name: "Bench Press",
-        measure_kind: "weight_reps",
-        suggested_weight: 42.5,
-        suggested_reps: 8,
-        suggested_duration_seconds: null,
-        suggested_intensity: null,
-      },
-    ]);
-    expect(loads[0]?.suggested_weight).toBe(42.5);
   });
 });

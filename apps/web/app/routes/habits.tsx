@@ -35,9 +35,9 @@ export function HydrateFallback() {
 
 export default function HabitsRoute({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
+    <div className="min-h-screen uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:py-8">
         <HabitList initialHabits={loaderData.habits} services={habitServices} />
       </main>
     </div>

@@ -1,63 +1,48 @@
-import { Button, Flex, Form, Steps, Typography } from "antd";
+import { ArrowRightOutlined, UnorderedListOutlined } from "@ant-design/icons";
+import { Button, Card, Flex, Form, Steps, Typography } from "antd";
 import { useState } from "react";
-import type { Weekday } from "../../habits/domain/habit";
-import type {
-  ActivityKind,
-  Exercise,
-  LinkedHabitOption,
-  Routine,
-  RoutineInput,
-} from "../domain/workout";
+import type { ActivityKind, Exercise, LinkedHabitOption, Routine, RoutineInput } from "../domain/workout";
 import { coverFileError } from "./cover-file";
 import { RoutineDetailsStep } from "./routine-details-step";
-import { RoutineExerciseDrafts, type ExerciseDraft } from "./routine-exercise-drafts";
+import {
+  buildRoutineInput,
+  draftsFromRoutine,
+  initialRoutineValues,
+  type ExerciseDraft,
+  type RoutineFormValues,
+} from "./routine-draft";
+import { RoutineDraftPanel } from "./routine-draft-panel";
+import { RoutineExerciseDrafts } from "./routine-exercise-drafts";
 
 type RoutineBuilderProps = {
   exercises: Exercise[];
   habits?: LinkedHabitOption[];
   routine?: Routine;
+  title?: string;
   submitLabel?: string;
-  onCreateExercise: (name: string, activityKind: ActivityKind) => Promise<Exercise>;
+  onCreateCustomExercise: (activityKind: ActivityKind) => void;
   onSubmit: (input: RoutineInput, cover: File | null) => Promise<void>;
   onOpenExercise: (exerciseId: number) => void;
 };
-
-type FormValues = {
-  name: string;
-  notes?: string;
-  schedule_days?: Weekday[];
-  repeats?: boolean;
-  habit_id?: number | null;
-};
-
-function draftsFromRoutine(routine?: Routine): ExerciseDraft[] {
-  return (routine?.exercises ?? []).map((item) => ({
-    exercise_id: item.exercise_id,
-    name: item.exercise_name,
-    measure_kind: item.measure_kind,
-    target_sets: item.target_sets,
-    target_reps: item.target_reps,
-    target_weight: item.target_weight,
-    target_duration_seconds: item.target_duration_seconds,
-    target_intensity: item.target_intensity,
-  }));
-}
 
 export function RoutineBuilder({
   exercises,
   habits = [],
   routine,
+  title = "New routine",
   submitLabel = "Save routine",
-  onCreateExercise,
+  onCreateCustomExercise,
   onSubmit,
   onOpenExercise,
 }: RoutineBuilderProps) {
-  const [form] = Form.useForm<FormValues>();
+  const [form] = Form.useForm<RoutineFormValues>();
   const [drafts, setDrafts] = useState<ExerciseDraft[]>(() => draftsFromRoutine(routine));
   const [cover, setCover] = useState<File | null>(null);
   const [coverError, setCoverError] = useState<string>();
   const [listError, setListError] = useState<string>();
   const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   function keepCoverOnDetails() {
     if (!cover) return false;
@@ -69,37 +54,37 @@ export function RoutineBuilder({
   }
 
   async function goToActivities() {
-    await form.validateFields(["name"]);
+    try {
+      await form.validateFields(["name"]);
+    } catch {
+      return;
+    }
     if (keepCoverOnDetails()) return;
     setCoverError(undefined);
     setListError(undefined);
     setStep(1);
   }
 
-  async function handleFinish(values: FormValues) {
-    if (step === 0) {
-      await goToActivities();
-      return;
-    }
+  async function handleFinish(values: RoutineFormValues) {
     if (keepCoverOnDetails()) return;
     if (drafts.length === 0) {
+      if (step === 0) {
+        if (routine) setListError("Add at least one exercise");
+        setStep(1);
+        return;
+      }
       setListError("Add at least one exercise");
-      setStep(1);
       return;
     }
     setListError(undefined);
+    setSaving(true);
     try {
-      await onSubmit(
-        {
-          name: values.name.trim(),
-          notes: values.notes?.trim() ?? "",
-          schedule_days: values.schedule_days ?? [],
-          repeats: values.repeats ?? true,
-          habit_id: values.habit_id ?? null,
-          exercises: drafts.map(({ name: _name, measure_kind: _kind, ...row }) => row),
-        },
-        cover,
-      );
+      await onSubmit(buildRoutineInput(values, drafts), cover);
+      if (routine) return;
+      form.resetFields();
+      setDrafts([]);
+      setCover(null);
+      setStep(0);
     } catch (error) {
       const text = error instanceof Error ? error.message : "Could not save routine";
       if (text.toLowerCase().includes("cover")) {
@@ -108,78 +93,103 @@ export function RoutineBuilder({
         return;
       }
       setListError(text);
-      return;
+    } finally {
+      setSaving(false);
     }
-    if (routine) return;
-    form.resetFields();
-    setDrafts([]);
-    setCover(null);
-    setStep(0);
   }
 
-  return (
-    <Form
-      form={form}
-      layout="vertical"
-      onFinish={handleFinish}
-      requiredMark={false}
-      noValidate
-      initialValues={{
-        name: routine?.name,
-        notes: routine?.notes ?? undefined,
-        schedule_days: (routine?.schedule_days as Weekday[] | undefined) ?? [1, 3, 5],
-        repeats: routine?.repeats ?? true,
-        habit_id: routine?.habit_id ?? undefined,
-      }}
-    >
-      <Steps
-        className="mb-6"
-        current={step}
-        items={[{ title: "Details" }, { title: "Activities" }]}
+  const cardExtra =
+    step === 0 ? (
+      <Button
+        type="primary"
+        icon={<ArrowRightOutlined />}
+        aria-label="Next step"
+        title="Next"
+        htmlType="button"
+        onClick={() => void goToActivities()}
       />
-
-      <div className={step === 0 ? undefined : "hidden"}>
-        <RoutineDetailsStep
-          coverUrl={routine?.cover_url}
-          cover={cover}
-          coverError={coverError}
-          habits={habits}
-          onCoverChange={setCover}
-          onCoverError={setCoverError}
-        />
-      </div>
-
-      <div className={step === 1 ? undefined : "hidden"}>
-        <RoutineExerciseDrafts
-          exercises={exercises}
-          drafts={drafts}
-          onCreateExercise={onCreateExercise}
-          onOpenExercise={onOpenExercise}
-          onChange={(next) => {
-            setDrafts(next);
-            if (next.length) setListError(undefined);
-          }}
-          footer={
-            <>
-              {listError ? <Typography.Text type="danger">{listError}</Typography.Text> : null}
-              <Flex justify="space-between" gap={8} wrap>
-                <Button htmlType="button" onClick={() => setStep(0)}>
-                  Back
-                </Button>
-                <Button type="primary" htmlType="submit">
-                  {submitLabel}
-                </Button>
-              </Flex>
-            </>
-          }
-        />
-      </div>
-
-      <div className={step === 0 ? undefined : "hidden"}>
-        <Button type="primary" htmlType="button" onClick={() => void goToActivities()}>
-          Next
+    ) : (
+      <span className="lg:hidden">
+        <Button icon={<UnorderedListOutlined />} htmlType="button" onClick={() => setDrawerOpen(true)}>
+          In this routine ({drafts.length})
         </Button>
-      </div>
-    </Form>
+      </span>
+    );
+
+  return (
+    <div
+      className={
+        step === 1
+          ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] lg:items-stretch"
+          : undefined
+      }
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleFinish}
+        requiredMark={false}
+        noValidate
+        className="min-w-0 h-full"
+        initialValues={initialRoutineValues(routine)}
+      >
+        <Card title={title} extra={cardExtra} className="h-full shadow-sm">
+          <Steps
+            className="mb-6"
+            current={step}
+            onChange={(next) => (next === 1 ? void goToActivities() : setStep(0))}
+            items={[{ title: "Details" }, { title: "Activities" }]}
+          />
+          <div hidden={step !== 0} className={step === 0 ? undefined : "hidden"}>
+            <RoutineDetailsStep
+              coverUrl={routine?.cover_url}
+              cover={cover}
+              coverError={coverError}
+              habits={habits}
+              submitLabel={submitLabel}
+              saving={saving}
+              canSave={drafts.length > 0}
+              error={listError}
+              onCoverChange={setCover}
+              onCoverError={setCoverError}
+            />
+          </div>
+          <div hidden={step !== 1} className={step === 1 ? undefined : "hidden"}>
+            <RoutineExerciseDrafts
+              exercises={exercises}
+              drafts={drafts}
+              onCreateCustomExercise={onCreateCustomExercise}
+              onOpenExercise={onOpenExercise}
+              onChange={(next) => {
+                setDrafts(next);
+                if (next.length) setListError(undefined);
+              }}
+              footer={
+                <>
+                  {listError ? <Typography.Text type="danger">{listError}</Typography.Text> : null}
+                  <Flex justify="space-between" gap={8} wrap>
+                    <Button htmlType="button" onClick={() => setStep(0)}>
+                      Back
+                    </Button>
+                    <Button type="primary" htmlType="submit" loading={saving}>
+                      {submitLabel}
+                    </Button>
+                  </Flex>
+                </>
+              }
+            />
+          </div>
+        </Card>
+      </Form>
+      {step === 1 ? (
+        <RoutineDraftPanel
+          drafts={drafts}
+          drawerOpen={drawerOpen}
+          onCloseDrawer={() => setDrawerOpen(false)}
+          onOpenExercise={onOpenExercise}
+          onRemove={(index) => setDrafts((current) => current.filter((_, i) => i !== index))}
+        />
+      ) : null}
+    </div>
   );
 }

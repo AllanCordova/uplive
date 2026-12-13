@@ -12,7 +12,8 @@ module Workouts
       routine.routine_exercises.each_with_index do |item, index|
         se = session.session_exercises.create!(
           exercise: item.exercise, exercise_name: item.exercise.name,
-          measure_kind: item.exercise.measure_kind, position: index
+          measure_kind: item.exercise.measure_kind,
+          supports_distance: item.exercise.supports_distance, position: index
         )
         item.target_sets.times { |i| se.session_sets.create!(position: i, completed: false) }
       end
@@ -33,7 +34,8 @@ module Workouts
       case set.session_exercise.measure_kind
       when "duration" then set.duration_seconds.to_i.positive?
       when "reps_only" then set.reps.to_i.positive?
-      when "intensity_duration" then set.intensity.present? && set.duration_seconds.to_i.positive?
+      when "intensity_duration"
+        set.intensity.present? && (set.duration_seconds.to_i.positive? || set.distance_km.to_f.positive?)
       else set.weight.present? && set.reps.to_i.positive?
       end
     end
@@ -46,12 +48,24 @@ module Workouts
         next unless item
         last = se.session_sets.select(&:completed).last
         next unless last
+        target_duration_seconds, target_distance_km = synced_cardio_targets(last, item)
         item.update!(
           target_reps: last.reps.to_i.positive? ? last.reps : item.target_reps,
           target_weight: last.weight.present? && last.weight >= 0 ? last.weight : item.target_weight,
-          target_duration_seconds: last.duration_seconds.to_i.positive? ? last.duration_seconds : item.target_duration_seconds,
+          target_duration_seconds:,
+          target_distance_km:,
           target_intensity: last.intensity || item.target_intensity
         )
+      end
+    end
+
+    def synced_cardio_targets(last, item)
+      if last.distance_km.present? && last.distance_km.positive?
+        [ nil, last.distance_km ]
+      elsif last.duration_seconds.to_i.positive?
+        [ last.duration_seconds, nil ]
+      else
+        [ item.target_duration_seconds, item.target_distance_km ]
       end
     end
 

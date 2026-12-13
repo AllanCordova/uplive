@@ -15,6 +15,7 @@ module Workouts
           weight: set.weight&.to_f,
           reps: set.reps,
           duration_seconds: set.duration_seconds,
+          distance_km: set.distance_km&.to_f,
           intensity: set.intensity
         }
       end
@@ -35,6 +36,7 @@ module Workouts
         weight: last.weight&.to_f,
         reps: last.reps,
         duration_seconds: last.duration_seconds,
+        distance_km: last.distance_km&.to_f,
         intensity: last.intensity,
         suggested_weight: suggested_weight&.to_f,
         suggested_reps: target_reps || last.reps,

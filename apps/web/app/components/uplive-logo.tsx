@@ -22,7 +22,7 @@ export function UpliveLogo({
         role={showWordmark ? undefined : "img"}
         aria-label={showWordmark ? undefined : "upLive"}
       >
-        <rect width="32" height="32" rx="9" fill="#69b1ff" />
+        <rect width="32" height="32" rx="9" fill="#007aff" />
         <path
           d="M16 23.5V11.2M16 11.2l-4.2 4.2M16 11.2l4.2 4.2"
           stroke="#fff"
@@ -39,8 +39,8 @@ export function UpliveLogo({
         />
       </svg>
       {showWordmark ? (
-        <span className="text-[15px] font-semibold tracking-tight text-[rgba(0,0,0,0.88)]">
-          up<span className="text-[#69b1ff]">Live</span>
+        <span className="text-[15px] font-semibold tracking-tight text-[#0f172a]">
+          up<span className="text-[#007aff]">Live</span>
         </span>
       ) : null}
     </span>

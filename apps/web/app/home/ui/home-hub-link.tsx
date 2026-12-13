@@ -7,20 +7,27 @@ type HomeHubLinkProps = {
   title: string;
   subtitle: string;
   icon: ReactNode;
+  tintClassName?: string;
 };
 
-export function HomeHubLink({ to, title, subtitle, icon }: HomeHubLinkProps) {
+export function HomeHubLink({
+  to,
+  title,
+  subtitle,
+  icon,
+  tintClassName = "bg-[#eff6ff] text-[#007aff]",
+}: HomeHubLinkProps) {
   return (
     <Link
       to={to}
-      className="flex items-start gap-3 rounded-2xl bg-white px-5 py-5 !text-[rgba(0,0,0,0.88)] no-underline shadow-[0_1px_0_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f0f7fc]"
-      style={{ color: "rgba(0,0,0,0.88)" }}
+      className="flex items-start gap-3 rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-5 !text-[#0f172a] no-underline shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md"
+      style={{ color: "#0f172a" }}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e6f4ff]">
+      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tintClassName}`}>
         {icon}
       </div>
       <Flex vertical gap={2} className="min-w-0 flex-1">
-        <Typography.Text strong className="!text-base !text-[rgba(0,0,0,0.88)]">
+        <Typography.Text strong className="!text-base !text-[#0f172a]">
           {title}
         </Typography.Text>
         <Typography.Text type="secondary">{subtitle}</Typography.Text>

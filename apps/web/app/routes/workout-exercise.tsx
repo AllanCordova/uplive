@@ -1,5 +1,6 @@
-import { Flex, Spin, Typography } from "antd";
-import { redirect } from "react-router";
+import { App, Flex, Spin, Typography } from "antd";
+import { useState } from "react";
+import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-exercise";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
@@ -34,8 +35,26 @@ export function HydrateFallback() {
 }
 
 export default function WorkoutExerciseRoute({ loaderData }: Route.ComponentProps) {
+  const { message } = App.useApp();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const { exercise } = loaderData;
+
+  async function handleDelete() {
+    setBusy(true);
+    try {
+      await workoutServices.deleteExercise(exercise.id);
+      message.success("Exercise deleted");
+      navigate("/workouts/exercises");
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not delete exercise");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
+    <div className="min-h-screen uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <Flex vertical gap={8} className="mb-8">
@@ -44,7 +63,12 @@ export default function WorkoutExerciseRoute({ loaderData }: Route.ComponentProp
             Exercise
           </Typography.Title>
         </Flex>
-        <ExerciseDetail exercise={loaderData.exercise} />
+        <ExerciseDetail
+          exercise={exercise}
+          busy={busy}
+          onEdit={() => navigate(`/workouts/exercises/${exercise.id}/edit`)}
+          onDelete={handleDelete}
+        />
       </main>
     </div>
   );

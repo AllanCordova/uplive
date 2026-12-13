@@ -42,7 +42,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4">
       <Spin size="large" tip="Loading workouts…" />
     </main>
   );
@@ -51,10 +51,10 @@ export function HydrateFallback() {
 export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f0f7fc_0%,#f5f5f5_42%,#f5f5f5_100%)]">
+    <div className="min-h-screen uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-6xl px-4 py-10">
-        <Flex align="start" justify="space-between" gap={24} className="mb-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 md:py-10">
+        <Flex align="start" justify="space-between" gap={24} className="mb-5 md:mb-8">
           <Flex vertical gap={8} className="min-w-0 flex-1">
             <Typography.Title level={2} className="!mb-0">
               Workouts

@@ -1,11 +1,11 @@
 import { Flex } from "antd";
 import { useState, type ReactNode } from "react";
-import type { ActivityKind, Exercise } from "../domain/workout";
+import { DEFAULT_INTENSITY } from "../domain/intensity-levels";
+import type { ActivityKind, Exercise, MeasureKind } from "../domain/workout";
 import { secondsFromMinutes } from "./duration-minutes";
 import { ExercisePicker } from "./exercise-picker";
-import { RoutineAddBar } from "./routine-add-bar";
+import { RoutineAddBar, type CardioMetricMode } from "./routine-add-bar";
 import type { ExerciseDraft } from "./routine-draft";
-import { RoutineDraftList } from "./routine-draft-list";
 
 export type { ExerciseDraft };
 
@@ -13,7 +13,7 @@ type RoutineExerciseDraftsProps = {
   exercises: Exercise[];
   drafts: ExerciseDraft[];
   footer: ReactNode;
-  onCreateExercise: (name: string, activityKind: ActivityKind) => Promise<Exercise>;
+  onCreateCustomExercise: (activityKind: ActivityKind) => void;
   onChange: (drafts: ExerciseDraft[]) => void;
   onOpenExercise: (exerciseId: number) => void;
 };
@@ -22,92 +22,104 @@ export function RoutineExerciseDrafts({
   exercises,
   drafts,
   footer,
-  onCreateExercise,
+  onCreateCustomExercise,
   onChange,
   onOpenExercise,
 }: RoutineExerciseDraftsProps) {
   const [activityKind, setActivityKind] = useState<ActivityKind>("strength");
   const [picked, setPicked] = useState<Exercise | undefined>();
-  const [newName, setNewName] = useState("");
+  const [cardioMode, setCardioMode] = useState<CardioMetricMode>("time");
   const [sets, setSets] = useState(3);
   const [reps, setReps] = useState<number | null>(8);
   const [weight, setWeight] = useState<number | null>(null);
+  const [durationSeconds, setDurationSeconds] = useState<number | null>(60);
   const [minutes, setMinutes] = useState<number | null>(30);
-  const [intensity, setIntensity] = useState<number | null>(5);
-  const timed = activityKind !== "strength";
+  const [distanceKm, setDistanceKm] = useState<number | null>(5);
+  const [intensity, setIntensity] = useState<number | null>(DEFAULT_INTENSITY);
+
+  const measureKind: MeasureKind =
+    picked?.measure_kind ?? (activityKind === "strength" ? "weight_reps" : "intensity_duration");
+  const supportsDistance = picked ? picked.supports_distance : activityKind === "cardio";
 
   function changeKind(next: ActivityKind) {
     setActivityKind(next);
     setPicked(undefined);
+    setCardioMode("time");
     setSets(next === "strength" ? 3 : 1);
   }
 
-  async function addDraft() {
-    let exercise = picked;
-    if (!exercise && newName.trim()) {
-      exercise = await onCreateExercise(newName.trim(), activityKind);
-    }
-    if (!exercise) return;
+  function selectExercise(exercise: Exercise) {
+    setPicked(exercise);
+    if (exercise.measure_kind === "intensity_duration") setSets(1);
+    if (!exercise.supports_distance) setCardioMode("time");
+  }
+
+  function addDraft() {
+    if (!picked) return;
+    const kind = picked.measure_kind;
+    const useDistance = kind === "intensity_duration" && picked.supports_distance && cardioMode === "distance";
+
     onChange([
       ...drafts,
       {
-        exercise_id: exercise.id,
-        name: exercise.name,
-        measure_kind: exercise.measure_kind,
+        exercise_id: picked.id,
+        name: picked.name,
+        measure_kind: kind,
         target_sets: sets,
-        target_reps: timed ? null : reps,
-        target_weight: timed ? null : weight,
-        target_duration_seconds: timed ? secondsFromMinutes(minutes) : null,
-        target_intensity: timed ? intensity : null,
+        target_reps: kind === "weight_reps" || kind === "reps_only" ? reps : null,
+        target_weight: kind === "weight_reps" ? weight : null,
+        target_duration_seconds:
+          kind === "intensity_duration"
+            ? useDistance
+              ? null
+              : secondsFromMinutes(minutes)
+            : kind === "duration"
+              ? durationSeconds
+              : null,
+        target_distance_km: useDistance ? distanceKm : null,
+        target_intensity: kind === "intensity_duration" ? intensity : null,
       },
     ]);
     setPicked(undefined);
-    setNewName("");
   }
 
-  const addBar = (
-    <RoutineAddBar
-      wide
-      picked={picked}
-      customName={newName}
-      timed={timed}
-      sets={sets}
-      reps={reps}
-      weight={weight}
-      minutes={minutes}
-      intensity={intensity}
-      onCustomName={setNewName}
-      onSets={setSets}
-      onReps={setReps}
-      onWeight={setWeight}
-      onMinutes={setMinutes}
-      onIntensity={setIntensity}
-      onAdd={() => void addDraft()}
-    />
-  );
-
   return (
-    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-4">
-      <div className="sticky top-0 z-10 bg-white py-1 lg:static lg:col-start-1 lg:sticky lg:top-4">
-        <RoutineDraftList
-          drafts={drafts}
-          onOpen={onOpenExercise}
-          onRemove={(index) => onChange(drafts.filter((_, i) => i !== index))}
-        />
-      </div>
-      <div className="lg:col-start-2">
-        <ExercisePicker
-          dense
-          exercises={exercises}
-          selectedId={picked?.id}
-          activityKind={activityKind}
-          onActivityKindChange={changeKind}
-          onSelect={setPicked}
-          onOpen={onOpenExercise}
-        />
-      </div>
-      <div className="sticky bottom-0 z-20 -mx-2 border-t border-black/5 bg-white px-2 py-3 lg:col-span-2 lg:mx-0 lg:px-0">
-        <div className="mb-3">{addBar}</div>
+    <div className="flex flex-col gap-3">
+      <ExercisePicker
+        dense
+        exercises={exercises}
+        selectedId={picked?.id}
+        activityKind={activityKind}
+        onActivityKindChange={changeKind}
+        onSelect={selectExercise}
+        onOpen={onOpenExercise}
+      />
+      <div className="sticky bottom-[calc(var(--mobile-tab-bar-height)+env(safe-area-inset-bottom))] z-20 -mx-2 mt-3 border-t border-slate-200/70 bg-white px-2 py-3 md:bottom-0 lg:mx-0 lg:px-0">
+        <div className="mb-3">
+          <RoutineAddBar
+            picked={picked}
+            measureKind={measureKind}
+            supportsDistance={supportsDistance}
+            cardioMode={cardioMode}
+            sets={sets}
+            reps={reps}
+            weight={weight}
+            durationSeconds={durationSeconds}
+            minutes={minutes}
+            distanceKm={distanceKm}
+            intensity={intensity}
+            onCardioMode={setCardioMode}
+            onSets={setSets}
+            onReps={setReps}
+            onWeight={setWeight}
+            onDurationSeconds={setDurationSeconds}
+            onMinutes={setMinutes}
+            onDistanceKm={setDistanceKm}
+            onIntensity={setIntensity}
+            onAdd={addDraft}
+            onCreateCustomExercise={() => onCreateCustomExercise(activityKind)}
+          />
+        </div>
         <Flex vertical gap={8}>
           {footer}
         </Flex>
