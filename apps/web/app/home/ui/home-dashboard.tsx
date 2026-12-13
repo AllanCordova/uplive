@@ -2,10 +2,12 @@ import { CalendarOutlined, CheckCircleOutlined, FireOutlined } from "@ant-design
 import { Flex, Progress, Typography } from "antd";
 import { Link } from "react-router";
 import type { Habit, Weekday } from "../../habits/domain/habit";
+import type { DailyDiary } from "../../nutrition/domain/nutrition";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
 import { plannedWeekdays } from "../../workouts/ui/routine-schedule";
 import { HomeHubLink } from "./home-hub-link";
+import { HomeNutritionCard } from "./home-nutrition-card";
 import { HomeWeekStrip } from "./home-week-strip";
 import { HomeWorkoutCard } from "./home-workout-card";
 
@@ -18,6 +20,7 @@ type HomeDashboardProps = {
   routinesToday: Routine[];
   activeSession: WorkoutSession | null;
   completedToday: WorkoutSession[];
+  nutritionDiary: DailyDiary;
   restMarked: boolean;
   busy: boolean;
   onStart: (routineId: number) => void;
@@ -44,6 +47,7 @@ export function HomeDashboard({
   routinesToday,
   activeSession,
   completedToday,
+  nutritionDiary,
   restMarked,
   busy,
   onStart,
@@ -108,6 +112,8 @@ export function HomeDashboard({
         onMarkRest={onMarkRest}
         onClearRest={onClearRest}
       />
+
+      <HomeNutritionCard diary={nutritionDiary} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <HomeHubLink

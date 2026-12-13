@@ -593,6 +593,275 @@ paths:
       responses:
         '200':
           description: API is healthy
+  "/nutrition/goal":
+    get:
+      summary: Show nutrition goal
+      tags:
+      - Nutrition
+      responses:
+        '200':
+          description: goal returned
+    patch:
+      summary: Update nutrition goal
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '200':
+          description: goal updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                goal:
+                  type: object
+                  properties:
+                    calories_target:
+                      type: integer
+                    protein_target_g:
+                      type: number
+                    carbs_target_g:
+                      type: number
+                    fat_target_g:
+                      type: number
+              required:
+              - goal
+  "/foods":
+    get:
+      summary: List foods
+      tags:
+      - Nutrition
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: foods listed
+    post:
+      summary: Create food
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '201':
+          description: food created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                food:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    brand:
+                      type: string
+                      nullable: true
+                    serving_size:
+                      type: number
+                    serving_unit:
+                      type: string
+                    calories:
+                      type: number
+                    protein_g:
+                      type: number
+                    carbs_g:
+                      type: number
+                    fat_g:
+                      type: number
+                    source:
+                      type: string
+                    external_id:
+                      type: string
+                      nullable: true
+                    image_url:
+                      type: string
+                      nullable: true
+                  required:
+                  - name
+              required:
+              - food
+  "/foods/search":
+    get:
+      summary: Search Open Food Facts catalog
+      tags:
+      - Nutrition
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: external foods returned
+  "/foods/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update food
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '200':
+          description: food updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                food:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    calories:
+                      type: number
+    delete:
+      summary: Delete food
+      tags:
+      - Nutrition
+      responses:
+        '204':
+          description: food deleted
+  "/nutrition/diary":
+    get:
+      summary: Show daily nutrition diary
+      tags:
+      - Nutrition
+      parameters:
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: diary returned
+  "/nutrition/entries":
+    post:
+      summary: Create meal entry
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '201':
+          description: entry created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entry:
+                  type: object
+                  properties:
+                    food_id:
+                      type: integer
+                      nullable: true
+                    occurred_on:
+                      type: string
+                      format: date
+                    meal_slot:
+                      type: string
+                    name:
+                      type: string
+                    quantity:
+                      type: number
+                    unit:
+                      type: string
+                    calories:
+                      type: number
+                    protein_g:
+                      type: number
+                    carbs_g:
+                      type: number
+                    fat_g:
+                      type: number
+                  required:
+                  - meal_slot
+              required:
+              - entry
+  "/nutrition/entries/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update meal entry
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '200':
+          description: entry updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entry:
+                  type: object
+                  properties:
+                    quantity:
+                      type: number
+                    meal_slot:
+                      type: string
+    delete:
+      summary: Delete meal entry
+      tags:
+      - Nutrition
+      responses:
+        '204':
+          description: entry deleted
+  "/nutrition/entries/copy":
+    post:
+      summary: Copy meal entries from another date
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '201':
+          description: entries copied
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                from_date:
+                  type: string
+                  format: date
+                to_date:
+                  type: string
+                  format: date
+                meal_slot:
+                  type: string
+                  nullable: true
+              required:
+              - from_date
+              - to_date
   "/routines/{id}/cover":
     parameters:
     - name: id

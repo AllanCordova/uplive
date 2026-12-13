@@ -7,6 +7,7 @@ import { AppHeader } from "../auth/ui/app-header";
 import type { Weekday } from "../habits/domain/habit";
 import { habitServices } from "../habits/composition";
 import { HomeDashboard } from "../home/ui/home-dashboard";
+import { nutritionServices } from "../nutrition/composition";
 import { taskServices } from "../tasks/composition";
 import { workoutServices } from "../workouts/composition";
 import { scheduledToday, todayIso } from "../workouts/ui/routine-schedule";
@@ -24,14 +25,16 @@ export async function clientLoader() {
     if (!user.email_verified) throw redirect("/verify-email");
     const weekday = new Date().getDay() as Weekday;
     const today = todayIso();
-    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays] = await Promise.all([
-      taskServices.listTasks({ status: "pending", due: "today" }),
-      taskServices.listTasks({ status: "pending" }),
-      habitServices.listHabits(false),
-      workoutServices.listRoutines(false),
-      workoutServices.listSessions(),
-      workoutServices.listRestDays(),
-    ]);
+    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays, nutritionDiary] =
+      await Promise.all([
+        taskServices.listTasks({ status: "pending", due: "today" }),
+        taskServices.listTasks({ status: "pending" }),
+        habitServices.listHabits(false),
+        workoutServices.listRoutines(false),
+        workoutServices.listSessions(),
+        workoutServices.listRestDays(),
+        nutritionServices.getDiary(today),
+      ]);
     const habitsToday = habits.filter((habit) => habit.schedule_days.includes(weekday));
     const routinesToday = routines.filter((routine) => scheduledToday(routine, weekday));
     const activeSession = sessions.find((session) => session.status === "in_progress") ?? null;
@@ -47,6 +50,7 @@ export async function clientLoader() {
       routinesToday,
       activeSession,
       completedToday,
+      nutritionDiary,
       restMarked: restDays.some((day) => day.occurred_on === today),
     };
   } catch (error) {
@@ -110,6 +114,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           routinesToday={loaderData.routinesToday}
           activeSession={loaderData.activeSession}
           completedToday={loaderData.completedToday}
+          nutritionDiary={loaderData.nutritionDiary}
           restMarked={restMarked}
           busy={busy}
           onStart={(routineId) => void startRoutine(routineId)}
