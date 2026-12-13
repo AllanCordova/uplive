@@ -280,7 +280,7 @@ Requirements:
 
 Out of scope: reminders, habit icons stored on the habit, and seeding templates automatically for every new account.
 
-Status: in progress (issue [#27](https://github.com/AllanCordova/uplive/issues/27)).
+Status: done (issue [#27](https://github.com/AllanCordova/uplive/issues/27), PR [#28](https://github.com/AllanCordova/uplive/pull/28)).
 
 ## Future (not scheduled)
 
