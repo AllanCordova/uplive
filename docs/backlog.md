@@ -262,7 +262,7 @@ Requirements:
 
 Out of scope: weekly “3× per week” habit goals that ignore weekdays (possible later Habits extension).
 
-Status: todo (issue [#21](https://github.com/AllanCordova/uplive/issues/21)).
+Status: done (issue [#21](https://github.com/AllanCordova/uplive/issues/21)).
 
 ## BL-014 — Ready habit templates
 
@@ -275,7 +275,7 @@ Requirements:
 - The ready-habit gallery has a search input and a category select. Each ready habit has a category. Adding a ready habit stores that category on the habit.
 - Each ready habit card shows an icon, name, and schedule. Every-day habits show “Every day”. Other schedules show weekday badges.
 - Cards are selectable. After at least one card is selected, an Add button appears on the right of the Ready habits title.
-- Add creates the selected habits and returns to `/habits`. The create form is not part of this step; the form stays on habit edit.
+- Add creates the selected habits and returns to `/habits`. A "Create custom habit" button on `/habits/new` opens the habit form modal so a person can also create a custom habit from scratch.
 - A ready habit already on the person’s list shows as added and cannot be selected again.
 
 Out of scope: reminders, habit icons stored on the habit, and seeding templates automatically for every new account.
