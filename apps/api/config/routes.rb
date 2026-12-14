@@ -49,9 +49,13 @@ Rails.application.routes.draw do
   resources :foods, only: %i[index create update destroy] do
     collection { get :search }
   end
+  resources :saved_meals, only: %i[index create update destroy] do
+    member { post :log }
+  end
   scope :nutrition do
     resource :goal, only: %i[show update], controller: "nutrition_goals"
     get :diary, to: "nutrition_diary#show"
+    get "entries/:id", to: "nutrition_diary#show_entry"
     post :entries, to: "nutrition_diary#create_entry"
     patch "entries/:id", to: "nutrition_diary#update_entry"
     delete "entries/:id", to: "nutrition_diary#destroy_entry"

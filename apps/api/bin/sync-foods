@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v bundle >/dev/null 2>&1 && [ -d "$HOME/.local/share/mise/installs/ruby" ]; then
+  RUBY_BIN=$(ls -d "$HOME"/.local/share/mise/installs/ruby/*/bin 2>/dev/null | sort -V | tail -n 1 || true)
+  if [ -n "${RUBY_BIN:-}" ]; then
+    export PATH="$RUBY_BIN:$PATH"
+  fi
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
+exec bin/rails open_food_facts:sync "$@"

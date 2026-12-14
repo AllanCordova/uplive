@@ -15,13 +15,14 @@ module Nutrition
     KJ_PER_KCAL = 4.184
     LUCENE_SPECIAL_CHARS = %r{[+\-&|!(){}\[\]^"~*?:\\/]}
 
-    def search(query:)
+    def search(query:, page: 1, page_size: RESULT_LIMIT)
       term = sanitize_query(query)
       uri = URI(SEARCH_URL)
       uri.query = URI.encode_www_form(
         q: term.empty? ? DEFAULT_BROWSE_QUERY : term,
         langs: "pt",
-        page_size: RESULT_LIMIT,
+        page: [ page.to_i, 1 ].max,
+        page_size: [ [ page_size.to_i, 1 ].max, 50 ].min,
         fields: "code,product_name,brands,nutriments,image_front_small_url,image_url"
       )
 

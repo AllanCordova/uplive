@@ -1,13 +1,9 @@
 import { SearchOutlined } from "@ant-design/icons";
-import { Button, Empty, Flex, Input, InputNumber, Tag, Typography } from "antd";
+import { Empty, Flex, Input, Tag, Typography } from "antd";
 import { useMemo, useState } from "react";
-import {
-  MEAL_SLOT_LABELS,
-  scaleFoodPreview,
-  type Food,
-  type MealSlot,
-} from "../domain/nutrition";
+import type { Food, MealSlot } from "../domain/nutrition";
 import { FoodThumbnail } from "./food-thumbnail";
+import { PortionStep } from "./portion-step";
 
 type MyFoodsPickerProps = {
   mealSlot: MealSlot;
@@ -32,13 +28,6 @@ export function MyFoodsPicker({ mealSlot, foods, onLogFood, onDone }: MyFoodsPic
     );
   }, [foods, query]);
 
-  const preview = selectedFood ? scaleFoodPreview(selectedFood, quantity) : null;
-
-  function pickFood(food: Food) {
-    setSelectedFood(food);
-    setQuantity(food.serving_size);
-  }
-
   async function confirmFood() {
     if (!selectedFood || quantity <= 0) return;
     setSubmitting(true);
@@ -54,50 +43,15 @@ export function MyFoodsPicker({ mealSlot, foods, onLogFood, onDone }: MyFoodsPic
 
   if (selectedFood) {
     return (
-      <Flex vertical gap={14}>
-        <Flex align="center" gap={12}>
-          <FoodThumbnail src={selectedFood.image_url} alt={selectedFood.name} size={44} />
-          <div className="min-w-0">
-            <Typography.Text strong className="!block truncate !text-base">
-              {selectedFood.name}
-            </Typography.Text>
-            <Typography.Text type="secondary" className="!block !text-xs">
-              Base: {selectedFood.serving_size} {selectedFood.serving_unit} ·{" "}
-              {Math.round(selectedFood.calories)} kcal
-            </Typography.Text>
-          </div>
-        </Flex>
-        <Flex align="center" gap={10} wrap>
-          <InputNumber
-            size="large"
-            min={0.1}
-            value={quantity}
-            addonAfter={selectedFood.serving_unit}
-            className="w-44"
-            aria-label="Quantity"
-            onChange={(value) => setQuantity(Number(value) || 0)}
-          />
-          {preview ? (
-            <Typography.Text className="!text-sm tabular-nums !text-[#0f172a]">
-              <strong>{Math.round(preview.calories)} kcal</strong> · P {preview.protein_g}g · C{" "}
-              {preview.carbs_g}g · F {preview.fat_g}g
-            </Typography.Text>
-          ) : null}
-        </Flex>
-        <Flex justify="end" gap={8}>
-          <Button onClick={() => setSelectedFood(null)} disabled={submitting}>
-            Back
-          </Button>
-          <Button
-            type="primary"
-            loading={submitting}
-            disabled={quantity <= 0}
-            onClick={() => void confirmFood()}
-          >
-            Add to {MEAL_SLOT_LABELS[mealSlot]}
-          </Button>
-        </Flex>
-      </Flex>
+      <PortionStep
+        item={selectedFood}
+        mealSlot={mealSlot}
+        quantity={quantity}
+        submitting={submitting}
+        onChangeQuantity={setQuantity}
+        onBack={() => setSelectedFood(null)}
+        onConfirm={() => void confirmFood()}
+      />
     );
   }
 
@@ -118,7 +72,10 @@ export function MyFoodsPicker({ mealSlot, foods, onLogFood, onDone }: MyFoodsPic
             <button
               key={food.id}
               type="button"
-              onClick={() => pickFood(food)}
+              onClick={() => {
+                setSelectedFood(food);
+                setQuantity(food.serving_size);
+              }}
               className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] px-3 py-2.5 text-left transition-colors hover:border-[#007aff]/40 hover:bg-[#eff6ff]/60"
             >
               <div className="flex min-w-0 items-center gap-3">

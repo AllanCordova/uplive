@@ -65,7 +65,7 @@ export function FoodLibraryDrawer({
           items={[
             {
               key: "catalog",
-              label: "Open Food Facts",
+              label: "Food catalog",
               children: (
                 <ExternalFoodSearch
                   onSearch={onSearchExternal}

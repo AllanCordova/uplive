@@ -25,18 +25,18 @@ RSpec.describe Nutrition::MacroScaling do
   end
 
   describe Nutrition::SearchExternalFoods do
-    it "skips external port calls for short queries and delegates valid queries" do
-      port = instance_double(Nutrition::OpenFoodFactsClient)
+    it "skips single-character queries and queries the local catalog repository" do
+      catalog_repo = instance_double(Nutrition::ActiveRecordCatalogFoodRepository)
       item = Nutrition::ExternalFoodEntity.new(
         external_id: "789", name: "Greek Yogurt", brand: "Brand",
         image_url: "https://images.openfoodfacts.org/sample.jpg",
         serving_size: 100.0, serving_unit: "g", calories: 90.0,
         protein_g: 9.0, carbs_g: 6.0, fat_g: 3.0
       )
-      allow(port).to receive(:search).with(query: "yogurt").and_return([ item ])
-      allow(port).to receive(:search).with(query: "").and_return([ item ])
+      allow(catalog_repo).to receive(:search).with(query: "yogurt", limit: 24).and_return([ item ])
+      allow(catalog_repo).to receive(:search).with(query: "", limit: 24).and_return([ item ])
 
-      use_case = described_class.new(search_port: port)
+      use_case = described_class.new(catalog_repository: catalog_repo)
       expect(use_case.call(query: "a")).to eq([])
       expect(use_case.call(query: "")).to eq([ item ])
       expect(use_case.call(query: "  yogurt ")).to eq([ item ])

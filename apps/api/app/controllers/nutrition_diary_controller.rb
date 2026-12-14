@@ -11,12 +11,14 @@ class NutritionDiaryController < ApplicationController
 
   def initialize(
     get_diary: ::NutritionComposition.get_diary,
+    get_meal_entry: ::NutritionComposition.get_meal_entry,
     create_meal_entry: ::NutritionComposition.create_meal_entry,
     update_meal_entry: ::NutritionComposition.update_meal_entry,
     destroy_meal_entry: ::NutritionComposition.destroy_meal_entry,
     copy_meals: ::NutritionComposition.copy_meals
   )
     @get_diary = get_diary
+    @get_meal_entry = get_meal_entry
     @create_meal_entry = create_meal_entry
     @update_meal_entry = update_meal_entry
     @destroy_meal_entry = destroy_meal_entry
@@ -27,6 +29,10 @@ class NutritionDiaryController < ApplicationController
   def show
     date = parse_date(params[:date]) || Date.current
     render json: @get_diary.call(user_id: current_user.id, date:)
+  end
+
+  def show_entry
+    render json: @get_meal_entry.call(params[:id], user_id: current_user.id)
   end
 
   def create_entry

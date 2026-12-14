@@ -13,6 +13,7 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "./domain/nutrition";
+import type { LogSavedMealInput, SavedMeal, SavedMealInput } from "./domain/saved-meal";
 import { HttpNutritionGateway } from "./infrastructure/http-nutrition-gateway";
 
 export type NutritionServices = {
@@ -24,10 +25,16 @@ export type NutritionServices = {
   deleteFood: (id: number) => Promise<void>;
   searchExternalFoods: (query?: string) => Promise<ExternalFood[]>;
   getDiary: (date: string) => Promise<DailyDiary>;
+  getEntry: (id: number) => Promise<MealEntry>;
   createEntry: (input: CreateFoodEntryInput | CreateQuickEntryInput) => Promise<MealEntry>;
   updateEntry: (id: number, input: UpdateEntryInput) => Promise<MealEntry>;
   deleteEntry: (id: number) => Promise<void>;
   copyEntries: (fromDate: string, toDate: string, mealSlot?: MealSlot) => Promise<MealEntry[]>;
+  listSavedMeals: () => Promise<SavedMeal[]>;
+  createSavedMeal: (input: SavedMealInput) => Promise<SavedMeal>;
+  updateSavedMeal: (id: number, input: SavedMealInput) => Promise<SavedMeal>;
+  deleteSavedMeal: (id: number) => Promise<void>;
+  logSavedMeal: (id: number, input: LogSavedMealInput) => Promise<MealEntry[]>;
 };
 
 export function createNutritionServices(
@@ -42,10 +49,16 @@ export function createNutritionServices(
     deleteFood: (id) => gateway.deleteFood(id),
     searchExternalFoods: (query) => gateway.searchExternalFoods(query),
     getDiary: (date) => gateway.getDiary(date),
+    getEntry: (id) => gateway.getEntry(id),
     createEntry: (input) => gateway.createEntry(input),
     updateEntry: (id, input) => gateway.updateEntry(id, input),
     deleteEntry: (id) => gateway.deleteEntry(id),
     copyEntries: (fromDate, toDate, mealSlot) => gateway.copyEntries(fromDate, toDate, mealSlot),
+    listSavedMeals: () => gateway.listSavedMeals(),
+    createSavedMeal: (input) => gateway.createSavedMeal(input),
+    updateSavedMeal: (id, input) => gateway.updateSavedMeal(id, input),
+    deleteSavedMeal: (id) => gateway.deleteSavedMeal(id),
+    logSavedMeal: (id, input) => gateway.logSavedMeal(id, input),
   };
 }
 

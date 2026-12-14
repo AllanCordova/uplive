@@ -8,6 +8,7 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "../domain/nutrition";
+import type { LogSavedMealInput, SavedMealInput } from "../domain/saved-meal";
 import {
   dailyDiaryDtoSchema,
   externalFoodsDtoSchema,
@@ -17,6 +18,7 @@ import {
   mealEntryDtoSchema,
   nutritionGoalDtoSchema,
 } from "./nutrition-dto-schema";
+import { savedMealDtoSchema, savedMealsDtoSchema } from "./saved-meal-dto-schema";
 
 export class HttpNutritionGateway implements NutritionGateway {
   constructor(private readonly client: AxiosInstance) {}
@@ -66,6 +68,11 @@ export class HttpNutritionGateway implements NutritionGateway {
     return dailyDiaryDtoSchema.parse(data);
   }
 
+  async getEntry(id: number) {
+    const { data } = await this.client.get(`/nutrition/entries/${id}`);
+    return mealEntryDtoSchema.parse(data);
+  }
+
   async createEntry(input: CreateFoodEntryInput | CreateQuickEntryInput) {
     const { data } = await this.client.post("/nutrition/entries", { entry: input });
     return mealEntryDtoSchema.parse(data);
@@ -87,6 +94,30 @@ export class HttpNutritionGateway implements NutritionGateway {
     };
     if (mealSlot) payload.meal_slot = mealSlot;
     const { data } = await this.client.post("/nutrition/entries/copy", payload);
+    return mealEntriesDtoSchema.parse(data);
+  }
+
+  async listSavedMeals() {
+    const { data } = await this.client.get("/saved_meals");
+    return savedMealsDtoSchema.parse(data);
+  }
+
+  async createSavedMeal(input: SavedMealInput) {
+    const { data } = await this.client.post("/saved_meals", { saved_meal: input });
+    return savedMealDtoSchema.parse(data);
+  }
+
+  async updateSavedMeal(id: number, input: SavedMealInput) {
+    const { data } = await this.client.patch(`/saved_meals/${id}`, { saved_meal: input });
+    return savedMealDtoSchema.parse(data);
+  }
+
+  async deleteSavedMeal(id: number) {
+    await this.client.delete(`/saved_meals/${id}`);
+  }
+
+  async logSavedMeal(id: number, input: LogSavedMealInput) {
+    const { data } = await this.client.post(`/saved_meals/${id}/log`, input);
     return mealEntriesDtoSchema.parse(data);
   }
 }

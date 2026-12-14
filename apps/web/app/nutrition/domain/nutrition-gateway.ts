@@ -11,6 +11,7 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "./nutrition";
+import type { LogSavedMealInput, SavedMeal, SavedMealInput } from "./saved-meal";
 
 export interface NutritionGateway {
   getGoal(): Promise<NutritionGoal>;
@@ -23,8 +24,15 @@ export interface NutritionGateway {
   searchExternalFoods(query?: string): Promise<ExternalFood[]>;
 
   getDiary(date: string): Promise<DailyDiary>;
+  getEntry(id: number): Promise<MealEntry>;
   createEntry(input: CreateFoodEntryInput | CreateQuickEntryInput): Promise<MealEntry>;
   updateEntry(id: number, input: UpdateEntryInput): Promise<MealEntry>;
   deleteEntry(id: number): Promise<void>;
   copyEntries(fromDate: string, toDate: string, mealSlot?: MealSlot): Promise<MealEntry[]>;
+
+  listSavedMeals(): Promise<SavedMeal[]>;
+  createSavedMeal(input: SavedMealInput): Promise<SavedMeal>;
+  updateSavedMeal(id: number, input: SavedMealInput): Promise<SavedMeal>;
+  deleteSavedMeal(id: number): Promise<void>;
+  logSavedMeal(id: number, input: LogSavedMealInput): Promise<MealEntry[]>;
 }

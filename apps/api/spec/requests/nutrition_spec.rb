@@ -20,12 +20,15 @@ RSpec.describe "Nutrition domain", type: :request do
     expect(body).to include("calories_target" => 2400, "protein_target_g" => 180.0, "carbs_target_g" => 250.0, "fat_target_g" => 75.0)
   end
 
-  it "seeds starter foods, logs scaled frozen entries, quick adds, copies meals, and keeps history immutable" do
-    get "/foods", as: :json
-    expect(response).to have_http_status(:ok)
-    foods = JSON.parse(response.body)
-    rice = foods.find { |food| food["name"] == "Cooked White Rice" }
-    expect(rice).to be_present
+  it "logs scaled frozen entries, quick adds, copies meals, and keeps history immutable" do
+    post "/foods", params: {
+      food: {
+        name: "Cooked White Rice", serving_size: 100, serving_unit: "g",
+        calories: 128, protein_g: 2.5, carbs_g: 28.1, fat_g: 0.2, source: "custom"
+      }
+    }, as: :json
+    expect(response).to have_http_status(:created)
+    rice = JSON.parse(response.body)
 
     day = Date.new(2026, 12, 12)
     next_day = Date.new(2026, 12, 13)
@@ -59,6 +62,19 @@ RSpec.describe "Nutrition domain", type: :request do
     expect(diary["totals"]["calories"]).to eq(402.0)
     expect(diary["entries"].first["calories"]).to eq(192.0)
     expect(diary["entries"].first["food_id"]).to be_nil
+
+    # Fetching and editing portion of an entry scales macros even after food deletion
+    get "/nutrition/entries/#{rice_entry['id']}", as: :json
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)["quantity"]).to eq(150.0)
+
+    patch "/nutrition/entries/#{rice_entry['id']}", params: { entry: { quantity: 75 } }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)["calories"]).to eq(96.0)
+
+    # Restore 150g before copy check
+    patch "/nutrition/entries/#{rice_entry['id']}", params: { entry: { quantity: 150 } }, as: :json
+    expect(response).to have_http_status(:ok)
 
     # Copy day to next_day
     post "/nutrition/entries/copy", params: { from_date: day.iso8601, to_date: next_day.iso8601 }, as: :json

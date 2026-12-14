@@ -20,7 +20,6 @@ module Nutrition
     end
 
     def list_foods(user_id:, query: nil, archived: false)
-      StarterFoods.ensure_for!(user_id:) unless archived
       scope = Food.where(user_id:).ordered
       scope = archived ? scope.where(archived: true) : scope.active
       if query.present?
@@ -68,6 +67,12 @@ module Nutrition
       MealEntry.where(user_id:).includes(:food).for_day(date).map { |row| to_entry(row) }
     end
 
+    def find_entry(id, user_id:)
+      to_entry(MealEntry.where(user_id:).includes(:food).find(id))
+    rescue ActiveRecord::RecordNotFound
+      raise NotFoundError, "Couldn't find MealEntry with 'id'=#{id}"
+    end
+
     def create_entry(user_id:, **attributes)
       attrs = attributes.slice(
         :food_id, :occurred_on, :meal_slot, :name, :quantity, :unit,
@@ -85,8 +90,13 @@ module Nutrition
       attrs = attributes.slice(:meal_slot, :name, :quantity, :unit, :calories, :protein_g, :carbs_g, :fat_g)
       attrs[:name] = attrs[:name].to_s.strip if attrs.key?(:name)
 
-      if record.food && attrs.key?(:quantity) && !macro_keys_present?(attrs)
-        attrs.merge!(MacroScaling.scale_food(food: record.food, quantity: attrs[:quantity]))
+      if attrs.key?(:quantity) && !macro_keys_present?(attrs)
+        scaled = if record.food
+          MacroScaling.scale_food(food: record.food, quantity: attrs[:quantity])
+        else
+          MacroScaling.scale_entry(entry: record, quantity: attrs[:quantity])
+        end
+        attrs.merge!(scaled)
       end
 
       record.assign_attributes(attrs)
