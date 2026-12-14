@@ -1,12 +1,14 @@
 import { CheckOutlined, SearchOutlined } from "@ant-design/icons";
 import { Alert, Button, Empty, Flex, Input, Spin, Tag, Typography } from "antd";
 import { useEffect, useState } from "react";
-import type { ExternalFood } from "../domain/nutrition";
+import type { ExternalFood, MealSlot } from "../domain/nutrition";
 import { FoodThumbnail } from "./food-thumbnail";
+import { PortionStep } from "./portion-step";
 
 type ExternalFoodSearchProps = {
   onSearch: (query?: string) => Promise<ExternalFood[]>;
-  onImport: (item: ExternalFood) => Promise<void>;
+  onImport: (item: ExternalFood, quantity?: number) => Promise<void>;
+  mealSlot?: MealSlot;
   actionLabel?: string;
   savedExternalIds?: ReadonlySet<string>;
   listClassName?: string;
@@ -15,7 +17,8 @@ type ExternalFoodSearchProps = {
 export function ExternalFoodSearch({
   onSearch,
   onImport,
-  actionLabel = "Import & add",
+  mealSlot,
+  actionLabel = "Select",
   savedExternalIds,
   listClassName = "max-h-72 overflow-y-auto",
 }: ExternalFoodSearchProps) {
@@ -24,6 +27,8 @@ export function ExternalFoodSearch({
   const [results, setResults] = useState<ExternalFood[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<ExternalFood | null>(null);
+  const [quantity, setQuantity] = useState<number>(100);
   const [importingId, setImportingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +43,7 @@ export function ExternalFoodSearch({
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Could not load Open Food Facts catalog.");
+        setError(err instanceof Error ? err.message : "Could not load food catalog.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -56,20 +61,35 @@ export function ExternalFoodSearch({
     setSearchState((prev) => ({ term: trimmed, nonce: prev.nonce + 1 }));
   }
 
-  async function handleImport(item: ExternalFood) {
+  async function handleImport(item: ExternalFood, customQuantity?: number) {
     setImportingId(item.external_id);
     try {
-      await onImport(item);
+      await onImport(item, customQuantity);
+      setSelected(null);
     } finally {
       setImportingId(null);
     }
+  }
+
+  if (selected && mealSlot) {
+    return (
+      <PortionStep
+        item={selected}
+        mealSlot={mealSlot}
+        quantity={quantity}
+        submitting={importingId === selected.external_id}
+        onChangeQuantity={setQuantity}
+        onBack={() => setSelected(null)}
+        onConfirm={() => void handleImport(selected, quantity)}
+      />
+    );
   }
 
   return (
     <Flex vertical gap={12}>
       <Flex gap={8}>
         <Input
-          placeholder="Search Open Food Facts (e.g. whey, arroz, aveia)…"
+          placeholder="Search food catalog (e.g. arroz, frango, whey)…"
           value={query}
           allowClear
           onChange={(event) => {
@@ -93,7 +113,7 @@ export function ExternalFoodSearch({
 
       {loading && !loaded ? (
         <Flex justify="center" className="py-10">
-          <Spin description="Loading Open Food Facts…" />
+          <Spin description="Loading catalog…" />
         </Flex>
       ) : loaded && results.length === 0 ? (
         <Empty description="No matching products found." />
@@ -130,7 +150,14 @@ export function ExternalFoodSearch({
                     type="primary"
                     className="shrink-0"
                     loading={importingId === item.external_id}
-                    onClick={() => void handleImport(item)}
+                    onClick={() => {
+                      if (mealSlot) {
+                        setSelected(item);
+                        setQuantity(item.serving_size);
+                      } else {
+                        void handleImport(item);
+                      }
+                    }}
                   >
                     {actionLabel}
                   </Button>

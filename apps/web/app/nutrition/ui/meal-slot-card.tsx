@@ -1,6 +1,5 @@
-import { CopyOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Card, Flex, InputNumber, Popconfirm, Typography } from "antd";
-import { useState } from "react";
+import { BookOutlined, CopyOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, Card, Flex, Popconfirm, Tooltip, Typography } from "antd";
 import { MEAL_SLOT_LABELS, type MealEntry, type MealSlot } from "../domain/nutrition";
 import { FoodThumbnail } from "./food-thumbnail";
 
@@ -10,7 +9,8 @@ type MealSlotCardProps = {
   busy: boolean;
   onAdd: (slot: MealSlot) => void;
   onCopySlot: (slot: MealSlot) => void;
-  onUpdateQuantity: (entry: MealEntry, quantity: number) => Promise<void>;
+  onSaveAsMeal: (slot: MealSlot, entries: MealEntry[]) => void;
+  onEditPortion: (entry: MealEntry) => void;
   onDelete: (entryId: number) => Promise<void>;
 };
 
@@ -20,48 +20,55 @@ export function MealSlotCard({
   busy,
   onAdd,
   onCopySlot,
-  onUpdateQuantity,
+  onSaveAsMeal,
+  onEditPortion,
   onDelete,
 }: MealSlotCardProps) {
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [draftQty, setDraftQty] = useState<number>(1);
   const slotKcal = Math.round(entries.reduce((sum, entry) => sum + entry.calories, 0));
   const slotProtein = Math.round(entries.reduce((sum, entry) => sum + entry.protein_g, 0));
-
-  async function saveQuantity(entry: MealEntry) {
-    if (draftQty <= 0) return;
-    await onUpdateQuantity(entry, draftQty);
-    setEditingId(null);
-  }
+  const label = MEAL_SLOT_LABELS[slot];
 
   return (
     <Card
       className="shadow-sm"
       title={
-        <Flex align="baseline" gap={10}>
-          <span>{MEAL_SLOT_LABELS[slot]}</span>
+        <Flex align="baseline" gap={10} wrap>
+          <span>{label}</span>
           <Typography.Text type="secondary" className="!text-xs !font-normal tabular-nums">
-            {slotKcal} kcal · {slotProtein}g P
+            <strong className="font-bold text-[#0f172a]">{slotKcal} kcal</strong> · {slotProtein}g P
           </Typography.Text>
         </Flex>
       }
       extra={
-        <Flex align="center" gap={6}>
-          <Button
-            size="small"
-            icon={<CopyOutlined />}
-            disabled={busy}
-            aria-label={`Copy ${MEAL_SLOT_LABELS[slot]} from previous day`}
-            onClick={() => onCopySlot(slot)}
-          >
-            Copy prev
-          </Button>
+        <Flex align="center" gap={6} wrap>
+          {entries.length > 0 ? (
+            <Button
+              size="small"
+              icon={<BookOutlined />}
+              disabled={busy}
+              aria-label={`Save ${label} as template`}
+              onClick={() => onSaveAsMeal(slot, entries)}
+            >
+              Save meal
+            </Button>
+          ) : null}
+          <Tooltip title={`Copy yesterday's ${label.toLowerCase()} into this day`}>
+            <Button
+              size="small"
+              icon={<CopyOutlined />}
+              disabled={busy}
+              aria-label={`Copy yesterday's ${label}`}
+              onClick={() => onCopySlot(slot)}
+            >
+              Copy yesterday
+            </Button>
+          </Tooltip>
           <Button
             type="primary"
             size="small"
             icon={<PlusOutlined />}
             disabled={busy}
-            aria-label={`Add to ${MEAL_SLOT_LABELS[slot]}`}
+            aria-label={`Add to ${label}`}
             onClick={() => onAdd(slot)}
           >
             Add
@@ -71,7 +78,7 @@ export function MealSlotCard({
     >
       {entries.length === 0 ? (
         <Typography.Text type="secondary" className="!text-sm">
-          Nothing logged for {MEAL_SLOT_LABELS[slot].toLowerCase()} yet.
+          Nothing logged for {label.toLowerCase()} yet.
         </Typography.Text>
       ) : (
         <Flex vertical gap={8}>
@@ -89,42 +96,28 @@ export function MealSlotCard({
                     {entry.name}
                   </Typography.Text>
                   <Typography.Text type="secondary" className="!text-xs tabular-nums">
-                    {entry.quantity} {entry.unit} · <strong>{Math.round(entry.calories)} kcal</strong> · P{" "}
-                    {entry.protein_g}g · C {entry.carbs_g}g · F {entry.fat_g}g
+                    {entry.quantity} {entry.unit} ·{" "}
+                    <strong className="font-bold text-[#0f172a]">
+                      {Math.round(entry.calories)} kcal
+                    </strong>{" "}
+                    · P {entry.protein_g}g · C {entry.carbs_g}g · F {entry.fat_g}g
                   </Typography.Text>
                 </div>
               </div>
 
-              <Flex align="center" gap={6}>
-                {entry.food_id && editingId === entry.id ? (
-                  <>
-                    <InputNumber
-                      size="small"
-                      min={0.1}
-                      value={draftQty}
-                      className="w-20"
-                      onChange={(value) => setDraftQty(Number(value) || 0)}
-                    />
-                    <Button size="small" type="primary" onClick={() => void saveQuantity(entry)}>
-                      Save
-                    </Button>
-                    <Button size="small" onClick={() => setEditingId(null)}>
-                      Cancel
-                    </Button>
-                  </>
-                ) : entry.food_id ? (
-                  <Button
-                    size="small"
-                    type="text"
-                    disabled={busy}
-                    onClick={() => {
-                      setEditingId(entry.id);
-                      setDraftQty(entry.quantity);
-                    }}
-                  >
-                    {entry.quantity} {entry.unit}
-                  </Button>
-                ) : null}
+              <Flex align="center" gap={4} className="shrink-0">
+                <Button
+                  size="small"
+                  type="text"
+                  disabled={busy}
+                  icon={<EditOutlined />}
+                  iconPlacement="end"
+                  className="tabular-nums !font-medium !text-[#0f172a]"
+                  aria-label={`Edit portion of ${entry.name}`}
+                  onClick={() => onEditPortion(entry)}
+                >
+                  {entry.quantity} {entry.unit}
+                </Button>
 
                 <Popconfirm
                   title="Remove this entry?"

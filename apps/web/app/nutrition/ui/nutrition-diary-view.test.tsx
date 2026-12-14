@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../theme/app-providers";
 import type { NutritionServices } from "../composition";
@@ -68,10 +69,16 @@ function makeServices(): NutritionServices {
     deleteFood: vi.fn(),
     searchExternalFoods: vi.fn().mockResolvedValue([]),
     getDiary: vi.fn().mockResolvedValue(initialDiary),
+    getEntry: vi.fn().mockResolvedValue(initialDiary.entries[0]),
     createEntry: vi.fn().mockResolvedValue(initialDiary.entries[0]),
     updateEntry: vi.fn().mockResolvedValue(initialDiary.entries[0]),
     deleteEntry: vi.fn().mockResolvedValue(undefined),
     copyEntries: vi.fn().mockResolvedValue([initialDiary.entries[0]]),
+    listSavedMeals: vi.fn().mockResolvedValue([]),
+    createSavedMeal: vi.fn(),
+    updateSavedMeal: vi.fn(),
+    deleteSavedMeal: vi.fn(),
+    logSavedMeal: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -82,12 +89,14 @@ describe("NutritionDiaryView", () => {
 
     render(
       <AppProviders>
-        <NutritionDiaryView
-          initialDiary={initialDiary}
-          initialFoods={sampleFoods}
-          todayIso="2026-12-13"
-          services={services}
-        />
+        <MemoryRouter>
+          <NutritionDiaryView
+            initialDiary={initialDiary}
+            initialFoods={sampleFoods}
+            todayIso="2026-12-13"
+            services={services}
+          />
+        </MemoryRouter>
       </AppProviders>,
     );
 
@@ -100,6 +109,7 @@ describe("NutritionDiaryView", () => {
 
     await user.click(screen.getByRole("button", { name: "Add to Breakfast" }));
     const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("tab", { name: "My foods" }));
     await user.click(within(dialog).getByRole("button", { name: /Grilled Chicken Breast/i }));
     await user.click(within(dialog).getByRole("button", { name: "Add to Breakfast" }));
 
@@ -119,12 +129,14 @@ describe("NutritionDiaryView", () => {
 
     render(
       <AppProviders>
-        <NutritionDiaryView
-          initialDiary={initialDiary}
-          initialFoods={sampleFoods}
-          todayIso="2026-12-13"
-          services={services}
-        />
+        <MemoryRouter>
+          <NutritionDiaryView
+            initialDiary={initialDiary}
+            initialFoods={sampleFoods}
+            todayIso="2026-12-13"
+            services={services}
+          />
+        </MemoryRouter>
       </AppProviders>,
     );
 
@@ -139,36 +151,27 @@ describe("NutritionDiaryView", () => {
     const user = userEvent.setup();
     const services = makeServices();
     const offFood = {
-      external_id: "7896051166412",
-      name: "Whey Chocolate",
-      brand: "Growth",
-      serving_size: 100,
-      serving_unit: "g" as const,
-      calories: 400,
-      protein_g: 80,
-      carbs_g: 10,
-      fat_g: 4,
+      external_id: "7896051166412", name: "Whey Chocolate", brand: "Growth",
+      serving_size: 100, serving_unit: "g" as const,
+      calories: 400, protein_g: 80, carbs_g: 10, fat_g: 4,
       image_url: "https://images.openfoodfacts.org/images/products/789/front.jpg",
     };
     vi.mocked(services.searchExternalFoods).mockResolvedValue([offFood]);
     vi.mocked(services.createFood).mockResolvedValue({
-      ...sampleFoods[0],
-      id: 2,
-      name: offFood.name,
-      brand: offFood.brand,
-      source: "open_food_facts",
-      external_id: offFood.external_id,
-      image_url: offFood.image_url,
+      ...sampleFoods[0], id: 2, name: offFood.name, brand: offFood.brand,
+      source: "open_food_facts", external_id: offFood.external_id, image_url: offFood.image_url,
     });
 
     render(
       <AppProviders>
-        <NutritionDiaryView
-          initialDiary={initialDiary}
-          initialFoods={sampleFoods}
-          todayIso="2026-12-13"
-          services={services}
-        />
+        <MemoryRouter>
+          <NutritionDiaryView
+            initialDiary={initialDiary}
+            initialFoods={sampleFoods}
+            todayIso="2026-12-13"
+            services={services}
+          />
+        </MemoryRouter>
       </AppProviders>,
     );
 

@@ -318,7 +318,7 @@ Requirements:
 
 Out of scope: public recipe sharing, grocery lists, automated meal-plan generation.
 
-Status: todo (issue [#33](https://github.com/AllanCordova/uplive/issues/33)).
+Status: done (issue [#33](https://github.com/AllanCordova/uplive/issues/33)).
 
 ## BL-017 — Nutrition weekly summary and Home hub card
 

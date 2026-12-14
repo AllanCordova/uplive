@@ -147,3 +147,20 @@ export function scaleFoodPreview(
     fat_g: Math.round(food.fat_g * ratio * 10) / 10,
   };
 }
+
+export function scaleEntryPreview(
+  entry: Pick<MealEntry, "quantity" | "calories" | "protein_g" | "carbs_g" | "fat_g">,
+  nextQuantity: number,
+): MacroTotals {
+  const ratio = entry.quantity > 0 && nextQuantity > 0 ? nextQuantity / entry.quantity : 0;
+  return {
+    calories: Math.round(entry.calories * ratio * 10) / 10,
+    protein_g: Math.round(entry.protein_g * ratio * 10) / 10,
+    carbs_g: Math.round(entry.carbs_g * ratio * 10) / 10,
+    fat_g: Math.round(entry.fat_g * ratio * 10) / 10,
+  };
+}
+
+export function portionPresetsForUnit(unit: string): number[] {
+  return unit === "g" || unit === "ml" ? [50, 100, 150, 200] : [0.5, 1, 2, 3];
+}

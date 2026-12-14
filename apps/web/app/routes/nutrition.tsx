@@ -14,16 +14,20 @@ export function meta() {
   ];
 }
 
-export async function clientLoader() {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
     const todayIso = localTodayIso();
-    const [diary, foods] = await Promise.all([
-      nutritionServices.getDiary(todayIso),
+    const requestedDate = new URL(request.url).searchParams.get("date");
+    const initialDate =
+      requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : todayIso;
+    const [diary, foods, savedMeals] = await Promise.all([
+      nutritionServices.getDiary(initialDate),
       nutritionServices.listFoods(),
+      nutritionServices.listSavedMeals(),
     ]);
-    return { user, diary, foods, todayIso };
+    return { user, diary, foods, savedMeals, todayIso };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -46,6 +50,7 @@ export default function NutritionRoute({ loaderData }: Route.ComponentProps) {
         <NutritionDiaryView
           initialDiary={loaderData.diary}
           initialFoods={loaderData.foods}
+          initialSavedMeals={loaderData.savedMeals}
           todayIso={loaderData.todayIso}
           services={nutritionServices}
         />

@@ -12,6 +12,7 @@ module Nutrition
     def delete_food(id, user_id:) = raise NotImplementedError
 
     def list_entries(user_id:, date:) = raise NotImplementedError
+    def find_entry(id, user_id:) = raise NotImplementedError
     def create_entry(user_id:, **attributes) = raise NotImplementedError
     def update_entry(id, user_id:, **attributes) = raise NotImplementedError
     def delete_entry(id, user_id:) = raise NotImplementedError

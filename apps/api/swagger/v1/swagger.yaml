@@ -807,6 +807,13 @@ paths:
       required: true
       schema:
         type: integer
+    get:
+      summary: Show meal entry
+      tags:
+      - Nutrition
+      responses:
+        '200':
+          description: entry returned
     patch:
       summary: Update meal entry
       tags:
@@ -1009,6 +1016,140 @@ paths:
       responses:
         '204':
           description: routine deleted
+  "/saved_meals":
+    get:
+      summary: List saved meals
+      tags:
+      - Nutrition
+      responses:
+        '200':
+          description: saved meals listed
+    post:
+      summary: Create saved meal
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '201':
+          description: saved meal created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                saved_meal:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    notes:
+                      type: string
+                      nullable: true
+                    default_servings:
+                      type: number
+                    items:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          food_id:
+                            type: integer
+                            nullable: true
+                          name:
+                            type: string
+                          quantity:
+                            type: number
+                          unit:
+                            type: string
+                          calories:
+                            type: number
+                          protein_g:
+                            type: number
+                          carbs_g:
+                            type: number
+                          fat_g:
+                            type: number
+                  required:
+                  - name
+                  - items
+              required:
+              - saved_meal
+  "/saved_meals/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update saved meal
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '200':
+          description: saved meal updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                saved_meal:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    notes:
+                      type: string
+                      nullable: true
+                    default_servings:
+                      type: number
+                    items:
+                      type: array
+                      items:
+                        type: object
+    delete:
+      summary: Delete saved meal
+      tags:
+      - Nutrition
+      responses:
+        '204':
+          description: saved meal deleted
+  "/saved_meals/{id}/log":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      summary: Log saved meal to diary
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '201':
+          description: entries logged
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                occurred_on:
+                  type: string
+                  example: '2026-12-14'
+                meal_slot:
+                  type: string
+                  example: breakfast
+                servings:
+                  type: number
+                  example: 1.5
+              required:
+              - occurred_on
+              - meal_slot
   "/tasks":
     get:
       summary: List tasks

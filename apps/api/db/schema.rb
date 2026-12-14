@@ -10,9 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_125500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_140500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "catalog_foods", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.string "name", null: false
+    t.string "brand"
+    t.string "image_url"
+    t.decimal "serving_size", precision: 8, scale: 2, default: "100.0", null: false
+    t.string "serving_unit", default: "g", null: false
+    t.decimal "calories", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "protein_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "carbs_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "fat_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.datetime "synced_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_catalog_foods_on_external_id", unique: true
+    t.index ["synced_at"], name: "index_catalog_foods_on_synced_at"
+  end
 
   create_table "exercises", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -147,6 +165,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_125500) do
     t.index ["user_id"], name: "index_routines_on_user_id"
   end
 
+  create_table "saved_meal_items", force: :cascade do |t|
+    t.bigint "saved_meal_id", null: false
+    t.bigint "food_id"
+    t.string "name", null: false
+    t.decimal "quantity", precision: 8, scale: 2, null: false
+    t.string "unit", default: "g", null: false
+    t.decimal "calories", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "protein_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "carbs_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.decimal "fat_g", precision: 8, scale: 1, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["food_id"], name: "index_saved_meal_items_on_food_id"
+    t.index ["saved_meal_id", "position"], name: "index_saved_meal_items_on_saved_meal_id_and_position"
+    t.index ["saved_meal_id"], name: "index_saved_meal_items_on_saved_meal_id"
+  end
+
+  create_table "saved_meals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.decimal "default_servings", precision: 8, scale: 2, default: "1.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_saved_meals_on_user_id_and_name"
+    t.index ["user_id"], name: "index_saved_meals_on_user_id"
+  end
+
   create_table "session_exercises", force: :cascade do |t|
     t.bigint "workout_session_id", null: false
     t.bigint "exercise_id"
@@ -260,6 +307,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_125500) do
   add_foreign_key "routine_exercises", "routines"
   add_foreign_key "routines", "habits", on_delete: :nullify
   add_foreign_key "routines", "users"
+  add_foreign_key "saved_meal_items", "foods", on_delete: :nullify
+  add_foreign_key "saved_meal_items", "saved_meals"
+  add_foreign_key "saved_meals", "users"
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "workout_sessions"
   add_foreign_key "session_sets", "session_exercises"

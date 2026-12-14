@@ -4,6 +4,7 @@ class Food < ApplicationRecord
 
   belongs_to :user
   has_many :meal_entries, dependent: :nullify
+  has_many :saved_meal_items, dependent: :nullify
 
   validates :name, presence: true, length: { maximum: 140 }
   validates :brand, length: { maximum: 100 }, allow_nil: true

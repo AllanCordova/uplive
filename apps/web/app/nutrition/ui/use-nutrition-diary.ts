@@ -1,14 +1,15 @@
 import { App } from "antd";
 import { useState } from "react";
 import type { NutritionServices } from "../composition";
-import type {
-  DailyDiary,
-  ExternalFood,
-  Food,
-  FoodInput,
-  MealEntry,
-  MealSlot,
-  NutritionGoalInput,
+import {
+  MEAL_SLOT_LABELS,
+  type DailyDiary,
+  type ExternalFood,
+  type Food,
+  type FoodInput,
+  type MealEntry,
+  type MealSlot,
+  type NutritionGoalInput,
 } from "../domain/nutrition";
 
 export function shiftIsoDate(isoDate: string, deltaDays: number): string {
@@ -57,7 +58,11 @@ export function useNutritionDiary(
     try {
       const copied = await services.copyEntries(previousDate, diary.date, mealSlot);
       if (copied.length === 0) {
-        message.info("No entries found on the previous day");
+        message.info(
+          mealSlot
+            ? `Nothing logged for ${MEAL_SLOT_LABELS[mealSlot]} on ${previousDate} to copy`
+            : `Nothing logged on ${previousDate} to copy`,
+        );
       } else {
         await refreshAll();
         message.success(`Copied ${copied.length} ${copied.length === 1 ? "entry" : "entries"}`);
@@ -117,7 +122,7 @@ export function useNutritionDiary(
     return food;
   }
 
-  async function importExternalAndLog(slot: MealSlot, item: ExternalFood) {
+  async function importExternalAndLog(slot: MealSlot, item: ExternalFood, quantity?: number) {
     const food = await services.createFood({
       name: item.name,
       brand: item.brand,
@@ -135,7 +140,7 @@ export function useNutritionDiary(
       food_id: food.id,
       occurred_on: diary.date,
       meal_slot: slot,
-      quantity: food.serving_size,
+      quantity: quantity && quantity > 0 ? quantity : food.serving_size,
     });
     await refreshAll();
   }
@@ -172,6 +177,7 @@ export function useNutritionDiary(
     diary,
     foods,
     busy,
+    refreshAll,
     loadDate,
     saveGoal,
     copyFromPrevious,

@@ -186,6 +186,15 @@ RSpec.describe "Nutrition API", type: :request do
   path "/nutrition/entries/{id}" do
     parameter name: :id, in: :path, type: :integer
 
+    get "Show meal entry" do
+      tags "Nutrition"
+      produces "application/json"
+      response "200", "entry returned" do
+        let(:id) { entry!.id }
+        run_test!
+      end
+    end
+
     patch "Update meal entry" do
       tags "Nutrition"
       consumes "application/json"
