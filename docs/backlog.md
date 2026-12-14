@@ -301,7 +301,7 @@ Behavior:
 - Home (`/`) displays a Today's nutrition summary card linking to `/nutrition`; both desktop nav and the mobile bottom tab bar include `Nutrition`.
 - Authenticated, email-verified only; all operations scoped to `current_user`. Deleting a user removes their nutrition goal, foods, and meal entries.
 
-Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), weekly averages & consistency summary (`BL-017`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
+Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
 
 Status: done (issue [#32](https://github.com/AllanCordova/uplive/issues/32)).
 
@@ -319,21 +319,6 @@ Requirements:
 Out of scope: public recipe sharing, grocery lists, automated meal-plan generation.
 
 Status: done (issue [#33](https://github.com/AllanCordova/uplive/issues/33)).
-
-## BL-017 — Nutrition weekly summary and Home hub card
-
-Surface consistency across the week and connect Nutrition to the upLive Home day without coupling domains.
-
-Requirements:
-
-- **Weekly summary** on `/nutrition`: 7-day strip with daily calorie totals and rolling 7-day averages for kcal, protein, carbs, and fat against daily targets.
-- **Home hub (`/`)**: compact today’s Nutrition card alongside Schedule, Habits, and today’s Workout showing consumed vs. target kcal + P/C/F and a quick link to `/nutrition`.
-- Nav bar adds `Nutrition` (`/nutrition`) alongside Home · Schedule · Habits · Workouts.
-- Keep domains separate: Habits never show grams/kcal; Workouts never show food logs.
-
-Out of scope: optional Habit auto check-in link (may add later if needed), CSV export, heavy charting libraries.
-
-Status: todo (issue [#34](https://github.com/AllanCordova/uplive/issues/34)).
 
 ## BL-018 — Body weight log and adaptive calorie suggestions
 
