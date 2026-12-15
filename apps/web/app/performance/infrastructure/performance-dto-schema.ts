@@ -55,6 +55,14 @@ export const strengthProgressDtoSchema: z.ZodType<StrengthProgress> = z.object({
     legs: z.enum(["neutral", "low", "mid", "high"]),
     core: z.enum(["neutral", "low", "mid", "high"]),
   }),
+  muscle_sets: z.object({
+    chest: z.number(),
+    back: z.number(),
+    shoulders: z.number(),
+    arms: z.number(),
+    legs: z.number(),
+    core: z.number(),
+  }),
 });
 
 export const performanceSettingsDtoSchema: z.ZodType<PerformanceSettings> = z.object({

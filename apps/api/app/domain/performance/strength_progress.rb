@@ -29,7 +29,8 @@ module Performance
         progression_hits: days.sum { |day| day[:progression_hits] },
         protein_bonus_days: days.count { |day| day[:protein_met] },
         days:,
-        muscles: muscle_levels
+        muscles: muscle_levels,
+        muscle_sets: REGIONS.index_with { |region| muscle_counts[region] }
       }
     end
 
@@ -69,18 +70,24 @@ module Performance
       }
     end
 
-    def muscle_levels
-      counts = Hash.new(0)
-      ordered_sessions.each do |session|
-        next unless session.occurred_on.between?(@muscle_from, @through)
+    def muscle_counts
+      @muscle_counts ||= begin
+        counts = Hash.new(0)
+        ordered_sessions.each do |session|
+          next unless session.occurred_on.between?(@muscle_from, @through)
 
-        session.exercises.each do |exercise|
-          next unless exercise.activity_kind == "strength" && REGIONS.include?(exercise.muscle_group)
+          session.exercises.each do |exercise|
+            next unless exercise.activity_kind == "strength" && REGIONS.include?(exercise.muscle_group)
 
-          counts[exercise.muscle_group] += exercise.sets.count(&:completed)
+            counts[exercise.muscle_group] += exercise.sets.count(&:completed)
+          end
         end
+        counts
       end
-      REGIONS.index_with { |region| level_for(counts[region]) }
+    end
+
+    def muscle_levels
+      REGIONS.index_with { |region| level_for(muscle_counts[region]) }
     end
 
     def ordered_sessions

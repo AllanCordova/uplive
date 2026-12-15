@@ -99,8 +99,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/nutrition/ui/body-weight-drawer.test.tsx`: body weight weigh-in logging, EMA trend chart rendering, and explicit confirmation of editable adaptive calorie targets.
 - `app/nutrition/ui/saved-meals-ui.test.tsx`: logging saved meals with serving multipliers (`1.5×`) and one-action "Save meal as template" from a diary slot.
 - `app/performance/domain/week-range.test.ts`: Monday-start week containing a date.
-- `app/performance/ui/energy-balance-chart.test.tsx`: eaten and spent series labels.
-- `app/performance/ui/muscle-map.test.tsx`: region names and recent stimulus levels.
+- `app/performance/ui/energy-balance-chart.test.tsx`: grouped eaten and spent bars, with future days left empty.
+- `app/performance/ui/muscle-map.test.tsx`: front and back silhouettes plus muscle region levels.
 
 ## Suggested local checklist
 

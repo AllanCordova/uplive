@@ -390,7 +390,7 @@ Muscle map (decided):
 
 Out of scope: bioimpedance, body-fat %, RPE logging, supersets, a finer muscle atlas, social comparison.
 
-Status: in progress (issue [#44](https://github.com/AllanCordova/uplive/issues/44)).
+Status: done (issue [#44](https://github.com/AllanCordova/uplive/issues/44)).
 
 ## BL-021 — Sport practice levels and skill milestones
 

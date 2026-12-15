@@ -20,4 +20,5 @@ export type StrengthProgress = {
   protein_bonus_days: number;
   days: StrengthDay[];
   muscles: Record<MuscleRegion, StimulusLevel>;
+  muscle_sets: Record<MuscleRegion, number>;
 };
