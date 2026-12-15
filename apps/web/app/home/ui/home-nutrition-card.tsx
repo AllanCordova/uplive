@@ -9,7 +9,7 @@ type HomeNutritionCardProps = {
 
 export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
   const consumed = Math.round(diary.totals.calories);
-  const target = diary.goal.calories_target;
+  const target = diary.displayed_calories_target;
   const remaining = target - consumed;
   const percent = target > 0 ? Math.min(100, Math.round((consumed / target) * 100)) : 0;
 

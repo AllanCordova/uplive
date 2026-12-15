@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -142,6 +142,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
     t.string "goal_direction", default: "maintain", null: false
     t.decimal "weekly_rate_kg", precision: 4, scale: 2, default: "0.0", null: false
     t.index ["user_id"], name: "index_nutrition_goals_on_user_id", unique: true
+  end
+
+  create_table "performance_settings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "sex"
+    t.integer "age_years"
+    t.decimal "height_cm", precision: 5, scale: 1
+    t.boolean "include_workout_calories_in_target", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_performance_settings_on_user_id", unique: true
   end
 
   create_table "routine_exercises", force: :cascade do |t|
@@ -317,6 +328,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   add_foreign_key "meal_entries", "foods", on_delete: :nullify
   add_foreign_key "meal_entries", "users"
   add_foreign_key "nutrition_goals", "users"
+  add_foreign_key "performance_settings", "users"
   add_foreign_key "routine_exercises", "exercises"
   add_foreign_key "routine_exercises", "routines"
   add_foreign_key "routines", "habits", on_delete: :nullify

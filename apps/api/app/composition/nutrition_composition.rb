@@ -33,7 +33,7 @@ module NutritionComposition
   def search_external_foods = Nutrition::SearchExternalFoods.new(catalog_repository:)
   def sync_catalog_foods = Nutrition::SyncCatalogFoods.new(search_port:, catalog_repository:)
 
-  def get_diary = Nutrition::GetDiary.new(repository:)
+  def get_diary = Nutrition::GetDiary.new(repository:, energy_bonus: PerformanceComposition.energy_bonus)
   def get_meal_entry = Nutrition::GetMealEntry.new(repository:)
   def create_meal_entry = Nutrition::CreateMealEntry.new(repository:)
   def update_meal_entry = Nutrition::UpdateMealEntry.new(repository:)

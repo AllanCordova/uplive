@@ -38,6 +38,9 @@ const initialDiary: DailyDiary = {
     updated_at: "2026-12-13T00:00:00Z",
   },
   totals: { calories: 318, protein_g: 64, carbs_g: 0, fat_g: 5 },
+  workout_kcal: 0,
+  include_workout_calories_in_target: false,
+  displayed_calories_target: 2000,
   entries: [
     {
       id: 10,

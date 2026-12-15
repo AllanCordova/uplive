@@ -6,6 +6,8 @@ import type { DailyDiary } from "../../nutrition/domain/nutrition";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
 import { plannedWeekdays } from "../../workouts/ui/routine-schedule";
+import type { EnergyBalance } from "../../performance/domain/energy-balance";
+import { HomeEnergyCard } from "./home-energy-card";
 import { HomeHubLink } from "./home-hub-link";
 import { HomeNutritionCard } from "./home-nutrition-card";
 import { HomeWeekStrip } from "./home-week-strip";
@@ -21,6 +23,7 @@ type HomeDashboardProps = {
   activeSession: WorkoutSession | null;
   completedToday: WorkoutSession[];
   nutritionDiary: DailyDiary;
+  energyBalance: EnergyBalance;
   restMarked: boolean;
   busy: boolean;
   onStart: (routineId: number) => void;
@@ -48,6 +51,7 @@ export function HomeDashboard({
   activeSession,
   completedToday,
   nutritionDiary,
+  energyBalance,
   restMarked,
   busy,
   onStart,
@@ -114,6 +118,7 @@ export function HomeDashboard({
       />
 
       <HomeNutritionCard diary={nutritionDiary} />
+      <HomeEnergyCard balance={energyBalance} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <HomeHubLink

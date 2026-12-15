@@ -50,6 +50,9 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/saved_meals_swagger_spec.rb`: Saved Meals OpenAPI paths (`/saved_meals`, `/saved_meals/{id}`, `/saved_meals/{id}/log`).
 - `spec/requests/body_weights_spec.rb`: unique daily weight upsert, EMA trend listing, adaptive calorie suggestion without auto-apply, goal direction/rate updates, ownership isolation, and account deletion cleanup.
 - `spec/requests/body_weights_swagger_spec.rb`: Body Weights & Adaptive Nutrition OpenAPI paths (`/nutrition/body_weights`, `/nutrition/body_weights/{date}`, `/nutrition/adaptive_suggestion`).
+- `spec/performance/energy_balance_spec.rb`: MET run estimate, capped strength duration, basal, optional target bump, and missing weight.
+- `spec/requests/performance_spec.rb`: settings, week balance, diary target bump without rewriting the goal, ownership, and account deletion.
+- `spec/requests/performance_swagger_spec.rb`: Performance OpenAPI paths (`/performance/settings`, `/performance/energy_balance`).
 
 ## Frontend (`apps/web`)
 
@@ -93,6 +96,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/nutrition/ui/entry-portion-modal.test.tsx`: in-page portion edit modal live macro preview and saving updated quantity.
 - `app/nutrition/ui/body-weight-drawer.test.tsx`: body weight weigh-in logging, EMA trend chart rendering, and explicit confirmation of editable adaptive calorie targets.
 - `app/nutrition/ui/saved-meals-ui.test.tsx`: logging saved meals with serving multipliers (`1.5×`) and one-action "Save meal as template" from a diary slot.
+- `app/performance/domain/week-range.test.ts`: Monday-start week containing a date.
+- `app/performance/ui/energy-balance-chart.test.tsx`: eaten and spent series labels.
 
 ## Suggested local checklist
 

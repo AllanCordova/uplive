@@ -8,6 +8,8 @@ import type { Weekday } from "../habits/domain/habit";
 import { habitServices } from "../habits/composition";
 import { HomeDashboard } from "../home/ui/home-dashboard";
 import { nutritionServices } from "../nutrition/composition";
+import { performanceServices } from "../performance/composition";
+import { weekRangeContaining } from "../performance/domain/week-range";
 import { taskServices } from "../tasks/composition";
 import { workoutServices } from "../workouts/composition";
 import { scheduledToday, todayIso } from "../workouts/ui/routine-schedule";
@@ -25,7 +27,8 @@ export async function clientLoader() {
     if (!user.email_verified) throw redirect("/verify-email");
     const weekday = new Date().getDay() as Weekday;
     const today = todayIso();
-    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays, nutritionDiary] =
+    const week = weekRangeContaining(today);
+    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays, nutritionDiary, energyBalance] =
       await Promise.all([
         taskServices.listTasks({ status: "pending", due: "today" }),
         taskServices.listTasks({ status: "pending" }),
@@ -34,6 +37,7 @@ export async function clientLoader() {
         workoutServices.listSessions(),
         workoutServices.listRestDays(),
         nutritionServices.getDiary(today),
+        performanceServices.getEnergyBalance(week.from, week.to, today),
       ]);
     const habitsToday = habits.filter((habit) => habit.schedule_days.includes(weekday));
     const routinesToday = routines.filter((routine) => scheduledToday(routine, weekday));
@@ -51,6 +55,7 @@ export async function clientLoader() {
       activeSession,
       completedToday,
       nutritionDiary,
+      energyBalance,
       restMarked: restDays.some((day) => day.occurred_on === today),
     };
   } catch (error) {
@@ -115,6 +120,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           activeSession={loaderData.activeSession}
           completedToday={loaderData.completedToday}
           nutritionDiary={loaderData.nutritionDiary}
+          energyBalance={loaderData.energyBalance}
           restMarked={restMarked}
           busy={busy}
           onStart={(routineId) => void startRoutine(routineId)}

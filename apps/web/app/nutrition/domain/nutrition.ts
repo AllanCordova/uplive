@@ -113,6 +113,9 @@ export type DailyDiary = {
   goal: NutritionGoal;
   totals: MacroTotals;
   entries: MealEntry[];
+  workout_kcal: number;
+  include_workout_calories_in_target: boolean;
+  displayed_calories_target: number;
 };
 
 export type CreateFoodEntryInput = {

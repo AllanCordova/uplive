@@ -13,6 +13,7 @@ class User < ApplicationRecord
   has_many :saved_meals, dependent: :destroy
   has_many :meal_entries, dependent: :destroy
   has_many :foods, dependent: :destroy
+  has_one :performance_setting, dependent: :destroy
 
 
   normalizes :email, with: ->(email) { email.strip.downcase }

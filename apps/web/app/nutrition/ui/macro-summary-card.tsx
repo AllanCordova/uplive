@@ -1,11 +1,15 @@
 import { SettingOutlined } from "@ant-design/icons";
-import { Button, Card, Flex, Progress, Typography } from "antd";
+import { Button, Card, Flex, Progress, Switch, Typography } from "antd";
 import type { MacroTotals, NutritionGoal } from "../domain/nutrition";
 
 type MacroSummaryCardProps = {
   goal: NutritionGoal;
   totals: MacroTotals;
+  caloriesTarget: number;
+  workoutKcal: number;
+  includeWorkoutCalories: boolean;
   onEditGoal: () => void;
+  onIncludeWorkoutCalories?: (include: boolean) => void;
 };
 
 type MacroBarProps = {
@@ -40,13 +44,19 @@ function MacroBar({ label, consumed, target, color }: MacroBarProps) {
   );
 }
 
-export function MacroSummaryCard({ goal, totals, onEditGoal }: MacroSummaryCardProps) {
+export function MacroSummaryCard({
+  goal,
+  totals,
+  caloriesTarget,
+  workoutKcal,
+  includeWorkoutCalories,
+  onEditGoal,
+  onIncludeWorkoutCalories,
+}: MacroSummaryCardProps) {
   const calPct =
-    goal.calories_target > 0
-      ? Math.min(100, Math.round((totals.calories / goal.calories_target) * 100))
-      : 0;
-  const remaining = Math.round(goal.calories_target - totals.calories);
-  const reachedTarget = remaining <= 0 && totals.calories <= goal.calories_target * 1.1;
+    caloriesTarget > 0 ? Math.min(100, Math.round((totals.calories / caloriesTarget) * 100)) : 0;
+  const remaining = Math.round(caloriesTarget - totals.calories);
+  const reachedTarget = remaining <= 0 && totals.calories <= caloriesTarget * 1.1;
 
   return (
     <Card className="shadow-sm">
@@ -60,7 +70,7 @@ export function MacroSummaryCard({ goal, totals, onEditGoal }: MacroSummaryCardP
             format={() => (
               <div className="leading-tight tabular-nums">
                 <div className="text-base font-bold text-[#0f172a]">{Math.round(totals.calories)}</div>
-                <div className="text-[11px] text-[#64748b]">of {goal.calories_target}</div>
+                <div className="text-[11px] text-[#64748b]">of {caloriesTarget}</div>
               </div>
             )}
           />
@@ -71,7 +81,8 @@ export function MacroSummaryCard({ goal, totals, onEditGoal }: MacroSummaryCardP
                 : `${Math.abs(remaining)} kcal over target`}
             </Typography.Text>
             <Typography.Text type="secondary" className="!text-xs">
-              Daily target · {goal.calories_target} kcal
+              Daily target · {caloriesTarget} kcal
+              {includeWorkoutCalories ? ` · includes ${workoutKcal} estimated workout kcal` : ""}
             </Typography.Text>
           </Flex>
         </Flex>
@@ -79,6 +90,16 @@ export function MacroSummaryCard({ goal, totals, onEditGoal }: MacroSummaryCardP
         <Button icon={<SettingOutlined />} onClick={onEditGoal}>
           Edit targets
         </Button>
+      </Flex>
+
+      <Flex align="center" justify="space-between" gap={12} className="!mt-4">
+        <Typography.Text className="!text-sm">Add workout calories to today’s target?</Typography.Text>
+        <Switch
+          checked={includeWorkoutCalories}
+          disabled={!onIncludeWorkoutCalories}
+          onChange={(checked) => onIncludeWorkoutCalories?.(checked)}
+          aria-label="Add workout calories to today’s target?"
+        />
       </Flex>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">

@@ -944,6 +944,71 @@ paths:
               required:
               - from_date
               - to_date
+  "/performance/settings":
+    get:
+      summary: Read energy balance settings
+      tags:
+      - Performance
+      responses:
+        '200':
+          description: settings returned
+    patch:
+      summary: Update energy balance settings
+      tags:
+      - Performance
+      parameters: []
+      responses:
+        '200':
+          description: settings saved
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                settings:
+                  type: object
+                  properties:
+                    sex:
+                      type: string
+                      nullable: true
+                      enum:
+                      - male
+                      - female
+                    age_years:
+                      type: integer
+                      nullable: true
+                    height_cm:
+                      type: number
+                      nullable: true
+                    include_workout_calories_in_target:
+                      type: boolean
+              required:
+              - settings
+  "/performance/energy_balance":
+    get:
+      summary: Week energy balance of eaten calories versus estimated spent calories
+      tags:
+      - Performance
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: energy balance returned
   "/routines/{id}/cover":
     parameters:
     - name: id
