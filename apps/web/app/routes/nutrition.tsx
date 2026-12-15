@@ -5,6 +5,7 @@ import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { localTodayIso } from "../habits/domain/habit";
 import { nutritionServices } from "../nutrition/composition";
+import { performanceServices } from "../performance/composition";
 import { NutritionDiaryView } from "../nutrition/ui/nutrition-diary-view";
 
 export function meta() {
@@ -57,6 +58,9 @@ export default function NutritionRoute({ loaderData }: Route.ComponentProps) {
           initialSuggestion={loaderData.adaptiveSuggestion}
           todayIso={loaderData.todayIso}
           services={nutritionServices}
+          onIncludeWorkoutCalories={async (include) => {
+            await performanceServices.updateSettings({ include_workout_calories_in_target: include });
+          }}
         />
       </main>
     </div>

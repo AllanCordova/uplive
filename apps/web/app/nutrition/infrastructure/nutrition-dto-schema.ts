@@ -99,4 +99,7 @@ export const dailyDiaryDtoSchema: z.ZodType<DailyDiary> = z.object({
     fat_g: z.number(),
   }),
   entries: mealEntriesDtoSchema,
+  workout_kcal: z.number(),
+  include_workout_calories_in_target: z.boolean(),
+  displayed_calories_target: z.number(),
 });

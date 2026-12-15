@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: "/habits", label: "Habits", match: (path: string) => path.startsWith("/habits") },
   { to: "/workouts", label: "Workouts", match: (path: string) => path.startsWith("/workouts") },
   { to: "/nutrition", label: "Nutrition", match: (path: string) => path.startsWith("/nutrition") },
+  { to: "/performance", label: "Performance", match: (path: string) => path.startsWith("/performance") },
 ] as const;
 
 type AppHeaderProps = {

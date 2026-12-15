@@ -65,4 +65,9 @@ Rails.application.routes.draw do
     delete "body_weights/:date", to: "body_weights#destroy"
     get :adaptive_suggestion, to: "body_weights#suggestion"
   end
+
+  scope :performance do
+    resource :settings, only: %i[show update], controller: "performance_settings"
+    get :energy_balance, to: "performance_energy#show"
+  end
 end
