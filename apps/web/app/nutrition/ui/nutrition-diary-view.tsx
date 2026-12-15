@@ -1,24 +1,29 @@
-import { BookOutlined, CopyOutlined, LeftOutlined, RightOutlined, UnorderedListOutlined } from "@ant-design/icons";
-import { Button, Flex, Modal, Typography } from "antd";
+import { Alert, Button, Flex, Modal } from "antd";
 import { useState } from "react";
 import type { NutritionServices } from "../composition";
-import { MEAL_SLOTS, type DailyDiary, type Food, type MealEntry, type MealSlot } from "../domain/nutrition";
+import type { AdaptiveSuggestion, BodyWeightLog } from "../domain/body-weight";
+import { MEAL_SLOTS, type DailyDiary, type Food, type MealEntry, type MealSlot, type NutritionGoalInput } from "../domain/nutrition";
 import { savedMealDraftFromEntries, type SavedMeal, type SavedMealInput } from "../domain/saved-meal";
 import { AddEntryModal } from "./add-entry-modal";
+import { BodyWeightDrawer } from "./body-weight-drawer";
 import { EntryPortionModal } from "./entry-portion-modal";
 import { FoodLibraryDrawer } from "./food-library-drawer";
 import { MacroSummaryCard } from "./macro-summary-card";
 import { MealSlotCard } from "./meal-slot-card";
+import { NutritionDiaryHeader } from "./nutrition-diary-header";
 import { NutritionGoalModal } from "./nutrition-goal-modal";
 import { SavedMealForm } from "./saved-meal-form";
 import { SavedMealsDrawer } from "./saved-meals-drawer";
-import { shiftIsoDate, useNutritionDiary } from "./use-nutrition-diary";
+import { useBodyWeights } from "./use-body-weights";
+import { useNutritionDiary } from "./use-nutrition-diary";
 import { useSavedMeals } from "./use-saved-meals";
 
 type NutritionDiaryViewProps = {
   initialDiary: DailyDiary;
   initialFoods: Food[];
   initialSavedMeals?: SavedMeal[];
+  initialBodyWeights?: BodyWeightLog[];
+  initialSuggestion?: AdaptiveSuggestion | null;
   todayIso: string;
   services: NutritionServices;
 };
@@ -27,6 +32,8 @@ export function NutritionDiaryView({
   initialDiary,
   initialFoods,
   initialSavedMeals = [],
+  initialBodyWeights = [],
+  initialSuggestion = null,
   todayIso,
   services,
 }: NutritionDiaryViewProps) {
@@ -34,64 +41,50 @@ export function NutritionDiaryView({
   const [goalOpen, setGoalOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [savedMealsOpen, setSavedMealsOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
   const [templateDraft, setTemplateDraft] = useState<SavedMealInput | null>(null);
   const [editingEntry, setEditingEntry] = useState<MealEntry | null>(null);
 
   const state = useNutritionDiary(initialDiary, initialFoods, services);
   const meals = useSavedMeals(initialSavedMeals, services, () => state.refreshAll());
+  const weights = useBodyWeights(initialBodyWeights, initialSuggestion, services);
+
+  const showSuggestionBanner =
+    weights.suggestion?.status === "ready" &&
+    weights.suggestion.delta_calories !== null &&
+    Math.abs(weights.suggestion.delta_calories) >= 30;
+
+  async function handleSaveGoal(input: NutritionGoalInput) {
+    await state.saveGoal(input);
+    await weights.refreshWeights(todayIso);
+  }
 
   return (
     <Flex vertical gap={20}>
-      <Flex align="start" justify="space-between" gap={16} wrap>
-        <Flex vertical gap={4}>
-          <Typography.Title level={2} className="!mb-0">
-            Nutrition
-          </Typography.Title>
-          <Typography.Text type="secondary">
-            Track daily calories and macros with fast repeat logging.
-          </Typography.Text>
-        </Flex>
-        <Flex align="center" gap={8} wrap>
-          <Button icon={<BookOutlined />} onClick={() => setSavedMealsOpen(true)}>
-            Saved meals
-          </Button>
-          <Button icon={<UnorderedListOutlined />} onClick={() => setLibraryOpen(true)}>
-            Food library
-          </Button>
-          <Button
-            icon={<CopyOutlined />}
-            disabled={state.busy}
-            onClick={() => void state.copyFromPrevious()}
-          >
-            Copy previous day
-          </Button>
-        </Flex>
-      </Flex>
+      <NutritionDiaryHeader
+        date={state.diary.date}
+        todayIso={todayIso}
+        busy={state.busy}
+        onOpenWeight={() => setWeightOpen(true)}
+        onOpenSavedMeals={() => setSavedMealsOpen(true)}
+        onOpenLibrary={() => setLibraryOpen(true)}
+        onCopyPreviousDay={() => void state.copyFromPrevious()}
+        onSelectDate={(date) => void state.loadDate(date)}
+      />
 
-      <Flex align="center" justify="space-between" gap={12}>
-        <Button
-          icon={<LeftOutlined />}
-          disabled={state.busy}
-          aria-label="Previous day"
-          onClick={() => void state.loadDate(shiftIsoDate(state.diary.date, -1))}
-        />
-        <Flex align="center" gap={8}>
-          <Typography.Text strong className="!text-base tabular-nums">
-            {state.diary.date === todayIso ? `Today · ${state.diary.date}` : state.diary.date}
-          </Typography.Text>
-          {state.diary.date !== todayIso ? (
-            <Button size="small" disabled={state.busy} onClick={() => void state.loadDate(todayIso)}>
-              Today
+      {showSuggestionBanner && weights.suggestion?.suggested_goal ? (
+        <Alert
+          type="info"
+          showIcon
+          title={`Adaptive check-in ready: ${weights.suggestion.suggested_goal.calories_target} kcal/day suggested`}
+          description={weights.suggestion.reason}
+          action={
+            <Button size="small" type="primary" onClick={() => setWeightOpen(true)}>
+              Review check-in
             </Button>
-          ) : null}
-        </Flex>
-        <Button
-          icon={<RightOutlined />}
-          disabled={state.busy}
-          aria-label="Next day"
-          onClick={() => void state.loadDate(shiftIsoDate(state.diary.date, 1))}
+          }
         />
-      </Flex>
+      ) : null}
 
       <MacroSummaryCard
         goal={state.diary.goal}
@@ -138,7 +131,7 @@ export function NutritionDiaryView({
         open={goalOpen}
         goal={state.diary.goal}
         onClose={() => setGoalOpen(false)}
-        onSave={state.saveGoal}
+        onSave={handleSaveGoal}
       />
 
       <EntryPortionModal
@@ -170,15 +163,18 @@ export function NutritionDiaryView({
         onDelete={meals.deleteSavedMeal}
       />
 
-      <Modal
-        title="Save meal as template"
-        open={templateDraft !== null}
-        onCancel={() => setTemplateDraft(null)}
-        footer={null}
-        destroyOnHidden
-        centered
-        width={620}
-      >
+      <BodyWeightDrawer
+        open={weightOpen}
+        defaultDate={todayIso}
+        logs={weights.logs}
+        suggestion={weights.suggestion}
+        onClose={() => setWeightOpen(false)}
+        onUpsertWeight={(date, input) => weights.upsertWeight(date, input, todayIso)}
+        onDeleteWeight={(date) => weights.deleteWeight(date, todayIso)}
+        onUpdateGoal={handleSaveGoal}
+      />
+
+      <Modal title="Save meal as template" open={templateDraft !== null} onCancel={() => setTemplateDraft(null)} footer={null} destroyOnHidden centered width={620}>
         {templateDraft ? (
           <SavedMealForm
             foods={state.foods}

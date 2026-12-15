@@ -13,6 +13,7 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "./domain/nutrition";
+import type { AdaptiveSuggestion, BodyWeightInput, BodyWeightLog } from "./domain/body-weight";
 import type { LogSavedMealInput, SavedMeal, SavedMealInput } from "./domain/saved-meal";
 import { HttpNutritionGateway } from "./infrastructure/http-nutrition-gateway";
 
@@ -35,6 +36,10 @@ export type NutritionServices = {
   updateSavedMeal: (id: number, input: SavedMealInput) => Promise<SavedMeal>;
   deleteSavedMeal: (id: number) => Promise<void>;
   logSavedMeal: (id: number, input: LogSavedMealInput) => Promise<MealEntry[]>;
+  listBodyWeights: (params?: { days?: number; endDate?: string }) => Promise<BodyWeightLog[]>;
+  upsertBodyWeight: (date: string, input: BodyWeightInput) => Promise<BodyWeightLog>;
+  deleteBodyWeight: (date: string) => Promise<void>;
+  getAdaptiveSuggestion: (date?: string) => Promise<AdaptiveSuggestion>;
 };
 
 export function createNutritionServices(
@@ -59,6 +64,10 @@ export function createNutritionServices(
     updateSavedMeal: (id, input) => gateway.updateSavedMeal(id, input),
     deleteSavedMeal: (id) => gateway.deleteSavedMeal(id),
     logSavedMeal: (id, input) => gateway.logSavedMeal(id, input),
+    listBodyWeights: (params) => gateway.listBodyWeights(params),
+    upsertBodyWeight: (date, input) => gateway.upsertBodyWeight(date, input),
+    deleteBodyWeight: (date) => gateway.deleteBodyWeight(date),
+    getAdaptiveSuggestion: (date) => gateway.getAdaptiveSuggestion(date),
   };
 }
 

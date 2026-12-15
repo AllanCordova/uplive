@@ -79,6 +79,10 @@ function makeServices(): NutritionServices {
     updateSavedMeal: vi.fn(),
     deleteSavedMeal: vi.fn(),
     logSavedMeal: vi.fn().mockResolvedValue([]),
+    listBodyWeights: vi.fn().mockResolvedValue([]),
+    upsertBodyWeight: vi.fn(),
+    deleteBodyWeight: vi.fn(),
+    getAdaptiveSuggestion: vi.fn().mockResolvedValue(null),
   };
 }
 

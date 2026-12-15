@@ -13,7 +13,12 @@ module Nutrition
 
     def update_goal(user_id:, **attributes)
       record = NutritionGoal.find_or_create_by!(user_id:)
-      record.assign_attributes(attributes.slice(:calories_target, :protein_target_g, :carbs_target_g, :fat_target_g))
+      allowed = attributes.slice(
+        :calories_target, :protein_target_g, :carbs_target_g, :fat_target_g,
+        :goal_direction, :weekly_rate_kg
+      )
+      allowed[:weekly_rate_kg] = 0.0 if allowed[:goal_direction] == "maintain"
+      record.assign_attributes(allowed)
       raise ValidationError, record.errors.full_messages unless record.save
 
       to_goal(record)
@@ -65,6 +70,12 @@ module Nutrition
 
     def list_entries(user_id:, date:)
       MealEntry.where(user_id:).includes(:food).for_day(date).map { |row| to_entry(row) }
+    end
+
+    def list_entries_range(user_id:, start_date:, end_date:)
+      MealEntry.where(user_id:, occurred_on: start_date..end_date)
+        .order(:occurred_on, :position, :id)
+        .map { |row| to_entry(row) }
     end
 
     def find_entry(id, user_id:)

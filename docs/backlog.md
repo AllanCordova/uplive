@@ -333,7 +333,7 @@ Requirements:
 
 Out of scope: body-fat % estimation, smart-scale/wearable Bluetooth sync, medical diagnostics.
 
-Status: todo (issue [#35](https://github.com/AllanCordova/uplive/issues/35)).
+Status: done (issue [#35](https://github.com/AllanCordova/uplive/issues/35)).
 
 ## Future (not scheduled)
 

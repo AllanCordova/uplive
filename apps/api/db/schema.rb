@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_140500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "body_weight_logs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "occurred_on", null: false
+    t.decimal "weight_kg", precision: 6, scale: 2, null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "occurred_on"], name: "index_body_weight_logs_on_user_id_and_occurred_on", unique: true
+    t.index ["user_id"], name: "index_body_weight_logs_on_user_id"
+  end
 
   create_table "catalog_foods", force: :cascade do |t|
     t.string "external_id", null: false
@@ -128,6 +139,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140500) do
     t.decimal "fat_target_g", precision: 6, scale: 1, default: "65.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "goal_direction", default: "maintain", null: false
+    t.decimal "weekly_rate_kg", precision: 4, scale: 2, default: "0.0", null: false
     t.index ["user_id"], name: "index_nutrition_goals_on_user_id", unique: true
   end
 
@@ -296,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140500) do
     t.index ["user_id"], name: "index_workout_sessions_on_user_id"
   end
 
+  add_foreign_key "body_weight_logs", "users"
   add_foreign_key "exercises", "users"
   add_foreign_key "foods", "users"
   add_foreign_key "habit_check_ins", "habits"

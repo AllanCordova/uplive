@@ -20,7 +20,8 @@ class NutritionGoalsController < ApplicationController
 
   def update
     attrs = params.require(:goal).permit(
-      :calories_target, :protein_target_g, :carbs_target_g, :fat_target_g
+      :calories_target, :protein_target_g, :carbs_target_g, :fat_target_g,
+      :goal_direction, :weekly_rate_kg
     ).to_h.symbolize_keys
     render json: @update_goal.call(user_id: current_user.id, **attrs)
   end

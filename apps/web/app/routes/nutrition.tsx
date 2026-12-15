@@ -22,12 +22,14 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     const requestedDate = new URL(request.url).searchParams.get("date");
     const initialDate =
       requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : todayIso;
-    const [diary, foods, savedMeals] = await Promise.all([
+    const [diary, foods, savedMeals, bodyWeights, adaptiveSuggestion] = await Promise.all([
       nutritionServices.getDiary(initialDate),
       nutritionServices.listFoods(),
       nutritionServices.listSavedMeals(),
+      nutritionServices.listBodyWeights({ days: 90, endDate: todayIso }),
+      nutritionServices.getAdaptiveSuggestion(todayIso),
     ]);
-    return { user, diary, foods, savedMeals, todayIso };
+    return { user, diary, foods, savedMeals, bodyWeights, adaptiveSuggestion, todayIso };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -51,6 +53,8 @@ export default function NutritionRoute({ loaderData }: Route.ComponentProps) {
           initialDiary={loaderData.diary}
           initialFoods={loaderData.foods}
           initialSavedMeals={loaderData.savedMeals}
+          initialBodyWeights={loaderData.bodyWeights}
+          initialSuggestion={loaderData.adaptiveSuggestion}
           todayIso={loaderData.todayIso}
           services={nutritionServices}
         />

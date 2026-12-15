@@ -8,7 +8,13 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "../domain/nutrition";
+import type { BodyWeightInput } from "../domain/body-weight";
 import type { LogSavedMealInput, SavedMealInput } from "../domain/saved-meal";
+import {
+  adaptiveSuggestionDtoSchema,
+  bodyWeightLogDtoSchema,
+  bodyWeightLogsDtoSchema,
+} from "./body-weight-dto-schema";
 import {
   dailyDiaryDtoSchema,
   externalFoodsDtoSchema,
@@ -119,5 +125,31 @@ export class HttpNutritionGateway implements NutritionGateway {
   async logSavedMeal(id: number, input: LogSavedMealInput) {
     const { data } = await this.client.post(`/saved_meals/${id}/log`, input);
     return mealEntriesDtoSchema.parse(data);
+  }
+
+  async listBodyWeights(params?: { days?: number; endDate?: string }) {
+    const query: Record<string, string | number> = {};
+    if (params?.days) query.days = params.days;
+    if (params?.endDate) query.end_date = params.endDate;
+    const { data } = await this.client.get("/nutrition/body_weights", { params: query });
+    return bodyWeightLogsDtoSchema.parse(data);
+  }
+
+  async upsertBodyWeight(date: string, input: BodyWeightInput) {
+    const { data } = await this.client.put(`/nutrition/body_weights/${date}`, {
+      body_weight: input,
+    });
+    return bodyWeightLogDtoSchema.parse(data);
+  }
+
+  async deleteBodyWeight(date: string) {
+    await this.client.delete(`/nutrition/body_weights/${date}`);
+  }
+
+  async getAdaptiveSuggestion(date?: string) {
+    const { data } = await this.client.get("/nutrition/adaptive_suggestion", {
+      params: date ? { date } : undefined,
+    });
+    return adaptiveSuggestionDtoSchema.parse(data);
   }
 }

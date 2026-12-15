@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :routines, dependent: :destroy
   has_many :exercises, dependent: :destroy
   has_one :nutrition_goal, dependent: :destroy
+  has_many :body_weight_logs, dependent: :destroy
   has_many :saved_meals, dependent: :destroy
   has_many :meal_entries, dependent: :destroy
   has_many :foods, dependent: :destroy
