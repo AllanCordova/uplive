@@ -1,12 +1,10 @@
-import { LeftOutlined, RightOutlined } from "@ant-design/icons";
-import { Alert, App, Button, Card, Flex, Typography } from "antd";
+import { App, Card, Flex, Typography } from "antd";
 import { useState } from "react";
-import { Link } from "react-router";
 import type { PerformanceServices } from "../composition";
 import type { EnergyBalance, PerformanceSettings } from "../domain/energy-balance";
 import type { StrengthProgress } from "../domain/strength-progress";
 import { shiftIsoDate } from "../domain/week-range";
-import { EnergyBalanceChart } from "./energy-balance-chart";
+import { EnergyWeekCard } from "./energy-week-card";
 import { PerformanceProfileForm } from "./performance-profile-form";
 import { StrengthCard } from "./strength-card";
 
@@ -18,17 +16,11 @@ type PerformanceViewProps = {
   services: PerformanceServices;
 };
 
-function balanceLabel(kcal: number) {
-  const amount = Math.abs(kcal).toLocaleString();
-  return kcal >= 0 ? `${amount} kcal estimated surplus` : `${amount} kcal estimated deficit`;
-}
-
 export function PerformanceView({ initialBalance, initialSettings, strength, todayIso, services }: PerformanceViewProps) {
   const { message } = App.useApp();
   const [balance, setBalance] = useState(initialBalance);
   const [settings, setSettings] = useState(initialSettings);
   const [busy, setBusy] = useState(false);
-  const missingWeight = balance.days.some((day) => day.workout_note === "missing_weight");
 
   async function showWeek(from: string) {
     setBusy(true);
@@ -60,50 +52,38 @@ export function PerformanceView({ initialBalance, initialSettings, strength, tod
   }
 
   return (
-    <Flex vertical gap={20}>
+    <Flex vertical gap={24}>
       <Flex vertical gap={4}>
         <Typography.Title level={2} className="!mb-0">
           Performance
         </Typography.Title>
         <Typography.Text type="secondary">
-          Estimated calories eaten versus calories spent. These numbers are estimates, not a measurement.
+          Energy for the week, and how recent training landed on the body.
         </Typography.Text>
       </Flex>
 
-      <Card className="shadow-sm">
-        <Flex align="center" justify="space-between" gap={12} className="!mb-4">
-          <Button icon={<LeftOutlined />} aria-label="Previous week" disabled={busy} onClick={() => void showWeek(shiftIsoDate(balance.from, -7))} />
-          <Typography.Text strong className="tabular-nums">
-            {balance.from} – {balance.to}
-          </Typography.Text>
-          <Button icon={<RightOutlined />} aria-label="Next week" disabled={busy} onClick={() => void showWeek(shiftIsoDate(balance.from, 7))} />
-        </Flex>
-        <Flex gap={16} wrap className="!mb-4 tabular-nums">
-          <Typography.Text>{balance.eaten_kcal.toLocaleString()} eaten</Typography.Text>
-          <Typography.Text>{balance.spent_kcal.toLocaleString()} spent</Typography.Text>
-          <Typography.Text strong>{balanceLabel(balance.balance_kcal)}</Typography.Text>
-        </Flex>
-        <EnergyBalanceChart days={balance.days} />
-        {balance.notes.includes("missing_body_profile") ? (
-          <Alert className="!mt-4" type="info" showIcon title="Basal calories are hidden until sex, age, and height are saved." />
-        ) : null}
-        {missingWeight ? (
-          <Alert className="!mt-4" type="info" showIcon title="Workout calories were skipped on days with no body weight." />
-        ) : null}
-        <Typography.Paragraph type="secondary" className="!mb-0 !mt-4 !text-xs">
-          Adding workout calories to today’s target is optional and starts off.{" "}
-          <Link to="/nutrition">Choose it in Nutrition</Link>. It does not change the saved calorie goal.
-        </Typography.Paragraph>
-      </Card>
-
-      <StrengthCard progress={strength} />
-
-      <Card title="Body profile" className="shadow-sm">
-        <Typography.Paragraph type="secondary">
-          Used only for basal calories. Weight comes from the nutrition weigh-in log.
-        </Typography.Paragraph>
-        <PerformanceProfileForm key={`${settings.sex}-${settings.age_years}-${settings.height_cm}`} settings={settings} busy={busy} onSave={saveProfile} />
-      </Card>
+      <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(28rem,0.85fr)]">
+        <div className="flex flex-col gap-6">
+          <EnergyWeekCard
+            balance={balance}
+            busy={busy}
+            onPrevious={() => void showWeek(shiftIsoDate(balance.from, -7))}
+            onNext={() => void showWeek(shiftIsoDate(balance.from, 7))}
+          />
+          <Card title="Body profile" className="shadow-sm">
+            <Typography.Paragraph type="secondary">
+              Used only for basal calories. Weight comes from the nutrition weigh-in log.
+            </Typography.Paragraph>
+            <PerformanceProfileForm
+              key={`${settings.sex}-${settings.age_years}-${settings.height_cm}`}
+              settings={settings}
+              busy={busy}
+              onSave={saveProfile}
+            />
+          </Card>
+        </div>
+        <StrengthCard progress={strength} />
+      </div>
     </Flex>
   );
 }

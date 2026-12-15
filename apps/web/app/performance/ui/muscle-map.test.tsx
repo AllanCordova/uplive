@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { StrengthProgress } from "../domain/strength-progress";
 import { MuscleMap } from "./muscle-map";
+
+vi.mock("./muscle-figure", () => ({
+  MuscleFigure: () => <div data-testid="muscle-figure" />,
+}));
 
 const muscles: StrengthProgress["muscles"] = {
   chest: "high",

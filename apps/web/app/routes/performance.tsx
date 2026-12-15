@@ -35,7 +35,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-screen w-full max-w-[90rem] items-center justify-center px-4 sm:px-8">
       <Spin size="large" tip="Loading performance…" />
     </main>
   );
@@ -45,7 +45,7 @@ export default function PerformanceRoute({ loaderData }: Route.ComponentProps) {
   return (
     <div className="min-h-screen uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 md:py-8">
+      <main className="mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-8 lg:px-10 md:py-8">
         <PerformanceView
           initialBalance={loaderData.balance}
           initialSettings={loaderData.settings}

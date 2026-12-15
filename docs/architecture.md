@@ -189,7 +189,7 @@ uplive/
 - **Entities**: none. The strength score and muscle colors are computed from completed sessions and that day’s eaten protein.
 - **Rules**: the window is the last 28 days ending on the client’s local `today`. Volume is `weight × reps` on completed strength sets that have both numbers. A load increase is a heavier best set than the previous completed session of the same exercise name, or the same weight with more reps. Each increase adds 100 to that day’s raw score. If protein eaten that day is at least `protein_target_g`, the day’s score is multiplied by 1.1. The score is training load, not muscle gained. The muscle map uses completed strength sets from the last 7 days only, in `chest`, `back`, `shoulders`, `arms`, `legs`, and `core`. `other` is not painted. 0 sets is neutral, 1–3 low, 4–7 mid, 8 or more high.
 - **API**: `GET /performance/strength?today`. Wired in `PerformanceComposition`.
-- **Web**: `/performance` shows the score, the volume and load-increase counts, and a simple front/back figure.
+- **Web**: `/performance` uses the full content width. Energy and the body profile sit in one column; the strength score and a Blender mannequin (`public/muscle-figure.glb`, played with Three.js) sit in the other. The figure turns so front and back regions are visible. Rebuild the model with `apps/web/scripts/build-muscle-figure.py`.
 
 ## Boundaries
 

@@ -30,7 +30,7 @@ export function EnergyBalanceChart({ days }: EnergyBalanceChartProps) {
 
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Calories eaten and calories spent" className="h-36 w-full">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Calories eaten and calories spent" className="h-64 w-full">
         <polyline fill="none" stroke="#007aff" strokeWidth="2.5" points={seriesPoints(eaten, maximum)} />
         <polyline fill="none" stroke="#0f172a" strokeWidth="2.5" points={seriesPoints(spent, maximum)} />
       </svg>

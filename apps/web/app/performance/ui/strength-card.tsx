@@ -8,7 +8,7 @@ type StrengthCardProps = {
 
 export function StrengthCard({ progress }: StrengthCardProps) {
   return (
-    <Card title="Strength" className="shadow-sm">
+    <Card title="Strength" className="h-full shadow-sm">
       <Typography.Title level={3} className="!mb-1 tabular-nums">
         {progress.score.toLocaleString()}
       </Typography.Title>
