@@ -55,4 +55,16 @@ RSpec.describe "Performance API", type: :request do
       end
     end
   end
+
+  path "/performance/strength" do
+    get "Strength score for the last 28 days and muscle stimulus for the last 7 days" do
+      tags "Performance"
+      produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
+      response "200", "strength progress returned" do
+        let(:today) { "2026-12-15" }
+        run_test!
+      end
+    end
+  end
 end

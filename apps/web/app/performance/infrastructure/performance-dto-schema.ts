@@ -5,6 +5,7 @@ import {
   type EnergyDay,
   type PerformanceSettings,
 } from "../domain/energy-balance";
+import type { StrengthProgress } from "../domain/strength-progress";
 
 const energyDayDtoSchema: z.ZodType<EnergyDay> = z.object({
   date: z.string(),
@@ -28,6 +29,40 @@ export const energyBalanceDtoSchema: z.ZodType<EnergyBalance> = z.object({
   eaten_kcal: z.number(),
   spent_kcal: z.number(),
   balance_kcal: z.number(),
+});
+
+export const strengthProgressDtoSchema: z.ZodType<StrengthProgress> = z.object({
+  from: z.string(),
+  to: z.string(),
+  score: z.number(),
+  volume_load: z.number(),
+  progression_hits: z.number(),
+  protein_bonus_days: z.number(),
+  days: z.array(
+    z.object({
+      date: z.string(),
+      volume_load: z.number(),
+      progression_hits: z.number(),
+      protein_met: z.boolean(),
+      score: z.number(),
+    }),
+  ),
+  muscles: z.object({
+    chest: z.enum(["neutral", "low", "mid", "high"]),
+    back: z.enum(["neutral", "low", "mid", "high"]),
+    shoulders: z.enum(["neutral", "low", "mid", "high"]),
+    arms: z.enum(["neutral", "low", "mid", "high"]),
+    legs: z.enum(["neutral", "low", "mid", "high"]),
+    core: z.enum(["neutral", "low", "mid", "high"]),
+  }),
+  muscle_sets: z.object({
+    chest: z.number(),
+    back: z.number(),
+    shoulders: z.number(),
+    arms: z.number(),
+    legs: z.number(),
+    core: z.number(),
+  }),
 });
 
 export const performanceSettingsDtoSchema: z.ZodType<PerformanceSettings> = z.object({

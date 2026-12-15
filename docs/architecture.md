@@ -184,6 +184,13 @@ uplive/
 - **API**: `GET/PATCH /performance/settings`, `GET /performance/energy_balance?from&to`. Wired in `PerformanceComposition`. Diary reads the same estimate through `Nutrition::EnergyBonus`.
 - **Web**: `/performance` shows the week as two lines (eaten vs spent), the estimated balance, and the optional body profile. Home links to it. Nutrition owns the “Add workout calories to today’s target?” switch. Desktop nav and the mobile bottom bar include Performance.
 
+### Performance (BL-020)
+
+- **Entities**: none. The strength score and muscle colors are computed from completed sessions and that day’s eaten protein.
+- **Rules**: the window is the last 28 days ending on the client’s local `today`. Volume is `weight × reps` on completed strength sets that have both numbers. A load increase is a heavier best set than the previous completed session of the same exercise name, or the same weight with more reps. Each increase adds 100 to that day’s raw score. If protein eaten that day is at least `protein_target_g`, the day’s score is multiplied by 1.1. The score is training load, not muscle gained. The muscle map uses completed strength sets from the last 7 days only, in `chest`, `back`, `shoulders`, `arms`, `legs`, and `core`. `other` is not painted. 0 sets is neutral, 1–3 low, 4–7 mid, 8 or more high.
+- **API**: `GET /performance/strength?today`. Wired in `PerformanceComposition`.
+- **Web**: `/performance` is a wide dashboard: week pager, deficit / daily target / 28-day training load, grouped bars (eaten vs spent, future days empty, dashed calorie goal), and a front-and-back muscle silhouette colored by the last 7 days. Sex, age, and height open from Body profile on this screen.
+
 ## Boundaries
 
 - **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.

@@ -40,7 +40,7 @@ export function AppHeader({ user }: AppHeaderProps) {
   return (
     <>
       <header className="sticky top-0 z-30 w-full border-b border-slate-900/[0.06] bg-white/75 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-4">
             <Link to="/" className="shrink-0 no-underline md:hidden" aria-label="upLive home">
               <UpliveLogo size={26} showWordmark />
