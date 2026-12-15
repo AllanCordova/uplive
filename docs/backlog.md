@@ -368,7 +368,7 @@ API / ownership:
 
 Out of scope: wearables, heart-rate kcal, per-user MET editing, changing BL-018 suggestions, RPE on strength sets.
 
-Status: todo (issue [#43](https://github.com/AllanCordova/uplive/issues/43)).
+Status: done (issue [#43](https://github.com/AllanCordova/uplive/issues/43)).
 
 ## BL-020 — Strength evolution index and muscle stimulus map
 
@@ -379,17 +379,18 @@ Index (decided):
 - **Volume load**: sum of `weight × reps` on completed strength sets that have both numbers. Reps-only sets do not invent a load.
 - **Load progression**: for each exercise, compare the best completed set in this session with the previous completed session of the same frozen exercise name. A hit is a heavier weight, or the same weight with more reps. BL-011 still owns the personal-record list; this index only reads history.
 - **Nutrition bonus**: if protein eaten that local day is at least `protein_target_g`, multiply that day’s strength score by **1.1**. Otherwise **1.0**. The bonus never exceeds 1.1 and the UI never calls it muscle gained.
+- **Score**: that day’s volume load, plus 100 for each load increase, then the protein multiplier. Round to a whole number. Sum the days in the window.
 - Default range is the last 28 days until seasons exist (BL-022); then the current season. The result is a score, not body composition.
 
 Muscle map (decided):
 
 - Color a simple body figure from stimulus in the **last 7 days**, using the muscle groups exercises already have (`chest`, `back`, `shoulders`, `arms`, `legs`, `core`). `other` is a label, not a body region.
-- Color means recent stimulus, so a group can cool down. Lifetime volume would paint everything hot. No finer anatomy in this item.
+- Color means recent stimulus, so a group can cool down. Lifetime volume would paint everything hot. No finer anatomy in this item. Bands are completed sets in that group: 0 neutral, 1–3 low, 4–7 mid, 8 or more high.
 - Groups with no completed work stay neutral. Copy does not say a muscle grew.
 
 Out of scope: bioimpedance, body-fat %, RPE logging, supersets, a finer muscle atlas, social comparison.
 
-Status: todo (issue [#44](https://github.com/AllanCordova/uplive/issues/44)).
+Status: in progress (issue [#44](https://github.com/AllanCordova/uplive/issues/44)).
 
 ## BL-021 — Sport practice levels and skill milestones
 

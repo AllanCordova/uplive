@@ -4,13 +4,16 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { PerformanceServices } from "../composition";
 import type { EnergyBalance, PerformanceSettings } from "../domain/energy-balance";
+import type { StrengthProgress } from "../domain/strength-progress";
 import { shiftIsoDate } from "../domain/week-range";
 import { EnergyBalanceChart } from "./energy-balance-chart";
 import { PerformanceProfileForm } from "./performance-profile-form";
+import { StrengthCard } from "./strength-card";
 
 type PerformanceViewProps = {
   initialBalance: EnergyBalance;
   initialSettings: PerformanceSettings;
+  strength: StrengthProgress;
   todayIso: string;
   services: PerformanceServices;
 };
@@ -20,7 +23,7 @@ function balanceLabel(kcal: number) {
   return kcal >= 0 ? `${amount} kcal estimated surplus` : `${amount} kcal estimated deficit`;
 }
 
-export function PerformanceView({ initialBalance, initialSettings, todayIso, services }: PerformanceViewProps) {
+export function PerformanceView({ initialBalance, initialSettings, strength, todayIso, services }: PerformanceViewProps) {
   const { message } = App.useApp();
   const [balance, setBalance] = useState(initialBalance);
   const [settings, setSettings] = useState(initialSettings);
@@ -92,6 +95,8 @@ export function PerformanceView({ initialBalance, initialSettings, todayIso, ser
           <Link to="/nutrition">Choose it in Nutrition</Link>. It does not change the saved calorie goal.
         </Typography.Paragraph>
       </Card>
+
+      <StrengthCard progress={strength} />
 
       <Card title="Body profile" className="shadow-sm">
         <Typography.Paragraph type="secondary">

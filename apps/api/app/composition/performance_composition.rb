@@ -15,4 +15,6 @@ module PerformanceComposition
   def get_settings = Performance::GetPerformanceSettings.new(repository: settings_repository)
   def update_settings = Performance::UpdatePerformanceSettings.new(repository: settings_repository)
   def energy_bonus = Nutrition::PerformanceEnergyBonus.new(source:)
+  def strength_source = Performance::ActiveRecordStrengthSource.new
+  def get_strength = Performance::GetStrengthProgress.new(source: strength_source)
 end

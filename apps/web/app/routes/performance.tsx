@@ -19,12 +19,14 @@ export async function clientLoader() {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const week = weekRangeContaining(localTodayIso());
-    const [settings, balance] = await Promise.all([
+    const today = localTodayIso();
+    const week = weekRangeContaining(today);
+    const [settings, balance, strength] = await Promise.all([
       performanceServices.getSettings(),
-      performanceServices.getEnergyBalance(week.from, week.to, localTodayIso()),
+      performanceServices.getEnergyBalance(week.from, week.to, today),
+      performanceServices.getStrength(today),
     ]);
-    return { user, settings, balance };
+    return { user, settings, balance, strength };
   } catch (error) {
     if (error instanceof Response) throw error;
     throw redirect("/sign-in");
@@ -47,6 +49,7 @@ export default function PerformanceRoute({ loaderData }: Route.ComponentProps) {
         <PerformanceView
           initialBalance={loaderData.balance}
           initialSettings={loaderData.settings}
+          strength={loaderData.strength}
           todayIso={localTodayIso()}
           services={performanceServices}
         />

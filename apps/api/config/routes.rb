@@ -69,5 +69,6 @@ Rails.application.routes.draw do
   scope :performance do
     resource :settings, only: %i[show update], controller: "performance_settings"
     get :energy_balance, to: "performance_energy#show"
+    get :strength, to: "performance_strength#show"
   end
 end

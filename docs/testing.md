@@ -51,8 +51,10 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/body_weights_spec.rb`: unique daily weight upsert, EMA trend listing, adaptive calorie suggestion without auto-apply, goal direction/rate updates, ownership isolation, and account deletion cleanup.
 - `spec/requests/body_weights_swagger_spec.rb`: Body Weights & Adaptive Nutrition OpenAPI paths (`/nutrition/body_weights`, `/nutrition/body_weights/{date}`, `/nutrition/adaptive_suggestion`).
 - `spec/performance/energy_balance_spec.rb`: MET run estimate, capped strength duration, basal, optional target bump, and missing weight.
+- `spec/performance/strength_progress_spec.rb`: volume score, load increases, the 1.1 protein bonus, and 7-day muscle colors.
 - `spec/requests/performance_spec.rb`: settings, week balance, diary target bump without rewriting the goal, ownership, and account deletion.
-- `spec/requests/performance_swagger_spec.rb`: Performance OpenAPI paths (`/performance/settings`, `/performance/energy_balance`).
+- `spec/requests/performance_strength_spec.rb`: 28-day strength score, ignored in-progress sessions, and ownership.
+- `spec/requests/performance_swagger_spec.rb`: Performance OpenAPI paths (`/performance/settings`, `/performance/energy_balance`, `/performance/strength`).
 
 ## Frontend (`apps/web`)
 
@@ -98,6 +100,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/nutrition/ui/saved-meals-ui.test.tsx`: logging saved meals with serving multipliers (`1.5×`) and one-action "Save meal as template" from a diary slot.
 - `app/performance/domain/week-range.test.ts`: Monday-start week containing a date.
 - `app/performance/ui/energy-balance-chart.test.tsx`: eaten and spent series labels.
+- `app/performance/ui/muscle-map.test.tsx`: region names and recent stimulus levels.
 
 ## Suggested local checklist
 

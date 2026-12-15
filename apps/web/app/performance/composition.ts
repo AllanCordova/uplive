@@ -7,6 +7,7 @@ export type PerformanceServices = {
   getSettings: () => ReturnType<PerformanceGateway["getSettings"]>;
   updateSettings: (input: PerformanceSettingsInput) => ReturnType<PerformanceGateway["updateSettings"]>;
   getEnergyBalance: (from: string, to: string, today: string) => ReturnType<PerformanceGateway["getEnergyBalance"]>;
+  getStrength: (today: string) => ReturnType<PerformanceGateway["getStrength"]>;
 };
 
 export function createPerformanceServices(
@@ -16,6 +17,7 @@ export function createPerformanceServices(
     getSettings: () => gateway.getSettings(),
     updateSettings: (input) => gateway.updateSettings(input),
     getEnergyBalance: (from, to, today) => gateway.getEnergyBalance(from, to, today),
+    getStrength: (today) => gateway.getStrength(today),
   };
 }
 
