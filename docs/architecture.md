@@ -51,6 +51,8 @@ flowchart TD
   Web --> WebLib[app/lib]
   Web --> WebComponents[app/components]
   Web --> WebTasks[app/tasks]
+  Web --> WebHabits[app/habits]
+  Web --> WebWorkouts[app/workouts]
   Web --> WebTheme[app/theme]
   Web --> WebPublic[public]
 ```
@@ -60,8 +62,17 @@ uplive/
 ├── apps/
 │   ├── api/                 # Ruby on Rails API
 │   │   ├── app/
-│   │   │   ├── controllers/
-│   │   │   ├── models/
+│   │   │   ├── composition/     # Binds use cases to adapters
+│   │   │   ├── controllers/     # HTTP adapters
+│   │   │   ├── domain/auth/     # Auth entities, ports, use cases
+│   │   │   ├── domain/tasks/    # Task entities, ports, use cases
+│   │   │   ├── domain/habits/   # Habit entities, ports, use cases
+│   │   │   ├── domain/workouts/ # Workout entities, ports, use cases
+│   │   │   ├── infrastructure/auth/   # User/session repos + mailer adapter
+│   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
+│   │   │   ├── infrastructure/habits/ # ActiveRecord habit repository
+│   │   │   ├── infrastructure/workouts/ # Workout repository, covers, starter library
+│   │   │   ├── models/          # ActiveRecord models
 │   │   │   ├── jobs/
 │   │   │   └── mailers/
 │   │   ├── config/
@@ -71,10 +82,13 @@ uplive/
 │   │   └── test/
 │   └── web/                 # React client
 │       ├── app/
-│       │   ├── routes/
+│       │   ├── routes/          # home + auth pages
+│       │   ├── auth/            # Auth: domain, infrastructure, ui, composition
 │       │   ├── components/      # Shared UI (Paginator, ...)
-│       │   ├── lib/             # Shared clients (Axios instance)
-│       │   ├── tasks/           # Todolist domain UI + API calls
+│       │   ├── lib/             # Shared Axios instance (withCredentials)
+│       │   ├── tasks/           # Todolist: domain, application, infrastructure, ui
+│       │   ├── habits/          # Habits: domain, infrastructure, ui, composition
+│       │   ├── workouts/        # Workouts: domain, infrastructure, ui, composition
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       └── public/
 ├── docs/
@@ -95,8 +109,10 @@ uplive/
 | Routing | React Router 8 | File-based routes via Vite |
 | UI kit | Ant Design 5 | CRUD controls, theme tokens, pagination |
 | Layout utilities | Tailwind CSS 4 | Page chrome and spacing around Ant Design |
-| HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; domains import it |
-| Validation | Zod | Form + API response schemas |
+| HTTP client | Axios | Shared instance in `app/lib/api-client.ts`; task HTTP via `HttpTaskGateway` |
+| Async server state | TanStack Query | Auth flows such as email verification (`useQuery` / `useMutation`) |
+| Validation | Zod | Form input schema in domain; API DTO schema in infrastructure |
+| Design rules (code) | `agents/coding-mode.md` | Dependency inversion: ports, use cases, adapters |
 | Drag and drop | @dnd-kit | Whole-row mouse reorder for tasks |
 | Icons | Ant Design Icons | Edit/delete/drag affordances |
 | Design rules | `agents/design.md` | When to use Ant Design vs Tailwind |
@@ -117,13 +133,54 @@ uplive/
 
 ### Tasks (todolist)
 
-- **Model**: `Task` with required `title`, optional `description`, and `position` for ordering.
-- **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder`.
-- **Web**: home route renders the todolist UI under `apps/web/app/tasks`, calling the API via Axios (`VITE_API_URL`), validating with Zod, reordering by whole-row drag and drop, and paginating 25 tasks per page with Ant Design + Tailwind (see `agents/design.md`).
+- **Entity**: Task with `title`, optional `description`, `position`, owner `user_id`, plus planner fields `status` / `completed_at`, optional `due_at`, `priority`, `starred`, and card `color` (BL-004). Categories (BL-005) and reminders (BL-006) are next; recurrence/subtasks/calendar stay in backlog “Future”.
+- **Ownership**: every task belongs to one user; repository and use-case calls take `user_id` so list/show/create/update/delete/reorder never cross accounts. Position counters are per user.
+- **API**: `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/:id`, `DELETE /tasks/all`, `PATCH /tasks/reorder` (session user only). `GET /tasks` accepts `status`, `priority`, `starred`, `due` (`today`|`overdue`), `due_before`, `due_after`, and `sort` (`position`|`due_at`|`priority`|`created_at`) via `Tasks::ListQuery`.
+- **API layers**: `TasksController` (HTTP, passes `current_user.id`) → use cases in `app/domain/tasks/` → `Tasks::TaskRepository` → `Tasks::ActiveRecordTaskRepository`. Wired in `TaskComposition`.
+- **Web layers**: UI under `app/tasks/ui` depends on `TaskGateway` / use cases from `app/tasks/composition.ts`. `HttpTaskGateway` implements the gateway with Axios + Zod. `/schedule` loads pending tasks by default; `TaskList` filters/sorts through the gateway.
+- **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
+- **Access**: requires an authenticated, email-verified session (see Auth).
+- **Product direction**: Life OS on web first — Tasks, Habits, and Workouts as separate concrete domains; same API intended for a future mobile client. See `docs/backlog.md` (BL-009+).
+- **Web shell**: `/` is a home hub (greeting, week strip with planned-workout markers, today progress, today’s workout with routine covers plus Open/Start buttons, links to Schedule/Habits/Workouts). Nav: Home · Schedule · Habits · Workouts (light blue active/hover). Tasks live at `/schedule`; habits at `/habits` and `/habits/new`; workouts at `/workouts`.
+
+### Auth (BL-002)
+
+- **Entity**: User (`name`, `email`, password digest) and Session (hashed token, expiry).
+- **API**: `POST /sign_up`, `POST /sign_in`, `DELETE /sign_out`, `GET /me`, `DELETE /account`, `POST /email_verification`, `POST /email_verification/resend`, `POST /password_reset`, `PATCH /password_reset`, `PATCH /password`.
+- **API layers**: auth controllers → use cases in `app/domain/auth/` → `UserRepository` / `SessionRepository` / `MailerPort` → ActiveRecord and Action Mailer adapters. Wired in `AuthComposition`.
+- **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`.
+- **Web layers**: `app/auth/` with `AuthGateway`, composition root, and UI routes; Axios sends cookies (`withCredentials`).
+- **Backlog**: requirements in `docs/backlog.md` (BL-002), issue [#3](https://github.com/AllanCordova/uplive/issues/3).
+
+### User-owned tasks (BL-003)
+
+- Tasks are private to the signed-in user. See backlog BL-003.
+
+### Workouts (BL-009 / BL-010 / BL-012 / BL-013)
+
+- **Entities**: Exercise (`name`, `activity_kind` `strength`/`cardio`/`sport`, `measure_kind`, `muscle_group`, `supports_distance`, `custom`, `description`, `gif_url`), Routine + RoutineExercise (targets including intensity/time/distance `target_distance_km`, `schedule_days`, `repeats`, optional `habit_id`, optional still `cover_url`), WorkoutSession + SessionExercise + SessionSet (performed log, including `intensity`, `distance_km`, per-set `previous` snapshot, `linked_habit_id`, and `habit_incremented`), WorkoutRestDay (`occurred_on`).
+- **Rules**: user-owned; first exercise list seeds strength lifts plus 10 cardio activities and 10 sports (`custom: false`); existing libraries gain any missing catalog names and missing starter GIFs without marking starter items as custom; built-in starter exercises (`custom: false`) are read-only and cannot be edited or deleted at the API or UI layers, while user-created custom exercises (`custom: true`) can be edited and deleted; starter strength and cardio items use the character demo GIFs from Open Exercises Dataset; cycling uses the stationary-bike character GIF, and sports omit a demo so the library keeps that visual pattern; all starter cardio activities except `Jump Rope` enable `supports_distance` (`km`), while `Jump Rope` stays time-only (custom cardio exercises default `supports_distance` on unless toggled off); a known custom name such as Hammer Curl or Incline Press UX receives a matching character demo on the next exercise list; deleting a custom exercise used only in session history clears the session link and keeps the frozen name; account deletion removes sessions, rest days, and routines before exercises; routines repeat on weekdays like habits; a routine may optionally link to one user-owned habit (`habit_id`); completing a session calls `Workouts::HabitCheckInPort` to increment that habit’s check-in once for `occurred_on` when the habit is active, scheduled on that weekday, and below `target_per_day`; extra sessions on the same day still log in Workouts without exceeding `target_per_day`; undoing/cancelling a session reverses the habit check-in only when that session incremented it and the count is positive; deleting a habit nullifies routine/session links without deleting workout records; a rest day can be marked for today or a past date and does not rewrite completed history; starting a session on that date clears rest; completed sessions are immutable; starting from a routine freezes exercise names/measure/distance flag and creates empty sets from `target_sets`; strength sessions log kg/reps; cardio and sport log color-coded descriptive effort levels (`Easy`/`Light`/`Moderate`/`Hard`/`All-Out`, mapped to `2`/`4`/`6`/`8`/`10` on the `1–10` scale) alongside time (`min`) or distance (`km` when `supports_distance` is enabled); session show includes last completed numbers per exercise and per set position for that routine plus a suggested next load (`+2.5 kg` when every completed set hit the routine rep target); a set is complete when its required numbers are filled and greater than zero; zero or negative reps, durations, and distances are rejected; **Finish** waits for pending set saves, completes the session in one transaction, and copies today’s last valid completed set onto the routine.
+- **API**: `CRUD /exercises` including `GET /exercises/:id` (with `PATCH`/`DELETE` restricted to `custom: true` exercises), `CRUD /routines`, `POST /routines/:id/cover` for a PNG, JPEG, or WebP cover up to 2 MB, `GET /routine_covers/:filename`, `GET /workout_rest_days`, `PUT /workout_rest_days/:date`, `GET/POST /workout_sessions`, `POST .../complete`, `DELETE` cancel/undo session, `PATCH .../sets/:set_id`. Wired in `WorkoutComposition`. Uploaded covers are stored under `storage/routine_covers`.
+- **Web**: `/workouts`, `/workouts/exercises`, `/workouts/exercises/new`, `/workouts/exercises/:exerciseId`, `/workouts/exercises/:exerciseId/edit`, `/workouts/routines/:routineId`, `/workouts/routines/:routineId/edit`, `/workouts/sessions/:sessionId`. Visual system follows iPhone/iOS-inspired minimalism (`Plus Jakarta Sans`, cool `#f2f4f8` canvas with ambient blue top glows, primary `#007AFF` interactive standard, frosted-glass sticky header, fixed iOS 5-tab bottom navigation bar on mobile `< md` with `env(safe-area-inset-bottom)` clearance, elevated white squircles). On desktop, `/workouts` puts Routines and Completed today (with Undo confirmation per completed session) in two equal columns, then the create-routine form spans both columns below. Create and edit both accept a cover upload and an optional Linked habit select (Habits UI never shows loads; Workouts UI owns sets). A cover over 2 MB, or a file that is not PNG, JPEG, or WebP, is rejected on the Details step with a visible error. The routine list shows that cover, or the routine initial when no cover is set. Exercise demo GIFs stay on exercise cards and the session. Routine names, notes, and exercise names stay in English. Creating or editing a routine is two steps: Details, then Activities. On Details, a top-right arrow button advances to Activities and Save is available directly on step 1 when at least one exercise is present so Details edits do not require stepping into Activities. On Activities, the exercise picker spans the full form card width while the "In this routine" list renders in a matching-height right-side card on desktop (`lg:`) and a bottom drawer on mobile; selecting an exercise highlights the target inputs (`Sets`, `Reps`/`kg`, `Sec`, or vertical `Time`/`Distance` toggle + color-coded `IntensitySelect`) before adding, and a "Create custom exercise" button navigates to the full custom exercise form at `/workouts/exercises/new` (also linked from `/workouts/exercises`). The Exercise Library (`/workouts/exercises`) and Exercise Detail (`/workouts/exercises/:exerciseId`) expose Edit and Delete controls exclusively for custom (`custom: true`) exercises, keeping built-in exercises read-only. The picker has a compact Strength / Cardio / Sport type control with icons; strength keeps muscle-group filters, cardio and sport show those libraries and use `IntensitySelect` with vertical `Time`/`Distance` (`km`) when supported. Exercise cards use a taller demo area. The live session shows one activity at a time with Previous/Next, read-only per-set previous hints alongside empty cells, an adjustable rest timer (`60s`/`90s`/`120s`/`180s`, `±15s`, pause/resume/reset) that auto-starts when a set completes and survives reload with the exercise index in `localStorage`, a confirmation prompt on Cancel, and a single Finish. Home shows today’s planned session with the routine cover, Open and Start buttons, and Mark rest. The week strip marks days that have a planned routine. The routine page shows the routine details, exercises, and linked habit badge when configured.
+
+### Habits (BL-007 / BL-008 / BL-014)
+
+- **Entity**: Habit (`title`, optional `description`, `color`, `category`, `schedule_days` 0–6, `target_per_day`, `archived`, `position`) and HabitCheckIn (`occurred_on`, `count`). Habit categories are `general`, `health`, `fitness`, `mind`, `learning`, `home`, and `productivity`.
+- **Rules**: streaks from consecutive completed scheduled days (`Habits::StreakCalculator`); check-ins only for today/past; user-owned. Habit reads accept the browser local date as `today` so completion state follows the person’s calendar day. Month history statuses via `Habits::HistoryBuilder` (`completed` / `missed` / `skipped` / `pending` / `upcoming`); rolling completion rates via `Habits::CompletionRateCalculator`. Ready habit templates live in the web catalog; selecting cards and adding them creates normal habits. The habit form is used when editing.
+- **API**: `GET/POST /habits`, `GET/PATCH/DELETE /habits/:id`, `PATCH /habits/reorder`, `PUT /habits/:id/check_ins/:date`, `GET /habits/:id/check_ins?from&to`, `GET /habits/:id/stats?month=YYYY-MM`, `GET /habits/overview`. Wired in `HabitComposition`.
+- **Web**: `/habits` shows the habit list. A plus button opens `/habits/new`, a centered ready-habit gallery with up to 5 cards per column plus a "Create custom habit" button that opens the habit form modal to create a custom habit from scratch. The gallery filters by search text and category. Cards are selectable; weekday badges appear when a habit is not every day. An Add button on the Ready habits title creates the selection, stores each template category, and returns to `/habits`. The habit form on edit can change the category. The calendar icon opens a stats drawer (7/30-day rates, streaks, month heatmap). Home hub surfaces today’s habits.
+
+### Nutrition (BL-015 / BL-016 / BL-018)
+
+- **Entities**: NutritionGoal (`calories_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g`, `goal_direction` `lose`/`maintain`/`gain`, `weekly_rate_kg`), Food (`name`, optional `brand`, `serving_size`, `serving_unit` `g`/`ml`/`unit`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` `starter`/`custom`/`open_food_facts`, optional `external_id`, optional `image_url`, `archived`), MealEntry (`occurred_on`, `meal_slot` `breakfast`/`lunch`/`dinner`/`snacks`, optional `food_id` nullified on food delete, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`, plus linked food `image_url`), SavedMeal (`name`, optional `notes`, `default_servings`, computed `per_serving` and `totals`) + ordered SavedMealItem (`food_id` nullified on food delete, frozen `name`, `quantity`, `unit`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`), BodyWeightLog (`occurred_on` unique per user/day, `weight_kg`, optional `notes`, plus computed `trend_kg` and `delta_from_trend_kg`), AdaptiveSuggestion (rolling 28-day expenditure estimate + editable suggested calorie/macro targets).
+- **Rules**: user-owned personal foods (`foods`) start clean without hardcoded unpictured starter items; shared catalog products live in the local `catalog_foods` table behind `Nutrition::CatalogFoodRepository` so `GET /foods/search` queries exclusively the local database with zero runtime external API calls, while `apps/api/bin/sync-foods` (`bin/rails open_food_facts:sync`) uses `OpenFoodFactsClient` (`Nutrition::FoodSearchPort`) offline/in batches to gradually sync Open Food Facts products and photos into `catalog_foods`; logging from a food scales macros via `Nutrition::MacroScaling` and freezes a snapshot so editing or deleting a food never rewrites historical diary days; Quick Add logs kcal/macros directly without creating a food; copy endpoint duplicates a meal slot or an entire day onto a target date; saved meals store frozen ingredient snapshots behind `Nutrition::SavedMealRepository` so deleting a referenced food never corrupts a recipe, and logging a saved meal with any serving multiplier (`0.5×`, `1×`, `1.5×`, custom) creates frozen `MealEntry` snapshots scaled by `servings / default_servings`; `Nutrition::WeightTrendCalculator` smooths daily weigh-ins with an EMA trend and `Nutrition::AdaptiveCalorieCalculator` estimates real expenditure over a 28-day window once ≥ 14 food days and ≥ 4 weigh-ins spanning 7+ days exist, returning a capped (`±250 kcal`, floor `1200 kcal`) editable suggestion that never auto-applies without explicit user confirmation; deleting a user removes their nutrition goal, body weight logs, saved meals, meal entries, and foods.
+- **API**: `GET/PATCH /nutrition/goal`, `GET/POST /foods`, `GET /foods/search?q=`, `PATCH/DELETE /foods/:id`, `GET /nutrition/diary?date=YYYY-MM-DD`, `GET/PATCH/DELETE /nutrition/entries/:id`, `POST /nutrition/entries`, `POST /nutrition/entries/copy`, `GET/POST /saved_meals`, `PATCH/DELETE /saved_meals/:id`, `POST /saved_meals/:id/log`, `GET /nutrition/body_weights`, `PUT/DELETE /nutrition/body_weights/:date`, `GET /nutrition/adaptive_suggestion`. Wired in `NutritionComposition`.
+- **Web**: `/nutrition` with `NutritionGateway` / `nutritionServices`; daily date navigation, guilt-free kcal/P/C/F summary card, editable targets modal with optional Mifflin-St Jeor TDEE helper, 4 meal cards (`Breakfast`, `Lunch`, `Dinner`, `Snacks`) with bold kcal highlights, product thumbnails when available, in-page portion edit modal (`EntryPortionModal`) for adjusting logged grams/units, copy yesterday's meal/day, one-action "Save meal as template", fast Add modal (`Catalog` first, `My foods` second, `Saved meals` third, plus a trailing `+ Quick add` action button; custom foods are created in the Food library), Saved meals drawer, Weight & adaptive check-in drawer (`BodyWeightDrawer`, `WeightTrendChart` SVG, `AdaptiveCheckinCard` with editable targets + explicit Apply), and Food library drawer featuring both the browsable `Food catalog` (with product images and one-click save) and `My foods`. Home (`/`) includes a Today's nutrition summary card linking to `/nutrition`; both desktop nav and the 6-tab mobile bottom bar include `Nutrition`.
 
 ## Boundaries
 
-- **Web (`apps/web`)**: UI, client-side routing, and API calls.
-- **API (`apps/api`)**: business logic, persistence, and HTTP endpoints.
-- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`).
+- **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
+- **API (`apps/api`)**: Controllers depend on use-case objects; use cases depend on repository ports; ActiveRecord and mailers stay behind adapters.
+- **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`). The YAML is generated from request specs that declare each system route, including Auth, Tasks, Habits, and Workouts.
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
+- **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).

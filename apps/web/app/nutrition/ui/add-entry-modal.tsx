@@ -1,0 +1,138 @@
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Modal, Tabs } from "antd";
+import { useState } from "react";
+import {
+  MEAL_SLOT_LABELS,
+  type ExternalFood,
+  type Food,
+  type MealSlot,
+} from "../domain/nutrition";
+import type { SavedMeal } from "../domain/saved-meal";
+import { ExternalFoodSearch } from "./external-food-search";
+import { MyFoodsPicker } from "./my-foods-picker";
+import { QuickAddForm } from "./quick-add-form";
+import { SavedMealsPicker } from "./saved-meals-picker";
+
+type AddEntryModalProps = {
+  open: boolean;
+  mealSlot: MealSlot;
+  foods: Food[];
+  savedMeals: SavedMeal[];
+  onClose: () => void;
+  onLogFood: (food: Food, quantity: number) => Promise<void>;
+  onLogSavedMeal: (meal: SavedMeal, servings: number) => Promise<void>;
+  onQuickAdd: (values: {
+    name: string;
+    calories: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+  }) => Promise<void>;
+  onSearchExternal: (query?: string) => Promise<ExternalFood[]>;
+  onImportExternalAndLog: (item: ExternalFood, quantity?: number) => Promise<void>;
+};
+
+type AddTab = "catalog" | "foods" | "saved-meals" | "quick";
+
+export function AddEntryModal({
+  open,
+  mealSlot,
+  foods,
+  savedMeals,
+  onClose,
+  onLogFood,
+  onLogSavedMeal,
+  onQuickAdd,
+  onSearchExternal,
+  onImportExternalAndLog,
+}: AddEntryModalProps) {
+  const [activeTab, setActiveTab] = useState<AddTab>("catalog");
+
+  function handleClose() {
+    setActiveTab("catalog");
+    onClose();
+  }
+
+  return (
+    <Modal
+      title={`Add to ${MEAL_SLOT_LABELS[mealSlot]}`}
+      open={open}
+      onCancel={handleClose}
+      footer={null}
+      destroyOnHidden
+      centered
+      width={620}
+    >
+      <Tabs
+        activeKey={activeTab === "quick" ? "" : activeTab}
+        tabBarGutter={20}
+        onChange={(key) => setActiveTab(key as AddTab)}
+        tabBarExtraContent={
+          <Button
+            size="small"
+            type={activeTab === "quick" ? "primary" : "default"}
+            icon={<PlusOutlined />}
+            aria-label="Quick add"
+            onClick={() => setActiveTab(activeTab === "quick" ? "catalog" : "quick")}
+          >
+            Quick add
+          </Button>
+        }
+        items={[
+          {
+            key: "catalog",
+            label: "Catalog",
+            children:
+              activeTab === "quick" ? null : (
+                <ExternalFoodSearch
+                  mealSlot={mealSlot}
+                  actionLabel="Select"
+                  onSearch={onSearchExternal}
+                  onImport={async (item, quantity) => {
+                    await onImportExternalAndLog(item, quantity);
+                    handleClose();
+                  }}
+                />
+              ),
+          },
+          {
+            key: "foods",
+            label: "My foods",
+            children:
+              activeTab === "quick" ? null : (
+                <MyFoodsPicker
+                  mealSlot={mealSlot}
+                  foods={foods}
+                  onLogFood={onLogFood}
+                  onDone={handleClose}
+                />
+              ),
+          },
+          {
+            key: "saved-meals",
+            label: "Saved meals",
+            children:
+              activeTab === "quick" ? null : (
+                <SavedMealsPicker
+                  mealSlot={mealSlot}
+                  savedMeals={savedMeals}
+                  onLogSavedMeal={onLogSavedMeal}
+                  onDone={handleClose}
+                />
+              ),
+          },
+        ]}
+      />
+
+      {activeTab === "quick" ? (
+        <QuickAddForm
+          onCancel={() => setActiveTab("catalog")}
+          onSubmit={async (values) => {
+            await onQuickAdd(values);
+            handleClose();
+          }}
+        />
+      ) : null}
+    </Modal>
+  );
+}

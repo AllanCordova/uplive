@@ -28,5 +28,8 @@ module Api
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # Cookie-based session tokens for the SPA (httpOnly auth cookie).
+    config.middleware.use ActionDispatch::Cookies
   end
 end

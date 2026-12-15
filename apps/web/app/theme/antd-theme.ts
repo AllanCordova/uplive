@@ -1,31 +1,58 @@
 import type { ThemeConfig } from "antd";
 
-// Tokens follow Ant Design color and values guidance:
-// https://ant.design/docs/spec/colors
-// https://ant.design/docs/spec/values
+// Tokens blend iPhone / iOS native minimalism with Ant Design guidance:
+// Primary brand & interactive color is iOS Blue (#007aff); green (#16a34a) is semantic success only.
 export const upliveTheme: ThemeConfig = {
   token: {
-    colorPrimary: "#1677ff",
-    colorSuccess: "#52c41a",
-    colorWarning: "#faad14",
-    colorError: "#ff4d4f",
-    colorInfo: "#1677ff",
-    colorText: "rgba(0, 0, 0, 0.88)",
-    colorTextSecondary: "rgba(0, 0, 0, 0.65)",
-    colorBorder: "#d9d9d9",
+    colorPrimary: "#007aff",
+    colorPrimaryHover: "#0062cc",
+    colorPrimaryActive: "#004ea2",
+    colorSuccess: "#16a34a",
+    colorWarning: "#f59e0b",
+    colorError: "#dc2626",
+    colorInfo: "#007aff",
+    colorLink: "#007aff",
+    colorLinkHover: "#0062cc",
+    colorLinkActive: "#004ea2",
+    colorText: "#0f172a",
+    colorTextSecondary: "#64748b",
+    colorBorder: "#e2e8f0",
+    colorBorderSecondary: "#eef2f6",
     colorBgContainer: "#ffffff",
-    colorBgLayout: "#f5f5f5",
-    borderRadius: 8,
+    colorBgLayout: "#f2f4f8",
+    borderRadius: 10,
+    borderRadiusLG: 18,
     fontFamily:
-      '"Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif',
     controlHeight: 40,
   },
   components: {
     Card: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 20,
     },
     Button: {
       controlHeight: 40,
+      fontWeight: 600,
+    },
+    Segmented: {
+      trackBg: "#e8edf4",
+      itemSelectedBg: "#ffffff",
+      itemSelectedColor: "#0f172a",
+      trackPadding: 3,
+    },
+    Select: {
+      borderRadius: 10,
+    },
+    Input: {
+      borderRadius: 10,
+    },
+    Tag: {
+      borderRadiusSM: 999,
+    },
+    Checkbox: {
+      colorPrimary: "#007aff",
+      colorPrimaryHover: "#0062cc",
+      borderRadiusSM: 6,
     },
   },
 };

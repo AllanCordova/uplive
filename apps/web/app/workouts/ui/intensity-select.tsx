@@ -1,0 +1,78 @@
+import { Select, Typography } from "antd";
+import { INTENSITY_LEVELS, intensityLevelFor, type IntensityLevel } from "../domain/intensity-levels";
+
+type IntensitySelectProps = {
+  value: number | null | undefined;
+  onChange: (value: number | null) => void;
+  disabled?: boolean;
+  size?: "small" | "middle" | "large";
+  ariaLabel?: string;
+  className?: string;
+};
+
+function LevelBadge({ level }: { level: IntensityLevel }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold leading-tight"
+      style={{ color: level.color, backgroundColor: level.bg, borderColor: level.border }}
+    >
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: level.color }} />
+      {level.label}
+    </span>
+  );
+}
+
+export function IntensitySelect({
+  value,
+  onChange,
+  disabled = false,
+  size = "middle",
+  ariaLabel = "Intensity",
+  className,
+}: IntensitySelectProps) {
+  const active = intensityLevelFor(value);
+
+  return (
+    <Select
+      size={size}
+      disabled={disabled}
+      value={active?.value}
+      placeholder="Effort level"
+      aria-label={ariaLabel}
+      popupMatchSelectWidth={280}
+      className={className}
+      onChange={(next) => onChange(next ?? null)}
+      options={INTENSITY_LEVELS.map((level) => ({
+        value: level.value,
+        label: level.label,
+        level,
+      }))}
+      labelRender={(props) => {
+        const level = intensityLevelFor(typeof props.value === "number" ? props.value : null);
+        return level ? <LevelBadge level={level} /> : props.label;
+      }}
+      optionRender={(option) => {
+        const level = option.data.level as IntensityLevel;
+        return (
+          <div className="py-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-semibold text-[#0f172a]">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: level.color }} />
+                {level.label}
+              </span>
+              <span
+                className="rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+                style={{ color: level.color, backgroundColor: level.bg }}
+              >
+                {level.value}/10
+              </span>
+            </div>
+            <Typography.Text type="secondary" className="!block !mt-0.5 !text-xs !whitespace-normal">
+              {level.description}
+            </Typography.Text>
+          </div>
+        );
+      }}
+    />
+  );
+}
