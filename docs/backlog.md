@@ -1,6 +1,6 @@
 # Backlog
 
-Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), training (workouts), and nutrition (calories & macros) — without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home) and through optional links (e.g. finishing a workout can complete a habit). Mobile is out of scope for now; keep the API shape usable later from another client.
+Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), training (workouts), and nutrition (calories & macros) — and reads them back as one personal performance picture, without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home), through optional links (e.g. finishing a workout can complete a habit), and in the Performance domain (energy balance, training evolution, life attributes). Mobile is out of scope for now; keep the API shape usable later from another client.
 
 Research notes:
 - Workouts domain: `reports/Apps de treino bem avaliados.md`
@@ -231,7 +231,7 @@ Requirements:
 - Simple volume for a session (sum of weight × reps where applicable).
 - Optional lightweight trends (last N sessions for one exercise) — table or sparkline is enough.
 
-Out of scope: muscle maps, social feed, CSV import/export (later).
+Out of scope: muscle maps (see BL-020), social feed, CSV import/export (later).
 
 Status: todo (issue [#19](https://github.com/AllanCordova/uplive/issues/19)).
 
@@ -301,7 +301,7 @@ Behavior:
 - Home (`/`) displays a Today's nutrition summary card linking to `/nutrition`; both desktop nav and the mobile bottom tab bar include `Nutrition`.
 - Authenticated, email-verified only; all operations scoped to `current_user`. Deleting a user removes their nutrition goal, foods, and meal entries.
 
-Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed.
+Out of scope for BL-015: saved multi-ingredient recipes (`BL-016`), body weight & adaptive calorie suggestions (`BL-018`), micronutrients/fiber breakdown, intermittent fasting timers, barcode camera scanner, AI photo logging, water tracking (stays in Habits), social feed. The optional “add workout calories to today’s target” control and the eaten-vs-spent chart live in BL-019. This diary still does not subtract workout kcal from food consumed.
 
 Status: done (issue [#32](https://github.com/AllanCordova/uplive/issues/32)).
 
@@ -334,6 +334,117 @@ Requirements:
 Out of scope: body-fat % estimation, smart-scale/wearable Bluetooth sync, medical diagnostics.
 
 Status: done (issue [#35](https://github.com/AllanCordova/uplive/issues/35)).
+
+## BL-019 — Energy balance between workouts and nutrition
+
+Open a **Performance** domain that reads Workouts and Nutrition. Workouts never store kcal. Meals never store sets. This first slice is an energy balance: estimated calories spent versus calories eaten. Every burned number is labeled an estimate. It does not rewrite the adaptive calorie engine (BL-018) and it does not subtract food on the nutrition diary (BL-015 stays guilt-free).
+
+Calorie estimate (decided):
+
+- Only **completed** sessions count. Cancelled and in-progress sessions contribute 0.
+- **Cardio and sport**: kcal = MET × body weight kg × hours. Hours come from completed sets’ `duration_seconds`. If a session has no set durations, use `completed_at − started_at` with the cap below. MET comes from a small built-in table keyed by starter activity name; unknown activities use a default MET for that `activity_kind`. Intensity 1–10 selects a low, mid, or high band inside that activity’s range.
+- **Strength**: do not turn volume load into kcal. Volume-based burns run high and invite eating the error back. Use session duration (`completed_at − started_at`) × a modest fixed MET (about 3.5).
+- Cap any single session at 3 hours so a timer left open cannot invent a huge burn.
+- Body weight is the latest body-weight log on or before the session date. With no log, skip workout kcal for that day and say why. Do not invent a weight.
+- **Basal** on the spent line uses Mifflin-St Jeor, the same formula as the existing TDEE helper, from a saved body profile (`sex`, `age_years`, `height_cm`) plus that day’s weight. The profile is optional. If profile or weight is missing, omit basal, keep eaten vs workout kcal, and prompt once for the missing piece. Do not guess sex, age, or height.
+
+Optional target bump (decided):
+
+- Nutrition setting `include_workout_calories_in_target`, default **off**.
+- Off: workout kcal appears only as a bonus on the Performance chart. The diary target stays `calories_target`.
+- On: the displayed target for that day is `calories_target` + that day’s workout kcal estimate. The choice is an explicit Nutrition control (“Add workout calories to today’s target?”). It does not save a new goal, does not change past stored targets, and does not feed the adaptive calorie suggestion. Consumed food is never reduced by workout kcal.
+
+Chart (decided):
+
+- `/performance` shows the current week in local dates as two lines: **Calories eaten** and **Calories spent** (basal, when available, plus the workout estimate). A lightweight chart is enough (SVG is fine; no new chart platform).
+- The gap between the lines is the week’s estimated balance, labeled as an estimate.
+- Home links to `/performance`. Nav gains Performance without removing Nutrition or Workouts.
+
+API / ownership:
+
+- Authenticated, email-verified, scoped to `current_user`.
+- Read existing meals, sessions, and body-weight logs. Persist only the preference flag and the optional body profile.
+- Deleting a user removes that preference and profile.
+
+Out of scope: wearables, heart-rate kcal, per-user MET editing, changing BL-018 suggestions, RPE on strength sets.
+
+Status: todo (issue [#43](https://github.com/AllanCordova/uplive/issues/43)).
+
+## BL-020 — Strength evolution index and muscle stimulus map
+
+Show strength progress that is deeper than a session counter, without claiming kilograms of muscle. The score is computed in the domain. The client does not submit it.
+
+Index (decided):
+
+- **Volume load**: sum of `weight × reps` on completed strength sets that have both numbers. Reps-only sets do not invent a load.
+- **Load progression**: for each exercise, compare the best completed set in this session with the previous completed session of the same frozen exercise name. A hit is a heavier weight, or the same weight with more reps. BL-011 still owns the personal-record list; this index only reads history.
+- **Nutrition bonus**: if protein eaten that local day is at least `protein_target_g`, multiply that day’s strength score by **1.1**. Otherwise **1.0**. The bonus never exceeds 1.1 and the UI never calls it muscle gained.
+- Default range is the last 28 days until seasons exist (BL-022); then the current season. The result is a score, not body composition.
+
+Muscle map (decided):
+
+- Color a simple body figure from stimulus in the **last 7 days**, using the muscle groups exercises already have (`chest`, `back`, `shoulders`, `arms`, `legs`, `core`). `other` is a label, not a body region.
+- Color means recent stimulus, so a group can cool down. Lifetime volume would paint everything hot. No finer anatomy in this item.
+- Groups with no completed work stay neutral. Copy does not say a muscle grew.
+
+Out of scope: bioimpedance, body-fat %, RPE logging, supersets, a finer muscle atlas, social comparison.
+
+Status: todo (issue [#44](https://github.com/AllanCordova/uplive/issues/44)).
+
+## BL-021 — Sport practice levels and skill milestones
+
+Sports and cardio progress by practice time and by milestones the person writes. They do not use the strength index.
+
+Practice (decided):
+
+- Each sport or cardio activity (frozen exercise name on the session) accumulates hours from completed `duration_seconds`. If those are missing, use `completed_at − started_at` with the same 3-hour cap as BL-019.
+- Level is a pure function of those hours. Early hours level faster than later hours. The curve lives in code, and the UI always shows hours next to the level (for example “Level 4 · 18 h”).
+- Strength exercises do not gain sport levels.
+
+Milestones (decided):
+
+- User-owned milestone: `title`, the activity it belongs to, optional numeric target (`distance_km` and/or max `duration_seconds`), `status` `open` | `completed`, optional `completed_on`.
+- A completed session that already meets the numeric target completes the milestone. Manual complete stays available when there is no number (for example “land this technique”).
+- Completing a milestone adds one visible jump on that activity’s track. It does not change the strength score or nutrition targets.
+- No preset skill tree is required. The person writes the milestones they care about.
+
+Out of scope: video analysis, coach chat, public sharing, a built-in technique encyclopedia.
+
+Status: todo (issue [#45](https://github.com/AllanCordova/uplive/issues/45)).
+
+## BL-022 — Life attributes, rust, and seasons
+
+Read Tasks, Habits, Workouts, and Nutrition into one picture on `/performance`. Attribute points are derived. The client does not submit them.
+
+Attributes for the active season, each 0–100:
+
+- **Strength**: the strength index from BL-020.
+- **Agility**: practice hours and completed milestones from BL-021.
+- **Vitality**: among nutrition days that were actually logged, the share that hit the protein target and stayed inside a documented calorie band around the target. The user may link existing habits (water, sleep, or any other), the same optional-link idea as BL-013. Do not create a sleep or water entity here. Unlogged days are missing data for this average, not automatic zeros.
+- **Discipline**: habit completion on scheduled days, plus tasks completed among tasks due in the window. A day a habit is not scheduled is not a miss.
+- **Intellect**: reserved for a future Studies domain. Show the axis locked, not as zero.
+
+The radar names the source of each axis in one line, so the picture is not a black box.
+
+Rust (decided):
+
+- An attribute with no qualifying log for 14 days then loses a small documented amount per further week.
+- Decay stops at half of that attribute’s peak in the current season. A break never wipes the attribute to zero.
+- One qualifying log ends the decay.
+- A planned workout rest day (BL-012) is not absence for Strength.
+- No notification channel in this item.
+
+Seasons (decided):
+
+- One active season, default length 90 days, with a name the user can edit (for example “Summer”).
+- Closing a season freezes the five scores and how much each rose since the season opened. Later rust or edits do not rewrite a frozen report.
+- The radar shows the active season. Past seasons are read-only.
+
+`/performance` holds the week energy chart (BL-019), the muscle map (BL-020), sport levels (BL-021), the radar, and the season report. Home and nav include Performance beside the other domains.
+
+Out of scope: leaderboards, friends, purchasable points, streaks that reset progress to zero, building Studies, push notifications.
+
+Status: todo (issue [#46](https://github.com/AllanCordova/uplive/issues/46)).
 
 ## Future (not scheduled)
 
