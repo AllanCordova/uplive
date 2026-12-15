@@ -14,11 +14,16 @@ export type ServingUnit = (typeof SERVING_UNITS)[number];
 export const FOOD_SOURCES = ["starter", "custom", "open_food_facts"] as const;
 export type FoodSource = (typeof FOOD_SOURCES)[number];
 
+export const GOAL_DIRECTIONS = ["lose", "maintain", "gain"] as const;
+export type GoalDirection = (typeof GOAL_DIRECTIONS)[number];
+
 export type NutritionGoal = {
   calories_target: number;
   protein_target_g: number;
   carbs_target_g: number;
   fat_target_g: number;
+  goal_direction?: GoalDirection;
+  weekly_rate_kg?: number;
   updated_at: string;
 };
 
@@ -27,6 +32,8 @@ export type NutritionGoalInput = {
   protein_target_g: number;
   carbs_target_g: number;
   fat_target_g: number;
+  goal_direction?: GoalDirection;
+  weekly_rate_kg?: number;
 };
 
 export type Food = {

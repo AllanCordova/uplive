@@ -60,5 +60,9 @@ Rails.application.routes.draw do
     patch "entries/:id", to: "nutrition_diary#update_entry"
     delete "entries/:id", to: "nutrition_diary#destroy_entry"
     post "entries/copy", to: "nutrition_diary#copy"
+    get :body_weights, to: "body_weights#index"
+    put "body_weights/:date", to: "body_weights#update"
+    delete "body_weights/:date", to: "body_weights#destroy"
+    get :adaptive_suggestion, to: "body_weights#suggestion"
   end
 end

@@ -8,6 +8,8 @@ module Nutrition
         protein_target_g: row.protein_target_g,
         carbs_target_g: row.carbs_target_g,
         fat_target_g: row.fat_target_g,
+        goal_direction: row.goal_direction,
+        weekly_rate_kg: row.weekly_rate_kg,
         updated_at: row.updated_at
       )
     end

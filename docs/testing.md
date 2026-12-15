@@ -43,10 +43,13 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation.
 - `spec/nutrition/catalog_sync_spec.rb`: pure domain tests for local-only `SearchExternalFoods` (`catalog_foods`) and gradual offline `SyncCatalogFoods`.
 - `spec/nutrition/saved_meal_spec.rb`: pure domain tests for per-serving recipe totals, serving-multiplier scaling, `CreateSavedMeal`, and `LogSavedMeal` with fake repositories.
+- `spec/nutrition/adaptive_calories_spec.rb`: pure domain tests for EMA `WeightTrendCalculator` smoothing and `AdaptiveCalorieCalculator` (insufficient data gate, TDEE estimation, safe `±250 kcal` cap, non-mutating suggestions).
 - `spec/requests/nutrition_spec.rb`: nutrition goals, scaled frozen meal entries, portion rescaling, Quick Add, copy meals, recent food ordering, ownership isolation, and account deletion cleanup.
 - `spec/requests/nutrition_swagger_spec.rb`: Nutrition OpenAPI paths for goals, foods, external search, daily diary, entries, and copy.
 - `spec/requests/saved_meals_spec.rb`: saved meal CRUD, serving-multiplier logging, historical immutability, deleted-food snapshot preservation, ownership isolation, and account deletion cleanup.
 - `spec/requests/saved_meals_swagger_spec.rb`: Saved Meals OpenAPI paths (`/saved_meals`, `/saved_meals/{id}`, `/saved_meals/{id}/log`).
+- `spec/requests/body_weights_spec.rb`: unique daily weight upsert, EMA trend listing, adaptive calorie suggestion without auto-apply, goal direction/rate updates, ownership isolation, and account deletion cleanup.
+- `spec/requests/body_weights_swagger_spec.rb`: Body Weights & Adaptive Nutrition OpenAPI paths (`/nutrition/body_weights`, `/nutrition/body_weights/{date}`, `/nutrition/adaptive_suggestion`).
 
 ## Frontend (`apps/web`)
 
@@ -88,6 +91,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/nutrition/domain/saved-meal.test.ts`: saved meal serving-multiplier preview scaling, draft creation from logged entries, and Zod validation.
 - `app/nutrition/ui/nutrition-diary-view.test.tsx`: daily macro summary, food logging modal, copy previous day flow, and Open Food Facts browsing with product images + library save in the Food library drawer.
 - `app/nutrition/ui/entry-portion-modal.test.tsx`: in-page portion edit modal live macro preview and saving updated quantity.
+- `app/nutrition/ui/body-weight-drawer.test.tsx`: body weight weigh-in logging, EMA trend chart rendering, and explicit confirmation of editable adaptive calorie targets.
 - `app/nutrition/ui/saved-meals-ui.test.tsx`: logging saved meals with serving multipliers (`1.5×`) and one-action "Save meal as template" from a diary slot.
 
 ## Suggested local checklist

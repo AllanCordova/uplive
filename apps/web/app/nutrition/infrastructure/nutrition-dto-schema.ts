@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   FOOD_SOURCES,
+  GOAL_DIRECTIONS,
   MEAL_SLOTS,
   SERVING_UNITS,
   type DailyDiary,
@@ -15,6 +16,8 @@ export const nutritionGoalDtoSchema: z.ZodType<NutritionGoal> = z.object({
   protein_target_g: z.number(),
   carbs_target_g: z.number(),
   fat_target_g: z.number(),
+  goal_direction: z.enum(GOAL_DIRECTIONS).optional().default("maintain"),
+  weekly_rate_kg: z.number().optional().default(0),
   updated_at: z.string(),
 });
 

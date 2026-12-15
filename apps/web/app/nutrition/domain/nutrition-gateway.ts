@@ -11,6 +11,7 @@ import type {
   NutritionGoalInput,
   UpdateEntryInput,
 } from "./nutrition";
+import type { AdaptiveSuggestion, BodyWeightInput, BodyWeightLog } from "./body-weight";
 import type { LogSavedMealInput, SavedMeal, SavedMealInput } from "./saved-meal";
 
 export interface NutritionGateway {
@@ -35,4 +36,9 @@ export interface NutritionGateway {
   updateSavedMeal(id: number, input: SavedMealInput): Promise<SavedMeal>;
   deleteSavedMeal(id: number): Promise<void>;
   logSavedMeal(id: number, input: LogSavedMealInput): Promise<MealEntry[]>;
+
+  listBodyWeights(params?: { days?: number; endDate?: string }): Promise<BodyWeightLog[]>;
+  upsertBodyWeight(date: string, input: BodyWeightInput): Promise<BodyWeightLog>;
+  deleteBodyWeight(date: string): Promise<void>;
+  getAdaptiveSuggestion(date?: string): Promise<AdaptiveSuggestion>;
 }

@@ -15,6 +15,10 @@ module NutritionComposition
     Nutrition::ActiveRecordCatalogFoodRepository.new
   end
 
+  def body_weight_repository
+    Nutrition::ActiveRecordBodyWeightRepository.new
+  end
+
   def search_port
     Nutrition::OpenFoodFactsClient.new
   end
@@ -41,4 +45,15 @@ module NutritionComposition
   def update_saved_meal = Nutrition::UpdateSavedMeal.new(repository: saved_meal_repository, nutrition_repository: repository)
   def destroy_saved_meal = Nutrition::DestroySavedMeal.new(repository: saved_meal_repository)
   def log_saved_meal = Nutrition::LogSavedMeal.new(repository: saved_meal_repository)
+
+  def list_body_weights = Nutrition::ListBodyWeights.new(repository: body_weight_repository)
+  def upsert_body_weight = Nutrition::UpsertBodyWeight.new(repository: body_weight_repository)
+  def destroy_body_weight = Nutrition::DestroyBodyWeight.new(repository: body_weight_repository)
+
+  def get_adaptive_suggestion
+    Nutrition::GetAdaptiveSuggestion.new(
+      nutrition_repository: repository,
+      body_weight_repository:
+    )
+  end
 end

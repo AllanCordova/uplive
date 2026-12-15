@@ -243,6 +243,81 @@ paths:
       responses:
         '204':
           description: signed out
+  "/nutrition/body_weights":
+    get:
+      summary: List body weight logs with smoothed EMA trend
+      tags:
+      - Nutrition
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: end_date
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: body weights listed
+  "/nutrition/body_weights/{date}":
+    parameters:
+    - name: date
+      in: path
+      example: '2026-12-14'
+      required: true
+      schema:
+        type: string
+    put:
+      summary: Create or update body weight for a date
+      tags:
+      - Nutrition
+      parameters: []
+      responses:
+        '200':
+          description: body weight saved
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body_weight:
+                  type: object
+                  properties:
+                    weight_kg:
+                      type: number
+                      example: 80.2
+                    notes:
+                      type: string
+                      nullable: true
+                  required:
+                  - weight_kg
+              required:
+              - body_weight
+    delete:
+      summary: Delete body weight for a date
+      tags:
+      - Nutrition
+      responses:
+        '204':
+          description: body weight deleted
+  "/nutrition/adaptive_suggestion":
+    get:
+      summary: Get adaptive calorie target suggestion
+      tags:
+      - Nutrition
+      parameters:
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: adaptive suggestion returned
   "/exercises":
     get:
       summary: List exercises
