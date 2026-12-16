@@ -33,6 +33,7 @@ export const upliveTheme: ThemeConfig = {
     Button: {
       controlHeight: 40,
       fontWeight: 600,
+      borderRadiusLG: 12,
     },
     Segmented: {
       trackBg: "#e8edf4",
@@ -42,9 +43,15 @@ export const upliveTheme: ThemeConfig = {
     },
     Select: {
       borderRadius: 10,
+      borderRadiusLG: 12,
     },
     Input: {
       borderRadius: 10,
+      borderRadiusLG: 12,
+    },
+    InputNumber: {
+      borderRadius: 10,
+      borderRadiusLG: 12,
     },
     Tag: {
       borderRadiusSM: 999,

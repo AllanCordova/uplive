@@ -56,6 +56,16 @@ RSpec.describe "Performance API", type: :request do
     end
   end
 
+  path "/performance/sports" do
+    get "Sport and cardio practice levels from logged duration" do
+      tags "Performance"
+      produces "application/json"
+      response "200", "practice returned" do
+        run_test!
+      end
+    end
+  end
+
   path "/performance/strength" do
     get "Strength score for the last 28 days and muscle stimulus for the last 7 days" do
       tags "Performance"

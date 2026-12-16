@@ -190,7 +190,14 @@ uplive/
 - **Entities**: none. The strength score and muscle colors are computed from completed sessions and that day’s eaten protein.
 - **Rules**: the window is the last 28 days ending on the client’s local `today`. Volume is `weight × reps` on completed strength sets that have both numbers. A load increase is a heavier best set than the previous completed session of the same exercise name, or the same weight with more reps. Each increase adds 100 to that day’s raw score. If protein eaten that day is at least `protein_target_g`, the day’s score is multiplied by 1.1. The score is training load, not muscle gained. The muscle map uses completed strength sets from the last 7 days only, in `chest`, `back`, `shoulders`, `arms`, `legs`, and `core`. `other` is not painted. 0 sets is neutral, 1–3 low, 4–7 mid, 8 or more high.
 - **API**: `GET /performance/strength?today`. Wired in `PerformanceComposition`.
-- **Web**: `/performance` is a wide dashboard: week pager, deficit / daily target / 28-day training load, grouped bars (eaten vs spent, future days empty, dashed calorie goal), and a front-and-back muscle silhouette colored by the last 7 days. Sex, age, and height open from Body profile on this screen.
+- **Web**: `/performance` is a wide dashboard: week pager, deficit / daily target / 28-day training load, grouped bars (eaten vs spent, future days empty, dashed calorie goal), and a front-and-back muscle silhouette colored by the last 7 days. Sex, age, and height open from Body profile on this screen. The same page can switch to a relationship graph of training, habits, tasks, and that day’s meals. The graph is drawn in the browser from data the page already loads.
+
+### Performance (BL-021)
+
+- **Entities**: SportMilestone (`activity_name`, `title`, optional `distance_km`, optional `duration_seconds`, `status` `open`/`completed`, optional `completed_on`). Practice hours and levels are computed, not stored.
+- **Rules**: completed cardio and sport workouts supply the practice. Hours are the `duration_seconds` logged on those sets, grouped by frozen exercise name. Level is `floor(sqrt(hours))`. Strength does not level. A milestone goal that names a distance and/or duration is completed by a finished workout of that activity that already meets those logged numbers. A goal with no number is marked done by the person. Neither changes the strength score or nutrition targets. Deleting a user removes their milestones.
+- **API**: `GET /performance/sports`, `POST /performance/milestones`, `PATCH /performance/milestones/:id`, `DELETE /performance/milestones/:id`. Wired in `PerformanceComposition`.
+- **Web**: `/performance` lists each logged sport or cardio activity as “Level N · hours”. Opening one shows its sessions and links to `/workouts/history?activity=`. `/workouts/history` lists every completed session. A goal is not required for an activity to appear.
 
 ## Boundaries
 

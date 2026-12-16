@@ -70,5 +70,7 @@ Rails.application.routes.draw do
     resource :settings, only: %i[show update], controller: "performance_settings"
     get :energy_balance, to: "performance_energy#show"
     get :strength, to: "performance_strength#show"
+    get :sports, to: "performance_sports#show"
+    resources :milestones, only: %i[create update destroy], controller: "sport_milestones"
   end
 end

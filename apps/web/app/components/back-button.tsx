@@ -1,6 +1,6 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Button } from "antd";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 type BackButtonProps = {
   to?: string;
@@ -8,9 +8,6 @@ type BackButtonProps = {
   onClick?: () => void;
   label?: string;
 };
-
-const iconClassName =
-  "inline-flex h-10 w-10 items-center justify-center rounded-lg text-[rgba(0,0,0,0.88)] no-underline transition-colors hover:bg-[rgba(0,0,0,0.04)] hover:text-black";
 
 function hasInAppHistory(): boolean {
   if (typeof window === "undefined") return false;
@@ -31,19 +28,16 @@ export function BackButton({
       onClick();
       return;
     }
-    if (fallbackTo && !hasInAppHistory()) {
-      navigate(fallbackTo);
+    if (hasInAppHistory()) {
+      navigate(-1);
+      return;
+    }
+    const fallback = to ?? fallbackTo;
+    if (fallback) {
+      navigate(fallback);
       return;
     }
     navigate(-1);
-  }
-
-  if (to) {
-    return (
-      <Link to={to} aria-label={label} className={iconClassName}>
-        <ArrowLeftOutlined className="text-lg" />
-      </Link>
-    );
   }
 
   return (

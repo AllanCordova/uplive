@@ -3,6 +3,7 @@ export type IntensityLevel = {
   label: string;
   description: string;
   color: string;
+  dot: string;
   bg: string;
   border: string;
 };
@@ -12,41 +13,46 @@ export const INTENSITY_LEVELS: readonly IntensityLevel[] = [
     value: 2,
     label: "Easy",
     description: "Relaxed pace, full conversation effortlessly",
-    color: "#16a34a",
-    bg: "#f0fdf4",
-    border: "#bbf7d0",
+    color: "#15803d",
+    dot: "#16a34a",
+    bg: "#dcfce7",
+    border: "#86efac",
   },
   {
     value: 4,
     label: "Light",
     description: "Comfortable rhythm, talking in full sentences",
-    color: "#0891b2",
-    bg: "#ecfeff",
-    border: "#a5f3fc",
+    color: "#0e7490",
+    dot: "#0891b2",
+    bg: "#cffafe",
+    border: "#67e8f9",
   },
   {
     value: 6,
     label: "Moderate",
     description: "Steady challenge, short phrases only",
-    color: "#d97706",
-    bg: "#fffbeb",
-    border: "#fde68a",
+    color: "#b45309",
+    dot: "#d97706",
+    bg: "#fef3c7",
+    border: "#fbbf24",
   },
   {
     value: 8,
     label: "Hard",
     description: "Heavy breathing, only a few words at a time",
-    color: "#ea580c",
-    bg: "#fff7ed",
-    border: "#fed7aa",
+    color: "#c2410c",
+    dot: "#ea580c",
+    bg: "#ffedd5",
+    border: "#fb923c",
   },
   {
     value: 10,
     label: "All-Out",
     description: "Maximum effort, sustainable only briefly",
-    color: "#dc2626",
-    bg: "#fef2f2",
-    border: "#fecaca",
+    color: "#b91c1c",
+    dot: "#dc2626",
+    bg: "#fee2e2",
+    border: "#f87171",
   },
 ];
 

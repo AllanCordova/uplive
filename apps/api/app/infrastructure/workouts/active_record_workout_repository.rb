@@ -92,11 +92,11 @@ module Workouts
     def list_sessions(user_id:, status: nil)
       scope = WorkoutSession.where(user_id:).not_cancelled.ordered
       scope = scope.where(status:) if status.present?
-      scope.includes(session_exercises: :session_sets).map { |row| to_session(row) }
+      scope.includes(session_exercises: %i[exercise session_sets]).map { |row| to_session(row) }
     end
 
     def find_session(id, user_id:)
-      record = session_scope(user_id).includes(session_exercises: :session_sets).find(id)
+      record = session_scope(user_id).includes(session_exercises: %i[exercise session_sets]).find(id)
       with_previous(to_session(record), record)
     rescue ActiveRecord::RecordNotFound
       raise NotFoundError, "Couldn't find WorkoutSession with 'id'=#{id}"

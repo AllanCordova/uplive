@@ -17,4 +17,9 @@ module PerformanceComposition
   def energy_bonus = Nutrition::PerformanceEnergyBonus.new(source:)
   def strength_source = Performance::ActiveRecordStrengthSource.new
   def get_strength = Performance::GetStrengthProgress.new(source: strength_source)
+  def sport_milestones = Performance::ActiveRecordSportMilestoneRepository.new
+  def get_sport_practice = Performance::GetSportPractice.new(source: Performance::ActiveRecordSportPracticeSource.new(milestones: sport_milestones), milestones: sport_milestones)
+  def create_sport_milestone = Performance::CreateSportMilestone.new(milestones: sport_milestones)
+  def complete_sport_milestone = Performance::CompleteSportMilestone.new(milestones: sport_milestones)
+  def destroy_sport_milestone = Performance::DestroySportMilestone.new(milestones: sport_milestones)
 end

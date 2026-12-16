@@ -5,6 +5,7 @@ import {
   type EnergyDay,
   type PerformanceSettings,
 } from "../domain/energy-balance";
+import type { SportMilestone, SportPractice } from "../domain/sport-practice";
 import type { StrengthProgress } from "../domain/strength-progress";
 
 const energyDayDtoSchema: z.ZodType<EnergyDay> = z.object({
@@ -63,6 +64,36 @@ export const strengthProgressDtoSchema: z.ZodType<StrengthProgress> = z.object({
     legs: z.number(),
     core: z.number(),
   }),
+});
+
+export const sportMilestoneDtoSchema: z.ZodType<SportMilestone> = z.object({
+  id: z.number(),
+  activity_name: z.string(),
+  title: z.string(),
+  distance_km: z.number().nullable(),
+  duration_seconds: z.number().nullable(),
+  status: z.enum(["open", "completed"]),
+  completed_on: z.string().nullable(),
+});
+
+export const sportPracticeDtoSchema: z.ZodType<SportPractice> = z.object({
+  activities: z.array(
+    z.object({
+      name: z.string(),
+      hours: z.number(),
+      level: z.number(),
+      sessions: z.array(
+        z.object({
+          id: z.number(),
+          occurred_on: z.string(),
+          duration_seconds: z.number(),
+          distance_km: z.number(),
+        }),
+      ),
+      milestones: z.array(sportMilestoneDtoSchema),
+    }),
+  ),
+  activity_names: z.array(z.string()),
 });
 
 export const performanceSettingsDtoSchema: z.ZodType<PerformanceSettings> = z.object({

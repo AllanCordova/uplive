@@ -398,20 +398,20 @@ Sports and cardio progress by practice time and by milestones the person writes.
 
 Practice (decided):
 
-- Each sport or cardio activity (frozen exercise name on the session) accumulates hours from completed `duration_seconds`. If those are missing, use `completed_at − started_at` with the same 3-hour cap as BL-019.
-- Level is a pure function of those hours. Early hours level faster than later hours. The curve lives in code, and the UI always shows hours next to the level (for example “Level 4 · 18 h”).
+- Each completed sport or cardio workout appears on its own. Hours come from the `duration_seconds` entered on those sets, grouped by frozen exercise name. A missing duration adds nothing. No separate goal is required.
+- Level is `floor(sqrt(hours))`. Early hours level faster than later hours. The UI always shows hours next to the level (for example “Level 4 · 18 h”).
 - Strength exercises do not gain sport levels.
 
 Milestones (decided):
 
-- User-owned milestone: `title`, the activity it belongs to, optional numeric target (`distance_km` and/or max `duration_seconds`), `status` `open` | `completed`, optional `completed_on`.
-- A completed session that already meets the numeric target completes the milestone. Manual complete stays available when there is no number (for example “land this technique”).
-- Completing a milestone adds one visible jump on that activity’s track. It does not change the strength score or nutrition targets.
+- User-owned milestone: `title`, the activity it belongs to, optional `distance_km` and optional `duration_seconds` as the person wrote them, `status` `open` | `completed`, optional `completed_on`.
+- A goal with a distance and/or duration is completed by a finished sport or cardio workout of that same activity whose logged distance and duration already meet it. A goal with no number stays open until the person marks it done. The workout log is the only practice entry.
+- A completed milestone is a visible mark on that activity. It does not change the strength score or nutrition targets.
 - No preset skill tree is required. The person writes the milestones they care about.
 
 Out of scope: video analysis, coach chat, public sharing, a built-in technique encyclopedia.
 
-Status: todo (issue [#45](https://github.com/AllanCordova/uplive/issues/45)).
+Status: in progress (issue [#45](https://github.com/AllanCordova/uplive/issues/45)).
 
 ## BL-022 — Life attributes, rust, and seasons
 

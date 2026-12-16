@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -257,6 +257,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "sport_milestones", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "activity_name", null: false
+    t.string "title", null: false
+    t.decimal "distance_km", precision: 8, scale: 2
+    t.integer "duration_seconds"
+    t.string "status", default: "open", null: false
+    t.date "completed_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_sport_milestones_on_user_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.string "title", null: false
     t.text "description"
@@ -340,6 +353,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
   add_foreign_key "session_exercises", "workout_sessions"
   add_foreign_key "session_sets", "session_exercises"
   add_foreign_key "sessions", "users"
+  add_foreign_key "sport_milestones", "users"
   add_foreign_key "tasks", "users"
   add_foreign_key "workout_rest_days", "users"
   add_foreign_key "workout_sessions", "habits", column: "linked_habit_id", on_delete: :nullify
