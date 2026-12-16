@@ -31,6 +31,10 @@ module Workouts
       )
     end
 
+    def fallback_activity_kind(measure_kind)
+      measure_kind == "intensity_duration" ? "cardio" : "strength"
+    end
+
     def to_session(row)
       SessionEntity.new(
         id: row.id, routine_id: row.routine_id, linked_habit_id: row.linked_habit_id,
@@ -40,6 +44,7 @@ module Workouts
         exercises: row.session_exercises.map do |item|
           SessionExerciseEntity.new(
             id: item.id, exercise_id: item.exercise_id, exercise_name: item.exercise_name,
+            activity_kind: item.exercise&.activity_kind || fallback_activity_kind(item.measure_kind),
             measure_kind: item.measure_kind, supports_distance: item.supports_distance,
             position: item.position, previous: nil,
             sets: item.session_sets.map do |set|

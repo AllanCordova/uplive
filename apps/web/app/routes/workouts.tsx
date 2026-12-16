@@ -63,13 +63,15 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
               Build routines and log sessions for strength, cardio, and sport.
             </Typography.Paragraph>
           </Flex>
-          <Button
-            size="large"
-            icon={<BookOpen size={18} />}
-            aria-label="Exercise library"
-            className="mt-1"
-            onClick={() => navigate("/workouts/exercises")}
-          />
+          <Flex gap={8} className="mt-1">
+            <Button size="large" onClick={() => navigate("/workouts/history")}>History</Button>
+            <Button
+              size="large"
+              icon={<BookOpen size={18} />}
+              aria-label="Exercise library"
+              onClick={() => navigate("/workouts/exercises")}
+            />
+          </Flex>
         </Flex>
         <WorkoutHome
           initialExercises={loaderData.exercises}

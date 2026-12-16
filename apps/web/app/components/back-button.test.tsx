@@ -53,4 +53,27 @@ describe("BackButton", () => {
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByText("Routine detail")).toBeInTheDocument();
   });
+
+  it("ignores a fixed destination when the previous route is in the app", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({ idx: 1 }, "");
+
+    render(
+      <AppProviders>
+        <MemoryRouter initialEntries={["/performance/sports/Soccer", "/workouts/sessions/1"]} initialIndex={1}>
+          <Routes>
+            <Route path="/performance/sports/:name" element={<div>Sport detail</div>} />
+            <Route path="/workouts" element={<div>Workouts home</div>} />
+            <Route
+              path="/workouts/sessions/:id"
+              element={<BackButton to="/workouts" label="Back" />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </AppProviders>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByText("Sport detail")).toBeInTheDocument();
+  });
 });

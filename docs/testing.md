@@ -54,6 +54,8 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/performance/strength_progress_spec.rb`: volume score, load increases, the 1.1 protein bonus, and 7-day muscle colors.
 - `spec/requests/performance_spec.rb`: settings, week balance, diary target bump without rewriting the goal, ownership, and account deletion.
 - `spec/requests/performance_strength_spec.rb`: 28-day strength score, ignored in-progress sessions, and ownership.
+- `spec/performance/sport_level_spec.rb`: practice level is `floor(sqrt(hours))`, so 18 hours is level 4.
+- `spec/requests/performance_sports_spec.rb`: logged cardio duration levels the activity, strength and other users are ignored, and a distance or duration goal completes from that workout.
 - `spec/requests/performance_swagger_spec.rb`: Performance OpenAPI paths (`/performance/settings`, `/performance/energy_balance`, `/performance/strength`).
 
 ## Frontend (`apps/web`)
@@ -91,7 +93,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/session-logger.test.tsx`: read-only per-set previous hints with empty inputs, cardio distance + descriptive intensity logging, rest timer auto-start on set completion, and reload restoration from `localStorage`.
 - `app/workouts/ui/completed-today-card.test.tsx`: undo confirmation on completed workout sessions.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
-- `app/components/back-button.test.tsx`: back navigation uses in-app history when present and falls back to `fallbackTo` otherwise.
+- `app/components/back-button.test.tsx`: back returns to the previous in-app route. A fixed `to` or `fallbackTo` is used only when that page was opened directly.
+- `app/workouts/domain/session-history.test.ts`: session history filters by category and date, then pages the matches.
 - `app/nutrition/domain/tdee-calculator.test.ts`: Mifflin-St Jeor calories, macro splits that follow the calorie target, food scaling, and Zod input schemas.
 - `app/nutrition/ui/nutrition-goal-modal.test.tsx`: changing calories or the split rewrites protein, carbs, and fat.
 - `app/nutrition/domain/saved-meal.test.ts`: saved meal serving-multiplier preview scaling, draft creation from logged entries, and Zod validation.
@@ -102,6 +105,10 @@ Commands and tools used to test and standardize code in upLive.
 - `app/performance/domain/week-range.test.ts`: Monday-start week containing a date.
 - `app/performance/ui/energy-balance-chart.test.tsx`: grouped eaten and spent bars, with future days left empty.
 - `app/performance/ui/muscle-map.test.tsx`: front and back silhouettes plus muscle region levels.
+- `app/performance/domain/performance-graph.test.ts`: relationship graph scenes built from training, habits, tasks, and meals.
+- `app/performance/ui/performance-graph-view.test.tsx`: opening the graph, selecting a node, and stepping into a domain.
+- `app/performance/domain/sport-practice.test.ts`: level label keeps the logged hours beside the level.
+- `app/performance/ui/sport-levels.test.tsx`: an activity shows its level and the milestone the person wrote.
 
 ## Suggested local checklist
 

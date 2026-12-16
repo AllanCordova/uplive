@@ -156,6 +156,7 @@ export type SessionExercise = {
   id: number;
   exercise_id: number | null;
   exercise_name: string;
+  activity_kind: ActivityKind;
   measure_kind: MeasureKind;
   supports_distance: boolean;
   position: number;

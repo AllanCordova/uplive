@@ -88,6 +88,7 @@ export const sessionDtoSchema: z.ZodType<WorkoutSession> = z.object({
       id: z.number(),
       exercise_id: z.number().nullable(),
       exercise_name: z.string(),
+      activity_kind: z.enum(ACTIVITY_KINDS).optional().default("strength"),
       measure_kind: z.enum(MEASURE_KINDS),
       supports_distance: z.boolean().optional().default(false),
       position: z.number(),
