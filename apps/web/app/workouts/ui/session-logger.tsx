@@ -1,6 +1,6 @@
-import { Button, Flex, Popconfirm, Typography } from "antd";
+import { Button, Flex, Popconfirm, Tag, Typography } from "antd";
 import { useRef, useState } from "react";
-import type { Exercise, SessionSetInput, WorkoutSession } from "../domain/workout";
+import type { Exercise, SessionSetInput, SessionStatus, WorkoutSession } from "../domain/workout";
 import { RestTimerBar } from "./rest-timer-bar";
 import {
   clearExerciseIndex,
@@ -28,6 +28,12 @@ function completedSetIdsFrom(session: WorkoutSession): Set<number> {
       .map((set) => set.id),
   );
 }
+
+const SESSION_STATUS_BADGE: Record<SessionStatus, { color: string; label: string }> = {
+  in_progress: { color: "blue", label: "In progress" },
+  completed: { color: "green", label: "Completed" },
+  cancelled: { color: "default", label: "Cancelled" },
+};
 
 export function SessionLogger({
   session,
@@ -108,13 +114,17 @@ export function SessionLogger({
     return <Typography.Text type="secondary">This session has no exercises.</Typography.Text>;
   }
 
+  const statusBadge = SESSION_STATUS_BADGE[session.status];
+
   return (
     <Flex vertical gap={20}>
       <Flex align="center" justify="space-between" gap={12}>
-        <Typography.Text type="secondary">
+        <Typography.Text type="secondary" className="tabular-nums">
           Exercise {index + 1} of {count}
         </Typography.Text>
-        <Typography.Text type="secondary">{session.status}</Typography.Text>
+        <Tag color={statusBadge.color} className="!m-0 font-medium">
+          {statusBadge.label}
+        </Tag>
       </Flex>
 
       {inProgress ? (
@@ -139,20 +149,22 @@ export function SessionLogger({
         onUpdateSet={queueSave}
       />
 
-      <Flex gap={12}>
-        <Button size="large" className="flex-1" disabled={index === 0} onClick={() => goTo(index - 1)}>
-          Previous
-        </Button>
-        <Button
-          type="primary"
-          size="large"
-          className="flex-1"
-          disabled={last}
-          onClick={() => goTo(index + 1)}
-        >
-          Next
-        </Button>
-      </Flex>
+      {count > 1 ? (
+        <Flex gap={12}>
+          <Button size="large" className="flex-1" disabled={index === 0} onClick={() => goTo(index - 1)}>
+            Previous
+          </Button>
+          <Button
+            type="primary"
+            size="large"
+            className="flex-1"
+            disabled={last}
+            onClick={() => goTo(index + 1)}
+          >
+            Next
+          </Button>
+        </Flex>
+      ) : null}
 
       {error ? <Typography.Text type="danger">{error}</Typography.Text> : null}
       {inProgress ? (
