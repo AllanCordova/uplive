@@ -57,7 +57,7 @@ Email delivery (decided for our test/dev scenario):
 
 - Use Action Mailer with tokens in verification and reset emails.
 - In development/test: deliver via a local inbox approach (**letter_opener** / equivalent) or test deliveries so we can open the message and copy the link/token without real SMTP.
-- Production later: real SMTP/provider; keep the same mailer templates and token flows.
+- Keep the same mailer templates and token flows.
 
 Status: done (issue [#3](https://github.com/AllanCordova/uplive/issues/3)).
 
@@ -291,7 +291,7 @@ Add a **Nutrition** domain separate from Tasks, Habits, and Workouts: a fast dai
 Entities (decided):
 
 - **Nutrition goal** (one per user): `calories_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g`. Editable directly in kcal/grams; web offers an optional Mifflin-St Jeor + activity-level TDEE calculator helper that prefills targets without forcing them.
-- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, optional `image_url`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Users can create/edit/archive custom foods and browse/search Open Food Facts (proxied via a backend `FoodSearchPort` adapter with product images) to import packaged products into their library.
+- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, optional `image_url`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Diary search uses a curated staple catalog (cooked foods per 100 g, countable foods per unit). Users can create/edit/archive custom foods. Packaged Open Food Facts rows may exist in the local catalog, but they are not what search returns.
 - **Meal entry**: one logged item on a local calendar date (`occurred_on` `YYYY-MM-DD`, `meal_slot`: `breakfast` | `lunch` | `dinner` | `snacks`, optional `food_id` nullified if food is deleted, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`, plus linked food `image_url` when available). Editing or deleting a food never rewrites historical diary entries.
 
 Behavior:

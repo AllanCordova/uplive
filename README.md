@@ -2,6 +2,8 @@
 
 Your app to manage your routine and life.
 
+https://uplive.shingeki.com.br
+
 ## Stack
 
 - **API**: Ruby on Rails (`apps/api`)

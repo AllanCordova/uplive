@@ -41,7 +41,7 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/workout_plan_spec.rb`: rest days and rest cleared when a session starts.
 - `spec/requests/workout_plan_swagger_spec.rb`: rest-day OpenAPI paths.
 - `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation.
-- `spec/nutrition/catalog_sync_spec.rb`: pure domain tests for local-only `SearchExternalFoods` (`catalog_foods`) and gradual offline `SyncCatalogFoods`.
+- `spec/nutrition/catalog_sync_spec.rb`: diary search reads curated staples (200 g cooked rice is 256 kcal) and hides packaged catalog rows. `SyncCatalogFoods` still imports in batches.
 - `spec/nutrition/saved_meal_spec.rb`: pure domain tests for per-serving recipe totals, serving-multiplier scaling, `CreateSavedMeal`, and `LogSavedMeal` with fake repositories.
 - `spec/nutrition/adaptive_calories_spec.rb`: pure domain tests for EMA `WeightTrendCalculator` smoothing and `AdaptiveCalorieCalculator` (insufficient data gate, TDEE estimation, safe `±250 kcal` cap, non-mutating suggestions).
 - `spec/requests/nutrition_spec.rb`: nutrition goals, scaled frozen meal entries, portion rescaling, Quick Add, copy meals, recent food ordering, ownership isolation, and account deletion cleanup.
@@ -92,7 +92,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/completed-today-card.test.tsx`: undo confirmation on completed workout sessions.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 - `app/components/back-button.test.tsx`: back navigation uses in-app history when present and falls back to `fallbackTo` otherwise.
-- `app/nutrition/domain/tdee-calculator.test.ts`: Mifflin-St Jeor target estimation, macro preview scaling, and Zod input schemas.
+- `app/nutrition/domain/tdee-calculator.test.ts`: Mifflin-St Jeor calories, macro splits that follow the calorie target, food scaling, and Zod input schemas.
+- `app/nutrition/ui/nutrition-goal-modal.test.tsx`: changing calories or the split rewrites protein, carbs, and fat.
 - `app/nutrition/domain/saved-meal.test.ts`: saved meal serving-multiplier preview scaling, draft creation from logged entries, and Zod validation.
 - `app/nutrition/ui/nutrition-diary-view.test.tsx`: daily macro summary, food logging modal, copy previous day flow, and Open Food Facts browsing with product images + library save in the Food library drawer.
 - `app/nutrition/ui/entry-portion-modal.test.tsx`: in-page portion edit modal live macro preview and saving updated quantity.
