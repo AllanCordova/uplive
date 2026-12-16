@@ -134,8 +134,7 @@ export function ExternalFoodSearch({
                     </Typography.Text>
                     <Typography.Text type="secondary" className="!block !text-xs tabular-nums">
                       {item.brand ? `${item.brand} · ` : ""}
-                      {item.serving_size}
-                      {item.serving_unit} · {Math.round(item.calories)} kcal · P {item.protein_g}g ·
+                      per {item.serving_size} {item.serving_unit} · {Math.round(item.calories)} kcal · P {item.protein_g}g ·
                       C {item.carbs_g}g · F {item.fat_g}g
                     </Typography.Text>
                   </div>

@@ -3,6 +3,7 @@ import { Alert, Button, Collapse, Flex, Form, InputNumber, Modal, Select, Typogr
 import { useState } from "react";
 import type { NutritionGoal, NutritionGoalInput } from "../domain/nutrition";
 import { nutritionGoalInputSchema } from "../domain/nutrition-schemas";
+import { MACRO_SPLIT_OPTIONS, macrosForCalories, type MacroSplit } from "../domain/macro-split";
 import {
   ACTIVITY_OPTIONS,
   DIRECTION_OPTIONS,
@@ -30,6 +31,13 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
   const [heightCm, setHeightCm] = useState(175);
   const [activity, setActivity] = useState<ActivityLevel>("moderate");
   const [direction, setDirection] = useState<GoalDirection>("maintain");
+  const [split, setSplit] = useState<MacroSplit>("balanced");
+
+  function applySplit(next: MacroSplit, calories = Number(form.getFieldValue("calories_target"))) {
+    setSplit(next);
+    if (!Number.isFinite(calories) || calories <= 0) return;
+    form.setFieldsValue(macrosForCalories(calories, next));
+  }
 
   function applyEstimate() {
     const estimated = estimateNutritionTargets({
@@ -39,6 +47,7 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
       heightCm,
       activity,
       direction,
+      split,
     });
     form.setFieldsValue(estimated);
   }
@@ -81,10 +90,17 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
           fat_target_g: goal.fat_target_g,
         }}
         onFinish={handleFinish}
+        onValuesChange={(changed) => {
+          if (changed.calories_target == null) return;
+          form.setFieldsValue(macrosForCalories(Number(changed.calories_target), split));
+        }}
       >
         <div className="grid grid-cols-2 gap-3">
           <Form.Item label="Calories (kcal)" name="calories_target">
             <InputNumber min={500} max={15000} className="w-full" size="large" />
+          </Form.Item>
+          <Form.Item label="Macro split">
+            <Select aria-label="Macro split" value={split} options={MACRO_SPLIT_OPTIONS} size="large" onChange={(value) => applySplit(value)} />
           </Form.Item>
           <Form.Item label="Protein (g)" name="protein_target_g">
             <InputNumber min={0} max={1000} className="w-full" size="large" />
@@ -96,6 +112,9 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
             <InputNumber min={0} max={500} className="w-full" size="large" />
           </Form.Item>
         </div>
+        <Typography.Paragraph type="secondary" className="!-mt-2 !mb-4 !text-xs">
+          Protein, carbs, and fat follow the calorie target. You can still edit each gram field.
+        </Typography.Paragraph>
 
         <Collapse
           className="!mb-4"

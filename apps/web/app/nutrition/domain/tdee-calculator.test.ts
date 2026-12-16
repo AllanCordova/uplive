@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scaleFoodPreview } from "./nutrition";
 import { foodInputSchema, nutritionGoalInputSchema, quickAddEntrySchema } from "./nutrition-schemas";
+import { macrosForCalories } from "./macro-split";
 import { estimateNutritionTargets } from "./tdee-calculator";
 
 describe("estimateNutritionTargets", () => {
@@ -18,9 +19,29 @@ describe("estimateNutritionTargets", () => {
     const gain = estimateNutritionTargets({ ...base, direction: "gain" });
 
     expect(maintain.calories_target).toBe(2760);
-    expect(maintain.protein_target_g).toBe(144);
+    expect(maintain.protein_target_g).toBe(207);
     expect(lose.calories_target).toBe(2360);
     expect(gain.calories_target).toBe(3010);
+  });
+});
+
+describe("macrosForCalories", () => {
+  it("rebuilds grams from the calorie target for each split", () => {
+    expect(macrosForCalories(1900, "balanced")).toEqual({
+      protein_target_g: 143,
+      carbs_target_g: 190,
+      fat_target_g: 63,
+    });
+    expect(macrosForCalories(1900, "high_protein")).toEqual({
+      protein_target_g: 190,
+      carbs_target_g: 166,
+      fat_target_g: 53,
+    });
+    expect(macrosForCalories(1900, "high_carb")).toEqual({
+      protein_target_g: 119,
+      carbs_target_g: 262,
+      fat_target_g: 42,
+    });
   });
 });
 

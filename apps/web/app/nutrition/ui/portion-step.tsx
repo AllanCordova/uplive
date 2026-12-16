@@ -48,7 +48,7 @@ export function PortionStep({
             {item.name}
           </Typography.Text>
           <Typography.Text type="secondary" className="!block !text-xs tabular-nums">
-            Base: {item.serving_size} {item.serving_unit} · {Math.round(item.calories)} kcal
+            Per {item.serving_size} {item.serving_unit} · {Math.round(item.calories)} kcal
           </Typography.Text>
         </div>
       </div>

@@ -4,17 +4,21 @@ module Nutrition
   class ActiveRecordCatalogFoodRepository
     include CatalogFoodRepository
 
+    FOLDED_NAME = "translate(LOWER(name), 'áàâãéêíóôõúüç', 'aaaaeeiooouc')"
+
     def search(query:, limit: 24)
-      scope = CatalogFood.all
-      term = query.to_s.strip.downcase
+      scope = CatalogFood.where("external_id LIKE ?", "staple:%")
+      term = fold(query)
       if term.present?
         pattern = "%#{ActiveRecord::Base.sanitize_sql_like(term)}%"
-        scope = scope.where("LOWER(name) LIKE :q OR LOWER(COALESCE(brand, '')) LIKE :q", q: pattern)
+        scope = scope.where("#{FOLDED_NAME} LIKE :q", q: pattern)
+        prefix = "#{ActiveRecord::Base.sanitize_sql_like(term)}%"
+        scope = scope.order(Arel.sql("CASE WHEN #{FOLDED_NAME} LIKE #{quote(prefix)} THEN 0 ELSE 1 END"))
       end
 
       scope
-        .order(Arel.sql("CASE WHEN image_url IS NOT NULL AND image_url <> '' THEN 0 ELSE 1 END ASC"))
-        .order(synced_at: :desc, id: :asc)
+        .order(Arel.sql("CASE WHEN #{FOLDED_NAME} LIKE '%cru%' THEN 1 ELSE 0 END"))
+        .order(:name, :id)
         .limit(limit)
         .map { |row| to_external_food(row) }
     end
@@ -53,6 +57,14 @@ module Nutrition
     end
 
     private
+
+    def fold(text)
+      text.to_s.strip.downcase.tr("áàâãéêíóôõúüç", "aaaaeeiooouc")
+    end
+
+    def quote(value)
+      ActiveRecord::Base.connection.quote(value)
+    end
 
     def to_external_food(row)
       ExternalFoodEntity.new(

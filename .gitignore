@@ -3,3 +3,6 @@
 .DS_Store
 .cursor/
 .claude/
+
+# Local production stack. Credentials stay in .env.
+docker-compose.prod.yml
