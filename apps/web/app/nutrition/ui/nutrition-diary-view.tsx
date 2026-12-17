@@ -86,9 +86,7 @@ export function NutritionDiaryView({
         totals={state.diary.totals}
         caloriesTarget={state.diary.displayed_calories_target}
         workoutKcal={state.diary.workout_kcal}
-        basalKcal={state.diary.basal_kcal}
         workoutNote={state.diary.workout_note}
-        profileComplete={state.diary.profile_complete}
         includeWorkoutCalories={state.diary.include_workout_calories_in_target}
         onEditGoal={() => setGoalOpen(true)}
         onIncludeWorkoutCalories={
@@ -99,10 +97,6 @@ export function NutritionDiaryView({
               }
             : undefined
         }
-        onSaveBodyProfile={async (input) => {
-          await services.saveBodyProfile(input);
-          await state.loadDate(state.diary.date);
-        }}
       />
       <Flex vertical gap={14}>
         {MEAL_SLOTS.map((slot) => (

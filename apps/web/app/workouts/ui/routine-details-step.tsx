@@ -12,6 +12,7 @@ type RoutineDetailsStepProps = {
   saving: boolean;
   canSave: boolean;
   error?: string;
+  onBack?: () => void;
   onCoverChange: (file: File | null) => void;
   onCoverError: (error?: string) => void;
 };
@@ -25,6 +26,7 @@ export function RoutineDetailsStep({
   saving,
   canSave,
   error,
+  onBack,
   onCoverChange,
   onCoverError,
 }: RoutineDetailsStepProps) {
@@ -81,6 +83,9 @@ export function RoutineDetailsStep({
         </Typography.Text>
       ) : null}
       <Flex align="center" justify="space-between" gap={12} wrap>
+        <Button htmlType="button" disabled={saving} onClick={onBack}>
+          Back
+        </Button>
         <Button type="primary" htmlType="submit" loading={saving} disabled={!canSave}>
           {submitLabel}
         </Button>

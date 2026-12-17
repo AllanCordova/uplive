@@ -38,6 +38,10 @@ module Auth
       raise NotImplementedError, "#{self.class}#change_password!"
     end
 
+    def update_account!(user_id:, name:, email:)
+      raise NotImplementedError, "#{self.class}#update_account!"
+    end
+
     def delete!(user_id)
       raise NotImplementedError, "#{self.class}#delete!"
     end

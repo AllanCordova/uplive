@@ -17,7 +17,9 @@ class User < ApplicationRecord
   has_many :sport_milestones, dependent: :destroy
   has_many :performance_seasons, dependent: :destroy
   has_many :vitality_habit_links, dependent: :destroy
+  has_one :objective_profile, dependent: :destroy
 
+  after_create :open_objective_profile
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
@@ -27,5 +29,11 @@ class User < ApplicationRecord
 
   def email_verified?
     email_verified_at.present?
+  end
+
+  private
+
+  def open_objective_profile
+    create_objective_profile!(status: "pending")
   end
 end

@@ -10,8 +10,10 @@ import {
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ClockTimePicker } from "../../components/clock-time-picker";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import { taskInputSchema } from "../domain/task-input-schema";
 import type { TaskColor, TaskInput, TaskPriority } from "../domain/task";
 import { TASK_PRIORITIES } from "../domain/task";
@@ -34,6 +36,7 @@ type TaskFormProps = {
   submitLabel: string;
   onSubmit: (input: TaskInput) => Promise<void>;
   onCancel?: () => void;
+  onBindLeave?: (requestLeave: (leave: () => void) => void) => void;
 };
 
 const priorityOptions = TASK_PRIORITIES.map((value) => ({
@@ -54,11 +57,17 @@ export function TaskForm({
   submitLabel,
   onSubmit,
   onCancel,
+  onBindLeave,
 }: TaskFormProps) {
   const [form] = Form.useForm<FormValues>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const leave = useUnsavedChanges();
+
+  useEffect(() => {
+    onBindLeave?.(leave.requestLeave);
+  }, [leave.requestLeave, onBindLeave]);
   const initialDue = initial?.due_at ? dayjs(initial.due_at) : null;
 
   async function handleFinish(values: FormValues) {
@@ -82,16 +91,19 @@ export function TaskForm({
         }
       }
       setFieldErrors(next);
-      return;
+      throw new Error("Check the task");
     }
 
     setFieldErrors({});
     setPending(true);
     try {
+      leave.markClean();
       await onSubmit(parsed.data);
       if (!initial) form.resetFields();
     } catch (err) {
+      leave.touch();
       setFormError(err instanceof Error ? err.message : "Something went wrong");
+      throw err;
     } finally {
       setPending(false);
     }
@@ -111,8 +123,11 @@ export function TaskForm({
         starred: initial?.starred ?? false,
         color: initial?.color ?? "none",
       }}
-      onFinish={handleFinish}
+      onFinish={(values) => {
+        handleFinish(values).catch(() => undefined);
+      }}
       onValuesChange={(changed) => {
+        leave.touch();
         if (changed.due_date !== undefined || changed.due_time !== undefined) {
           setFieldErrors((current) => ({ ...current, due_at: undefined }));
         }
@@ -161,11 +176,18 @@ export function TaskForm({
           {submitLabel}
         </Button>
         {onCancel && (
-          <Button onClick={onCancel} disabled={pending} size="large">
+          <Button onClick={() => leave.requestLeave(onCancel)} disabled={pending} size="large">
             Cancel
           </Button>
         )}
       </Space>
+      <UnsavedChangesModal
+        open={leave.open}
+        saving={pending}
+        onKeep={leave.keepEditing}
+        onDiscard={leave.discard}
+        onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+      />
     </Form>
   );
 }

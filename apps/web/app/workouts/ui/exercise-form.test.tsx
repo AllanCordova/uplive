@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderWithRouter } from "../../test/render-with-router";
 import type { Exercise } from "../domain/workout";
 import { ExerciseForm } from "./exercise-form";
 
@@ -10,11 +10,7 @@ describe("ExerciseForm", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
-    render(
-      <AppProviders>
-        <ExerciseForm onSubmit={onSubmit} />
-      </AppProviders>,
-    );
+    renderWithRouter(<ExerciseForm onSubmit={onSubmit} />);
 
     await user.click(screen.getByRole("button", { name: "Create exercise" }));
 
@@ -26,11 +22,7 @@ describe("ExerciseForm", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
-    render(
-      <AppProviders>
-        <ExerciseForm onSubmit={onSubmit} />
-      </AppProviders>,
-    );
+    renderWithRouter(<ExerciseForm onSubmit={onSubmit} />);
 
     await user.type(screen.getByLabelText("Name"), "Bulgarian Split Squat");
     await user.type(screen.getByLabelText("Demo GIF / image URL"), "not-a-url");
@@ -44,11 +36,7 @@ describe("ExerciseForm", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
-    render(
-      <AppProviders>
-        <ExerciseForm onSubmit={onSubmit} />
-      </AppProviders>,
-    );
+    renderWithRouter(<ExerciseForm onSubmit={onSubmit} />);
 
     await user.type(screen.getByLabelText("Name"), "  Bulgarian Split Squat  ");
     await user.click(screen.getByText("Cardio"));
@@ -91,11 +79,7 @@ describe("ExerciseForm", () => {
       updated_at: "2026-12-11T00:00:00Z",
     };
 
-    render(
-      <AppProviders>
-        <ExerciseForm initial={existing} submitLabel="Save changes" onSubmit={onSubmit} />
-      </AppProviders>,
-    );
+    renderWithRouter(<ExerciseForm initial={existing} submitLabel="Save changes" onSubmit={onSubmit} />);
 
     const nameInput = screen.getByLabelText("Name");
     expect(nameInput).toHaveValue("Tempo Run");

@@ -1,5 +1,7 @@
 import { Alert, Button, Flex, InputNumber, Modal, Tag, Typography } from "antd";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import {
   MEAL_SLOT_LABELS,
   portionPresetsForUnit,
@@ -18,30 +20,45 @@ function EntryPortionModalBody({
   entry,
   onClose,
   onSave,
+  onBindLeave,
 }: {
   entry: MealEntry;
   onClose: () => void;
   onSave: (entry: MealEntry, quantity: number) => Promise<void>;
+  onBindLeave: (requestLeave: (leave: () => void) => void) => void;
 }) {
   const [quantity, setQuantity] = useState<number>(entry.quantity);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const leave = useUnsavedChanges();
+
+  useEffect(() => {
+    onBindLeave(leave.requestLeave);
+  }, [leave.requestLeave, onBindLeave]);
 
   const preview = scaleEntryPreview(entry, quantity);
   const presets = portionPresetsForUnit(entry.unit);
 
+  function changeQuantity(next: number) {
+    leave.touch();
+    setQuantity(next);
+  }
+
   async function handleSave() {
     if (quantity <= 0) {
       setError("Portion must be greater than 0");
-      return;
+      throw new Error("Portion must be greater than 0");
     }
     setSaving(true);
     setError(null);
     try {
+      leave.markClean();
       await onSave(entry, quantity);
       onClose();
     } catch (err) {
+      leave.touch();
       setError(err instanceof Error ? err.message : "Could not update portion");
+      throw err;
     } finally {
       setSaving(false);
     }
@@ -50,9 +67,7 @@ function EntryPortionModalBody({
   return (
     <Flex vertical gap={16}>
       <div className="flex items-center gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] p-3">
-        {entry.image_url ? (
-          <FoodThumbnail src={entry.image_url} alt={entry.name} size={46} />
-        ) : null}
+        {entry.image_url ? <FoodThumbnail src={entry.image_url} alt={entry.name} size={46} /> : null}
         <div className="min-w-0">
           <Typography.Text strong className="!block truncate !text-sm !text-[#0f172a]">
             {entry.name}
@@ -82,14 +97,10 @@ function EntryPortionModalBody({
             suffix={<span className="text-xs font-medium text-[#64748b]">{entry.unit}</span>}
             className="!w-32"
             aria-label="Portion quantity"
-            onChange={(value) => setQuantity(Number(value) || 0)}
+            onChange={(value) => changeQuantity(Number(value) || 0)}
           />
           {presets.map((preset) => (
-            <Button
-              key={preset}
-              type={quantity === preset ? "primary" : "default"}
-              onClick={() => setQuantity(preset)}
-            >
+            <Button key={preset} type={quantity === preset ? "primary" : "default"} onClick={() => changeQuantity(preset)}>
               {preset} {entry.unit}
             </Button>
           ))}
@@ -98,36 +109,20 @@ function EntryPortionModalBody({
 
       <div className="grid grid-cols-4 gap-2 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] p-3 text-center tabular-nums">
         <div>
-          <Typography.Text type="secondary" className="!block !text-[11px]">
-            Calories
-          </Typography.Text>
-          <Typography.Text strong className="!text-sm !font-bold !text-[#0f172a]">
-            {Math.round(preview.calories)} kcal
-          </Typography.Text>
+          <Typography.Text type="secondary" className="!block !text-[11px]">Calories</Typography.Text>
+          <Typography.Text strong className="!text-sm !font-bold !text-[#0f172a]">{Math.round(preview.calories)} kcal</Typography.Text>
         </div>
         <div>
-          <Typography.Text type="secondary" className="!block !text-[11px]">
-            Protein
-          </Typography.Text>
-          <Typography.Text strong className="!text-sm !text-[#0f172a]">
-            {preview.protein_g}g
-          </Typography.Text>
+          <Typography.Text type="secondary" className="!block !text-[11px]">Protein</Typography.Text>
+          <Typography.Text strong className="!text-sm !text-[#0f172a]">{preview.protein_g}g</Typography.Text>
         </div>
         <div>
-          <Typography.Text type="secondary" className="!block !text-[11px]">
-            Carbs
-          </Typography.Text>
-          <Typography.Text strong className="!text-sm !text-[#0f172a]">
-            {preview.carbs_g}g
-          </Typography.Text>
+          <Typography.Text type="secondary" className="!block !text-[11px]">Carbs</Typography.Text>
+          <Typography.Text strong className="!text-sm !text-[#0f172a]">{preview.carbs_g}g</Typography.Text>
         </div>
         <div>
-          <Typography.Text type="secondary" className="!block !text-[11px]">
-            Fat
-          </Typography.Text>
-          <Typography.Text strong className="!text-sm !text-[#0f172a]">
-            {preview.fat_g}g
-          </Typography.Text>
+          <Typography.Text type="secondary" className="!block !text-[11px]">Fat</Typography.Text>
+          <Typography.Text strong className="!text-sm !text-[#0f172a]">{preview.fat_g}g</Typography.Text>
         </div>
       </div>
 
@@ -136,34 +131,48 @@ function EntryPortionModalBody({
       </Typography.Text>
 
       <Flex justify="end" gap={8}>
-        <Button onClick={onClose} disabled={saving}>
+        <Button onClick={() => leave.requestLeave(onClose)} disabled={saving}>
           Cancel
         </Button>
-        <Button
-          type="primary"
-          loading={saving}
-          disabled={quantity <= 0}
-          onClick={() => void handleSave()}
-        >
+        <Button type="primary" loading={saving} disabled={quantity <= 0} onClick={() => void handleSave().catch(() => undefined)}>
           Save portion
         </Button>
       </Flex>
+      <UnsavedChangesModal
+        open={leave.open}
+        saving={saving}
+        onKeep={leave.keepEditing}
+        onDiscard={leave.discard}
+        onSave={() => void leave.saveAndLeave(handleSave)}
+      />
     </Flex>
   );
 }
 
 export function EntryPortionModal({ entry, onClose, onSave }: EntryPortionModalProps) {
+  const leaveEntry = useRef<(leave: () => void) => void>((leave) => leave());
+
   return (
     <Modal
       title="Edit portion"
       open={entry !== null}
-      onCancel={onClose}
+      onCancel={() => leaveEntry.current(onClose)}
       footer={null}
       destroyOnHidden
       centered
       width={480}
     >
-      {entry ? <EntryPortionModalBody key={entry.id} entry={entry} onClose={onClose} onSave={onSave} /> : null}
+      {entry ? (
+        <EntryPortionModalBody
+          key={entry.id}
+          entry={entry}
+          onClose={onClose}
+          onSave={onSave}
+          onBindLeave={(requestLeave) => {
+            leaveEntry.current = requestLeave;
+          }}
+        />
+      ) : null}
     </Modal>
   );
 }

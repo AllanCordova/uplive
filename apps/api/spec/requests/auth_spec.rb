@@ -142,6 +142,38 @@ RSpec.describe "Auth", type: :request do
     end
   end
 
+  describe "PATCH /account" do
+    it "renames the account and keeps the email verified" do
+      user = create_user!(email: "ada@example.com", name: "Ada")
+      sign_in_user!(user)
+
+      patch "/account", params: {
+        account: { name: "Ada Lovelace", email: "ada@example.com" }
+      }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)).to include("name" => "Ada Lovelace", "email_verified" => true)
+      expect(user.reload.name).to eq("Ada Lovelace")
+    end
+
+    it "asks for verification again when the email changes" do
+      user = create_user!(email: "ada@example.com")
+      sign_in_user!(user)
+
+      expect {
+        patch "/account", params: {
+          account: { name: "Ada", email: "ada.lovelace@example.com" }
+        }, as: :json
+      }.to change { ActionMailer::Base.deliveries.size }.by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)).to include(
+        "email" => "ada.lovelace@example.com",
+        "email_verified" => false
+      )
+    end
+  end
+
   describe "DELETE /account" do
     it "deletes the authenticated user and clears the session" do
       user = create_user!

@@ -1,16 +1,13 @@
-import { ArrowRightOutlined, UnorderedListOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Form, Steps, Typography } from "antd";
 import { useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import type { ActivityKind, Exercise, LinkedHabitOption, Routine, RoutineInput } from "../domain/workout";
 import { coverFileError } from "./cover-file";
 import { RoutineDetailsStep } from "./routine-details-step";
-import {
-  buildRoutineInput,
-  draftsFromRoutine,
-  initialRoutineValues,
-  type ExerciseDraft,
-  type RoutineFormValues,
-} from "./routine-draft";
+import { RoutineBuilderExtra } from "./routine-builder-extra";
+import { finishRoutineDraft, resetRoutineDraft } from "./routine-builder-finish";
+import { draftsFromRoutine, initialRoutineValues, type ExerciseDraft, type RoutineFormValues } from "./routine-draft";
 import { RoutineDraftPanel } from "./routine-draft-panel";
 import { RoutineExerciseDrafts } from "./routine-exercise-drafts";
 
@@ -23,6 +20,7 @@ type RoutineBuilderProps = {
   onCreateCustomExercise: (activityKind: ActivityKind) => void;
   onSubmit: (input: RoutineInput, cover: File | null) => Promise<void>;
   onOpenExercise: (exerciseId: number) => void;
+  onLeave?: () => void;
 };
 
 export function RoutineBuilder({
@@ -34,6 +32,7 @@ export function RoutineBuilder({
   onCreateCustomExercise,
   onSubmit,
   onOpenExercise,
+  onLeave,
 }: RoutineBuilderProps) {
   const [form] = Form.useForm<RoutineFormValues>();
   const [drafts, setDrafts] = useState<ExerciseDraft[]>(() => draftsFromRoutine(routine));
@@ -43,6 +42,7 @@ export function RoutineBuilder({
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const leave = useUnsavedChanges();
 
   function keepCoverOnDetails() {
     if (!cover) return false;
@@ -65,56 +65,38 @@ export function RoutineBuilder({
     setStep(1);
   }
 
-  async function handleFinish(values: RoutineFormValues) {
-    if (keepCoverOnDetails()) return;
-    if (drafts.length === 0) {
-      if (step === 0) {
-        if (routine) setListError("Add at least one exercise");
-        setStep(1);
-        return;
-      }
-      setListError("Add at least one exercise");
+  function leaveEditor() {
+    if (onLeave) {
+      onLeave();
       return;
     }
-    setListError(undefined);
-    setSaving(true);
-    try {
-      await onSubmit(buildRoutineInput(values, drafts), cover);
-      if (routine) return;
-      form.resetFields();
-      setDrafts([]);
-      setCover(null);
-      setStep(0);
-    } catch (error) {
-      const text = error instanceof Error ? error.message : "Could not save routine";
-      if (text.toLowerCase().includes("cover")) {
-        setCoverError(text);
-        setStep(0);
-        return;
-      }
-      setListError(text);
-    } finally {
-      setSaving(false);
-    }
+    resetRoutineDraft(() => form.resetFields(), setDrafts, setCover, setStep);
   }
 
-  const cardExtra =
-    step === 0 ? (
-      <Button
-        type="primary"
-        icon={<ArrowRightOutlined />}
-        aria-label="Next step"
-        title="Next"
-        htmlType="button"
-        onClick={() => void goToActivities()}
-      />
-    ) : (
-      <span className="lg:hidden">
-        <Button icon={<UnorderedListOutlined />} htmlType="button" onClick={() => setDrawerOpen(true)}>
-          In this routine ({drafts.length})
-        </Button>
-      </span>
-    );
+  function handleFinish(values: RoutineFormValues) {
+    return finishRoutineDraft({
+      values,
+      drafts,
+      cover,
+      step,
+      routine,
+      keepCoverOnDetails,
+      setListError,
+      setStep,
+      setSaving,
+      setCoverError,
+      setCover,
+      setDrafts,
+      resetFields: () => form.resetFields(),
+      markClean: leave.markClean,
+      touch: leave.touch,
+      onSubmit,
+    });
+  }
+
+  const cardExtra = (
+    <RoutineBuilderExtra step={step} draftCount={drafts.length} onNext={() => void goToActivities()} onOpenList={() => setDrawerOpen(true)} />
+  );
 
   return (
     <div
@@ -127,7 +109,10 @@ export function RoutineBuilder({
       <Form
         form={form}
         layout="vertical"
-        onFinish={handleFinish}
+        onFinish={(values) => {
+          handleFinish(values).catch(() => undefined);
+        }}
+        onValuesChange={() => leave.touch()}
         requiredMark={false}
         noValidate
         className="min-w-0 h-full"
@@ -150,7 +135,11 @@ export function RoutineBuilder({
               saving={saving}
               canSave={drafts.length > 0}
               error={listError}
-              onCoverChange={setCover}
+              onBack={() => leave.requestLeave(leaveEditor)}
+              onCoverChange={(file) => {
+                leave.touch();
+                setCover(file);
+              }}
               onCoverError={setCoverError}
             />
           </div>
@@ -161,6 +150,7 @@ export function RoutineBuilder({
               onCreateCustomExercise={onCreateCustomExercise}
               onOpenExercise={onOpenExercise}
               onChange={(next) => {
+                leave.touch();
                 setDrafts(next);
                 if (next.length) setListError(undefined);
               }}
@@ -168,9 +158,14 @@ export function RoutineBuilder({
                 <>
                   {listError ? <Typography.Text type="danger">{listError}</Typography.Text> : null}
                   <Flex justify="space-between" gap={8} wrap>
-                    <Button htmlType="button" onClick={() => setStep(0)}>
-                      Back
-                    </Button>
+                    <Flex gap={8}>
+                      <Button htmlType="button" disabled={saving} onClick={() => leave.requestLeave(leaveEditor)}>
+                        Cancel
+                      </Button>
+                      <Button htmlType="button" onClick={() => setStep(0)}>
+                        Back
+                      </Button>
+                    </Flex>
                     <Button type="primary" htmlType="submit" loading={saving}>
                       {submitLabel}
                     </Button>
@@ -187,9 +182,13 @@ export function RoutineBuilder({
           drawerOpen={drawerOpen}
           onCloseDrawer={() => setDrawerOpen(false)}
           onOpenExercise={onOpenExercise}
-          onRemove={(index) => setDrafts((current) => current.filter((_, i) => i !== index))}
+          onChange={(next) => {
+            leave.touch();
+            setDrafts(next);
+          }}
         />
       ) : null}
+      <UnsavedChangesModal open={leave.open} saving={saving} onKeep={leave.keepEditing} onDiscard={leave.discard} onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))} />
     </div>
   );
 }

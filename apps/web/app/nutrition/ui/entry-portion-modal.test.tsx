@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderWithRouter } from "../../test/render-with-router";
 import type { MealEntry } from "../domain/nutrition";
 import { EntryPortionModal } from "./entry-portion-modal";
 
@@ -29,11 +29,7 @@ describe("EntryPortionModal", () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
 
-    render(
-      <AppProviders>
-        <EntryPortionModal entry={entry} onClose={onClose} onSave={onSave} />
-      </AppProviders>,
-    );
+    renderWithRouter(<EntryPortionModal entry={entry} onClose={onClose} onSave={onSave} />);
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Pasta with Ground Beef")).toBeInTheDocument();

@@ -70,6 +70,18 @@ export type FoodInput = {
   archived?: boolean;
 };
 
+export const FOOD_GROUPS = ["carb", "protein", "fat", "salad", "fruit", "dairy"] as const;
+export type FoodGroup = (typeof FOOD_GROUPS)[number];
+
+export const FOOD_GROUP_LABELS: Record<FoodGroup, string> = {
+  carb: "Carbs",
+  protein: "Protein",
+  fat: "Fat",
+  salad: "Salads",
+  fruit: "Fruits",
+  dairy: "Dairy",
+};
+
 export type ExternalFood = {
   external_id: string;
   name: string;

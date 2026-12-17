@@ -1,5 +1,7 @@
 import { Alert, Button, Flex, Form, Input, InputNumber, Select } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import { SERVING_UNITS, type Food, type FoodInput } from "../domain/nutrition";
 import { foodInputSchema } from "../domain/nutrition-schemas";
 
@@ -8,13 +10,19 @@ type FoodFormProps = {
   submitLabel: string;
   onSubmit: (input: FoodInput) => Promise<void>;
   onCancel?: () => void;
+  onBindLeave?: (requestLeave: (leave: () => void) => void) => void;
 };
 
-export function FoodForm({ initial, submitLabel, onSubmit, onCancel }: FoodFormProps) {
+export function FoodForm({ initial, submitLabel, onSubmit, onCancel, onBindLeave }: FoodFormProps) {
   const [form] = Form.useForm<FoodInput>();
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const leave = useUnsavedChanges();
+
+  useEffect(() => {
+    onBindLeave?.(leave.requestLeave);
+  }, [leave.requestLeave, onBindLeave]);
 
   async function handleFinish(values: FoodInput) {
     setError(null);
@@ -35,15 +43,18 @@ export function FoodForm({ initial, submitLabel, onSubmit, onCancel }: FoodFormP
         if (issue.path[0] === "name") setNameError(issue.message);
       }
       setError(parsed.error.issues[0]?.message ?? "Check food values");
-      return;
+      throw new Error("Check food values");
     }
 
     setSaving(true);
     try {
+      leave.markClean();
       await onSubmit({ ...parsed.data, source: initial?.source ?? "custom" });
       if (!initial) form.resetFields();
     } catch (err) {
+      leave.touch();
       setError(err instanceof Error ? err.message : "Could not save food");
+      throw err;
     } finally {
       setSaving(false);
     }
@@ -65,7 +76,10 @@ export function FoodForm({ initial, submitLabel, onSubmit, onCancel }: FoodFormP
         carbs_g: initial?.carbs_g ?? 0,
         fat_g: initial?.fat_g ?? 0,
       }}
-      onFinish={handleFinish}
+      onFinish={(values) => {
+        handleFinish(values).catch(() => undefined);
+      }}
+      onValuesChange={() => leave.touch()}
     >
       <Form.Item label="Name" name="name" validateStatus={nameError ? "error" : undefined} help={nameError}>
         <Input placeholder="e.g. Grilled Chicken Breast" maxLength={140} />
@@ -96,7 +110,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, onCancel }: FoodFormP
       {error ? <Alert type="error" showIcon message={error} className="!mb-4" /> : null}
       <Flex justify="end" gap={8}>
         {onCancel ? (
-          <Button onClick={onCancel} disabled={saving}>
+          <Button onClick={() => leave.requestLeave(onCancel)} disabled={saving}>
             Cancel
           </Button>
         ) : null}
@@ -104,6 +118,13 @@ export function FoodForm({ initial, submitLabel, onSubmit, onCancel }: FoodFormP
           {submitLabel}
         </Button>
       </Flex>
+      <UnsavedChangesModal
+        open={leave.open}
+        saving={saving}
+        onKeep={leave.keepEditing}
+        onDiscard={leave.discard}
+        onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+      />
     </Form>
   );
 }

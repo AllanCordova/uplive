@@ -7,7 +7,7 @@ type RoutineDraftPanelProps = {
   drawerOpen: boolean;
   onCloseDrawer: () => void;
   onOpenExercise: (exerciseId: number) => void;
-  onRemove: (index: number) => void;
+  onChange: (drafts: ExerciseDraft[]) => void;
 };
 
 export function RoutineDraftPanel({
@@ -15,20 +15,20 @@ export function RoutineDraftPanel({
   drawerOpen,
   onCloseDrawer,
   onOpenExercise,
-  onRemove,
+  onChange,
 }: RoutineDraftPanelProps) {
   return (
     <>
-      <div className="hidden lg:block lg:h-full">
+      <div className="hidden lg:block">
         <Card
           title="In this routine"
           extra={<Tag color={drafts.length > 0 ? "blue" : "default"}>{drafts.length}</Tag>}
-          className="h-full shadow-sm"
+          className="shadow-sm"
         >
           <RoutineDraftList
             drafts={drafts}
             onOpen={onOpenExercise}
-            onRemove={onRemove}
+            onChange={onChange}
           />
         </Card>
       </div>
@@ -46,7 +46,7 @@ export function RoutineDraftPanel({
             onCloseDrawer();
             onOpenExercise(exerciseId);
           }}
-          onRemove={onRemove}
+          onChange={onChange}
         />
       </Drawer>
     </>

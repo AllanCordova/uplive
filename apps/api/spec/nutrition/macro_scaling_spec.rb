@@ -25,7 +25,7 @@ RSpec.describe Nutrition::MacroScaling do
   end
 
   describe Nutrition::SearchExternalFoods do
-    it "skips single-character queries and queries the local catalog repository" do
+    it "queries the local catalog repository with the trimmed term, group, and result limit" do
       catalog_repo = instance_double(Nutrition::ActiveRecordCatalogFoodRepository)
       item = Nutrition::ExternalFoodEntity.new(
         external_id: "789", name: "Greek Yogurt", brand: "Brand",
@@ -33,11 +33,12 @@ RSpec.describe Nutrition::MacroScaling do
         serving_size: 100.0, serving_unit: "g", calories: 90.0,
         protein_g: 9.0, carbs_g: 6.0, fat_g: 3.0
       )
-      allow(catalog_repo).to receive(:search).with(query: "yogurt", limit: 24).and_return([ item ])
-      allow(catalog_repo).to receive(:search).with(query: "", limit: 24).and_return([ item ])
+      allow(catalog_repo).to receive(:search).with(query: "a", group: nil, limit: 80).and_return([ item ])
+      allow(catalog_repo).to receive(:search).with(query: "yogurt", group: nil, limit: 80).and_return([ item ])
+      allow(catalog_repo).to receive(:search).with(query: "", group: nil, limit: 80).and_return([ item ])
 
       use_case = described_class.new(catalog_repository: catalog_repo)
-      expect(use_case.call(query: "a")).to eq([])
+      expect(use_case.call(query: "a")).to eq([ item ])
       expect(use_case.call(query: "")).to eq([ item ])
       expect(use_case.call(query: "  yogurt ")).to eq([ item ])
     end

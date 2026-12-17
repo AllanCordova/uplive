@@ -1,12 +1,15 @@
 import { CheckOutlined, SearchOutlined } from "@ant-design/icons";
 import { Alert, Button, Empty, Flex, Input, Spin, Tag, Typography } from "antd";
 import { useEffect, useState } from "react";
-import type { ExternalFood, MealSlot } from "../domain/nutrition";
+import type { ExternalFood, FoodGroup, MealSlot } from "../domain/nutrition";
+import { FoodGroupFilter } from "./food-group-filter";
 import { FoodThumbnail } from "./food-thumbnail";
 import { PortionStep } from "./portion-step";
 
+const SEARCH_DELAY_MS = 280;
+
 type ExternalFoodSearchProps = {
-  onSearch: (query?: string) => Promise<ExternalFood[]>;
+  onSearch: (query?: string, group?: FoodGroup) => Promise<ExternalFood[]>;
   onImport: (item: ExternalFood, quantity?: number) => Promise<void>;
   mealSlot?: MealSlot;
   actionLabel?: string;
@@ -23,7 +26,8 @@ export function ExternalFoodSearch({
   listClassName = "max-h-72 overflow-y-auto",
 }: ExternalFoodSearchProps) {
   const [query, setQuery] = useState("");
-  const [searchState, setSearchState] = useState({ term: "", nonce: 0 });
+  const [group, setGroup] = useState<FoodGroup | "">("");
+  const [searchState, setSearchState] = useState({ term: "", group: "" as FoodGroup | "", nonce: 0 });
   const [results, setResults] = useState<ExternalFood[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -34,7 +38,10 @@ export function ExternalFoodSearch({
 
   useEffect(() => {
     let active = true;
-    onSearch(searchState.term)
+    const request = searchState.group
+      ? onSearch(searchState.term, searchState.group)
+      : onSearch(searchState.term);
+    request
       .then((items) => {
         if (!active) return;
         setResults(items);
@@ -53,13 +60,16 @@ export function ExternalFoodSearch({
     };
   }, [onSearch, searchState]);
 
-  function triggerSearch(rawTerm: string) {
-    const trimmed = rawTerm.trim();
-    if (trimmed.length === 1) return;
-    setLoading(true);
-    setError(null);
-    setSearchState((prev) => ({ term: trimmed, nonce: prev.nonce + 1 }));
-  }
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed === searchState.term && group === searchState.group) return undefined;
+    const handle = window.setTimeout(() => {
+      setLoading(true);
+      setError(null);
+      setSearchState((prev) => ({ term: trimmed, group, nonce: prev.nonce + 1 }));
+    }, trimmed === "" ? 0 : SEARCH_DELAY_MS);
+    return () => window.clearTimeout(handle);
+  }, [query, group, searchState.term, searchState.group]);
 
   async function handleImport(item: ExternalFood, customQuantity?: number) {
     setImportingId(item.external_id);
@@ -87,27 +97,14 @@ export function ExternalFoodSearch({
 
   return (
     <Flex vertical gap={12}>
-      <Flex gap={8}>
-        <Input
-          placeholder="Search food catalog (e.g. arroz, frango, whey)…"
-          value={query}
-          allowClear
-          onChange={(event) => {
-            const next = event.target.value;
-            setQuery(next);
-            if (next.trim() === "") triggerSearch("");
-          }}
-          onPressEnter={() => triggerSearch(query)}
-        />
-        <Button
-          type="primary"
-          icon={<SearchOutlined />}
-          loading={loading}
-          onClick={() => triggerSearch(query)}
-        >
-          Search
-        </Button>
-      </Flex>
+      <FoodGroupFilter value={group} onChange={setGroup} />
+      <Input
+        prefix={<SearchOutlined className="text-[#64748b]" />}
+        placeholder="Search as you type (arroz, morango, queijo)…"
+        value={query}
+        allowClear
+        onChange={(event) => setQuery(event.target.value)}
+      />
 
       {error ? <Alert type="error" showIcon message={error} /> : null}
 

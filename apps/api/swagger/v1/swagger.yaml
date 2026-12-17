@@ -106,6 +106,32 @@ paths:
               required:
               - password
   "/account":
+    patch:
+      summary: Update account
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '200':
+          description: account updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                  required:
+                  - name
+                  - email
+              required:
+              - account
     delete:
       summary: Delete account
       tags:
@@ -770,7 +796,7 @@ paths:
               - food
   "/foods/search":
     get:
-      summary: Search Open Food Facts catalog
+      summary: Search the staple food catalog
       tags:
       - Nutrition
       parameters:
@@ -779,6 +805,18 @@ paths:
         required: false
         schema:
           type: string
+      - name: group
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - carb
+          - protein
+          - fat
+          - salad
+          - fruit
+          - dairy
       responses:
         '200':
           description: external foods returned
@@ -944,6 +982,49 @@ paths:
               required:
               - from_date
               - to_date
+  "/objectives":
+    get:
+      summary: Show objective profile
+      tags:
+      - Objectives
+      responses:
+        '200':
+          description: profile
+    patch:
+      summary: Save an objective draft
+      tags:
+      - Objectives
+      parameters: []
+      responses:
+        '200':
+          description: draft saved
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                answers:
+                  type: object
+  "/objectives/apply":
+    post:
+      summary: Apply objectives once
+      tags:
+      - Objectives
+      parameters: []
+      responses:
+        '200':
+          description: applied
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: object
   "/performance/settings":
     get:
       summary: Read energy balance settings

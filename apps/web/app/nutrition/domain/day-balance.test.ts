@@ -2,59 +2,35 @@ import { describe, expect, it } from "vitest";
 import { dayBalance } from "./day-balance";
 
 describe("dayBalance", () => {
-  it("uses resting burn alone when no exercise was estimated", () => {
+  it("compares eaten calories with the daily target", () => {
     expect(
       dayBalance({
-        eaten: 1500,
-        basalKcal: 1780,
+        eaten: 1895,
+        caloriesTarget: 2040,
         workoutKcal: 0,
         workoutNote: null,
-        profileComplete: true,
       }),
-    ).toMatchObject({ kind: "deficit", kcal: 280, exercise: 0, exerciseKnown: true });
+    ).toMatchObject({ kind: "deficit", kcal: 145, target: 2040, exercise: 0 });
   });
 
-  it("adds estimated exercise kcal to resting burn", () => {
+  it("adds estimated exercise kcal to the daily target", () => {
     expect(
       dayBalance({
-        eaten: 2400,
-        basalKcal: 1780,
+        eaten: 2700,
+        caloriesTarget: 2040,
         workoutKcal: 512,
         workoutNote: null,
-        profileComplete: true,
       }),
-    ).toMatchObject({ kind: "surplus", kcal: 2400 - (1780 + 512), exercise: 512 });
+    ).toMatchObject({ kind: "surplus", kcal: 2700 - (2040 + 512), exercise: 512 });
   });
 
-  it("keeps resting burn when exercise kcal is missing a weight", () => {
+  it("keeps the daily target when exercise kcal is missing a weight", () => {
     const balance = dayBalance({
-      eaten: 1780,
-      basalKcal: 1780,
+      eaten: 2040,
+      caloriesTarget: 2040,
       workoutKcal: 0,
       workoutNote: "missing_weight",
-      profileComplete: true,
     });
     expect(balance).toMatchObject({ kind: "even", kcal: 0, exerciseKnown: false });
-  });
-
-  it("asks for a profile or a weight before inventing a burn", () => {
-    expect(
-      dayBalance({
-        eaten: 400,
-        basalKcal: null,
-        workoutKcal: 0,
-        workoutNote: null,
-        profileComplete: false,
-      }).kind,
-    ).toBe("need_profile");
-    expect(
-      dayBalance({
-        eaten: 400,
-        basalKcal: null,
-        workoutKcal: 0,
-        workoutNote: "missing_weight",
-        profileComplete: true,
-      }).kind,
-    ).toBe("need_weight");
   });
 });

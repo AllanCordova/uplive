@@ -103,6 +103,29 @@ RSpec.describe "Auth account API", type: :request do
   end
 
   path "/account" do
+    patch "Update account" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :payload, in: :body, schema: {
+        type: :object,
+        properties: {
+          account: {
+            type: :object,
+            properties: { name: { type: :string }, email: { type: :string } },
+            required: %w[name email]
+          }
+        },
+        required: %w[account]
+      }
+
+      response "200", "account updated" do
+        before { sign_in_user!(create_user!(email: "ada@example.com", name: "Ada")) }
+        let(:payload) { { account: { name: "Ada Lovelace", email: "ada@example.com" } } }
+        run_test!
+      end
+    end
+
     delete "Delete account" do
       tags "Auth"
 
