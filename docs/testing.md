@@ -40,7 +40,7 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/workout_habit_link_spec.rb`: linking a routine to a habit, auto check-in respecting `schedule_days` and `target_per_day`, extra same-day sessions, safe undo on cancel, foreign habit rejection, and habit deletion nullification.
 - `spec/requests/workout_plan_spec.rb`: rest days and rest cleared when a session starts.
 - `spec/requests/workout_plan_swagger_spec.rb`: rest-day OpenAPI paths.
-- `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation.
+- `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation, including live one-character queries.
 - `spec/nutrition/catalog_sync_spec.rb`: diary search reads curated staples (200 g cooked rice is 256 kcal), filters fruit, dairy, and salad, and hides packaged catalog rows. `SyncCatalogFoods` still imports in batches.
 - `spec/nutrition/saved_meal_spec.rb`: pure domain tests for per-serving recipe totals, serving-multiplier scaling, `CreateSavedMeal`, and `LogSavedMeal` with fake repositories.
 - `spec/nutrition/adaptive_calories_spec.rb`: pure domain tests for EMA `WeightTrendCalculator` smoothing and `AdaptiveCalorieCalculator` (insufficient data gate, TDEE estimation, safe `±250 kcal` cap, non-mutating suggestions).
