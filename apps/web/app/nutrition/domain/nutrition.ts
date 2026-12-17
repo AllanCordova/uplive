@@ -114,8 +114,17 @@ export type DailyDiary = {
   totals: MacroTotals;
   entries: MealEntry[];
   workout_kcal: number;
+  basal_kcal: number | null;
+  workout_note: string | null;
+  profile_complete: boolean;
   include_workout_calories_in_target: boolean;
   displayed_calories_target: number;
+};
+
+export type BodyProfileInput = {
+  sex: "male" | "female";
+  age_years: number;
+  height_cm: number;
 };
 
 export type CreateFoodEntryInput = {

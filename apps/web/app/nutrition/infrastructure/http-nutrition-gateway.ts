@@ -5,6 +5,7 @@ import type {
   CreateQuickEntryInput,
   FoodInput,
   MealSlot,
+  BodyProfileInput,
   NutritionGoalInput,
   UpdateEntryInput,
 } from "../domain/nutrition";
@@ -144,6 +145,16 @@ export class HttpNutritionGateway implements NutritionGateway {
 
   async deleteBodyWeight(date: string) {
     await this.client.delete(`/nutrition/body_weights/${date}`);
+  }
+
+  async setIncludeWorkoutCalories(include: boolean) {
+    await this.client.patch("/performance/settings", {
+      settings: { include_workout_calories_in_target: include },
+    });
+  }
+
+  async saveBodyProfile(input: BodyProfileInput) {
+    await this.client.patch("/performance/settings", { settings: input });
   }
 
   async getAdaptiveSuggestion(date?: string) {

@@ -54,7 +54,7 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         backgroundColor: surface,
       }}
       className={`rounded-2xl border border-black/5 shadow-sm ${
-        isDragging ? "z-10 shadow-lg ring-2 ring-[#007aff]/40" : ""
+        isDragging ? "z-10 shadow-lg ring-2 ring-[#8a6232]/40" : ""
       } ${completed ? "opacity-65" : ""}`}
     >
       <div className="grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-3 py-3">
@@ -87,7 +87,7 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         <Typography.Text
           strong
           delete={completed}
-          className="col-start-3 row-start-1 !block !text-[15px] !leading-7"
+          className="col-start-3 row-start-1 min-w-0 truncate !block !text-[15px] !leading-7"
         >
           {task.title}
         </Typography.Text>

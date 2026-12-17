@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
+import type { ExerciseBurn } from "../domain/exercise-burn";
 import type {
   Exercise,
   LinkedHabitOption,
@@ -14,6 +15,7 @@ import { CompletedTodayCard } from "./completed-today-card";
 import { RoutineBuilder } from "./routine-builder";
 import { RoutineRow } from "./routine-row";
 import { scheduledToday, todayIso } from "./routine-schedule";
+import { WorkoutBurnCard } from "./workout-burn-card";
 import { WorkoutTodayBanner } from "./workout-today-banner";
 
 type WorkoutHomeProps = {
@@ -22,6 +24,7 @@ type WorkoutHomeProps = {
   initialSessions: WorkoutSession[];
   initialRestDays: RestDay[];
   habits?: LinkedHabitOption[];
+  initialBurn: ExerciseBurn;
   services: WorkoutServices;
 };
 
@@ -31,6 +34,7 @@ export function WorkoutHome({
   initialSessions,
   initialRestDays,
   habits = [],
+  initialBurn,
   services,
 }: WorkoutHomeProps) {
   const { message } = App.useApp();
@@ -40,6 +44,7 @@ export function WorkoutHome({
   const [routines, setRoutines] = useState(initialRoutines);
   const [sessions, setSessions] = useState(initialSessions);
   const [restDays, setRestDays] = useState(initialRestDays);
+  const [burn, setBurn] = useState(initialBurn);
   const [scope, setScope] = useState<"today" | "all">("today");
   const [busy, setBusy] = useState(false);
   const restToday = restDays.some((day) => day.occurred_on === todayIso());
@@ -55,16 +60,18 @@ export function WorkoutHome({
   );
 
   async function reload() {
-    const [nextExercises, nextRoutines, nextSessions, nextRestDays] = await Promise.all([
+    const [nextExercises, nextRoutines, nextSessions, nextRestDays, nextBurn] = await Promise.all([
       services.listExercises(false),
       services.listRoutines(false),
       services.listSessions(),
       services.listRestDays(),
+      services.todayExerciseBurn(todayIso()),
     ]);
     setExercises(nextExercises);
     setRoutines(nextRoutines);
     setSessions(nextSessions);
     setRestDays(nextRestDays);
+    setBurn(nextBurn);
   }
 
   async function setRest(rest: boolean) {
@@ -102,6 +109,7 @@ export function WorkoutHome({
 
   return (
     <Flex vertical gap={24}>
+      <WorkoutBurnCard burn={burn} />
       <WorkoutTodayBanner
         active={active}
         restToday={restToday}

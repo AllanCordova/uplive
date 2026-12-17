@@ -2,8 +2,8 @@
 
 module Nutrition
   DailyDiaryEntity = Data.define(
-    :date, :goal, :totals, :entries, :workout_kcal,
-    :include_workout_calories_in_target, :displayed_calories_target
+    :date, :goal, :totals, :entries, :workout_kcal, :basal_kcal, :workout_note,
+    :profile_complete, :include_workout_calories_in_target, :displayed_calories_target
   ) do
     def as_json(*)
       {
@@ -12,6 +12,9 @@ module Nutrition
         totals:,
         entries: entries.map(&:as_json),
         workout_kcal:,
+        basal_kcal:,
+        workout_note:,
+        profile_complete:,
         include_workout_calories_in_target:,
         displayed_calories_target:
       }

@@ -6,8 +6,6 @@ import type { DailyDiary } from "../../nutrition/domain/nutrition";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
 import { plannedWeekdays } from "../../workouts/ui/routine-schedule";
-import type { EnergyBalance } from "../../performance/domain/energy-balance";
-import { HomeEnergyCard } from "./home-energy-card";
 import { HomeHubLink } from "./home-hub-link";
 import { HomeNutritionCard } from "./home-nutrition-card";
 import { HomeWeekStrip } from "./home-week-strip";
@@ -23,7 +21,6 @@ type HomeDashboardProps = {
   activeSession: WorkoutSession | null;
   completedToday: WorkoutSession[];
   nutritionDiary: DailyDiary;
-  energyBalance: EnergyBalance;
   restMarked: boolean;
   busy: boolean;
   onStart: (routineId: number) => void;
@@ -51,7 +48,6 @@ export function HomeDashboard({
   activeSession,
   completedToday,
   nutritionDiary,
-  energyBalance,
   restMarked,
   busy,
   onStart,
@@ -86,7 +82,7 @@ export function HomeDashboard({
             type="circle"
             percent={habitPct}
             size={88}
-            strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#007aff"}
+            strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#8a6232"}
             format={() => `${habitsDone.length}/${habitTotal || 0}`}
           />
           <Flex vertical gap={4} className="min-w-0">
@@ -118,30 +114,29 @@ export function HomeDashboard({
       />
 
       <HomeNutritionCard diary={nutritionDiary} />
-      <HomeEnergyCard balance={energyBalance} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <HomeHubLink
           to="/schedule"
           title="Schedule"
-          tintClassName="bg-[#eff6ff] text-[#007aff]"
+          tintClassName="bg-[#f6efe2] text-[#8a6232]"
           subtitle={
             tasksDueToday.length > 0
               ? `${tasksDueToday.length} due today`
               : `${pendingTasks.length} open tasks`
           }
-          icon={<CalendarOutlined className="!text-xl !text-[#007aff]" />}
+          icon={<CalendarOutlined className="!text-xl !text-[#8a6232]" />}
         />
         <HomeHubLink
           to="/habits"
           title="Habits"
-          tintClassName="bg-[#eff6ff] text-[#007aff]"
+          tintClassName="bg-[#f6efe2] text-[#8a6232]"
           subtitle={
             habitTotal === 0
               ? "Build your routine"
               : `${habitsDone.length} of ${habitTotal} done`
           }
-          icon={<CheckCircleOutlined className="!text-xl !text-[#007aff]" />}
+          icon={<CheckCircleOutlined className="!text-xl !text-[#8a6232]" />}
         />
       </div>
 
@@ -155,12 +150,12 @@ export function HomeDashboard({
                 <Link
                   key={habit.id}
                   to="/habits"
-                  className="flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-white px-4 py-3 no-underline shadow-xs transition-colors hover:bg-[#eff6ff]/60"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-white px-4 py-3 no-underline shadow-xs transition-colors hover:bg-[#f6efe2]/60"
                 >
-                  <Typography.Text className={done ? "!text-[#94a3b8] line-through" : ""}>
+                  <Typography.Text className={done ? "min-w-0 flex-1 truncate !text-[#94a3b8] line-through" : "min-w-0 flex-1 truncate"}>
                     {habit.title}
                   </Typography.Text>
-                  <Flex align="center" gap={8}>
+                  <Flex align="center" gap={8} className="shrink-0">
                     {habit.current_streak > 0 ? (
                       <Typography.Text type="secondary" className="!text-xs tabular-nums">
                         <FireOutlined className="!text-[#f59e0b]" /> {habit.current_streak}

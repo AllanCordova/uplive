@@ -43,7 +43,7 @@ export function RoutineDetail({
             />
           ) : null}
           <div className="min-w-0 flex-1">
-            <Typography.Title level={3} className="!mb-1">
+            <Typography.Title level={3} className="!mb-1 truncate">
               {routine.name}
             </Typography.Title>
             <Flex align="center" gap={8} wrap>

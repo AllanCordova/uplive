@@ -15,6 +15,8 @@ class User < ApplicationRecord
   has_many :foods, dependent: :destroy
   has_one :performance_setting, dependent: :destroy
   has_many :sport_milestones, dependent: :destroy
+  has_many :performance_seasons, dependent: :destroy
+  has_many :vitality_habit_links, dependent: :destroy
 
 
   normalizes :email, with: ->(email) { email.strip.downcase }

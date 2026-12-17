@@ -59,6 +59,9 @@ RSpec.describe "Performance energy balance API", type: :request do
     diary = JSON.parse(response.body)
     expect(diary["displayed_calories_target"]).to eq(diary["goal"]["calories_target"])
     expect(diary["workout_kcal"]).to eq(512)
+    expect(diary["basal_kcal"]).to eq(1780)
+    expect(diary["workout_note"]).to be_nil
+    expect(diary["profile_complete"]).to be(true)
 
     patch "/performance/settings", params: { settings: { include_workout_calories_in_target: true } }, as: :json
     expect(response).to have_http_status(:ok)

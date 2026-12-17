@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -144,6 +144,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
     t.index ["user_id"], name: "index_nutrition_goals_on_user_id", unique: true
   end
 
+  create_table "performance_seasons", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.date "started_on", null: false
+    t.integer "length_days", default: 90, null: false
+    t.string "status", default: "active", null: false
+    t.date "closed_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_one_active_performance_season_per_user", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["user_id"], name: "index_performance_seasons_on_user_id"
+  end
+
   create_table "performance_settings", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "sex"
@@ -216,6 +229,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "name"], name: "index_saved_meals_on_user_id_and_name"
     t.index ["user_id"], name: "index_saved_meals_on_user_id"
+  end
+
+  create_table "season_reports", force: :cascade do |t|
+    t.bigint "performance_season_id", null: false
+    t.integer "strength"
+    t.integer "agility"
+    t.integer "vitality"
+    t.integer "discipline"
+    t.integer "strength_rise"
+    t.integer "agility_rise"
+    t.integer "vitality_rise"
+    t.integer "discipline_rise"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["performance_season_id"], name: "index_season_reports_on_performance_season_id", unique: true
   end
 
   create_table "session_exercises", force: :cascade do |t|
@@ -305,6 +333,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "vitality_habit_links", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "habit_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["habit_id"], name: "index_vitality_habit_links_on_habit_id"
+    t.index ["user_id", "habit_id"], name: "index_vitality_habit_links_on_user_id_and_habit_id", unique: true
+    t.index ["user_id"], name: "index_vitality_habit_links_on_user_id"
+  end
+
   create_table "workout_rest_days", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.date "occurred_on", null: false
@@ -341,6 +379,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
   add_foreign_key "meal_entries", "foods", on_delete: :nullify
   add_foreign_key "meal_entries", "users"
   add_foreign_key "nutrition_goals", "users"
+  add_foreign_key "performance_seasons", "users"
   add_foreign_key "performance_settings", "users"
   add_foreign_key "routine_exercises", "exercises"
   add_foreign_key "routine_exercises", "routines"
@@ -349,12 +388,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140000) do
   add_foreign_key "saved_meal_items", "foods", on_delete: :nullify
   add_foreign_key "saved_meal_items", "saved_meals"
   add_foreign_key "saved_meals", "users"
+  add_foreign_key "season_reports", "performance_seasons"
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "workout_sessions"
   add_foreign_key "session_sets", "session_exercises"
   add_foreign_key "sessions", "users"
   add_foreign_key "sport_milestones", "users"
   add_foreign_key "tasks", "users"
+  add_foreign_key "vitality_habit_links", "habits"
+  add_foreign_key "vitality_habit_links", "users"
   add_foreign_key "workout_rest_days", "users"
   add_foreign_key "workout_sessions", "habits", column: "linked_habit_id", on_delete: :nullify
   add_foreign_key "workout_sessions", "routines"

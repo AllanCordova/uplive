@@ -62,7 +62,7 @@ export function HabitRow({
         </div>
 
         <div className="col-start-2 row-start-1 min-w-0">
-          <Typography.Text strong delete={done} className="!block !text-[15px] !leading-7">
+          <Typography.Text strong delete={done} className="!block truncate !text-[15px] !leading-7">
             {habit.title}
           </Typography.Text>
         </div>

@@ -111,7 +111,7 @@ export function BodyWeightDrawer({
               <Typography.Text type="secondary" className="!block !text-[11px]">
                 Smoothed trend
               </Typography.Text>
-              <Typography.Text strong className="!text-base !font-bold !text-[#007aff]">
+              <Typography.Text strong className="!text-base !font-bold !text-[#8a6232]">
                 {(latest.trend_kg ?? latest.weight_kg).toFixed(1)} kg
               </Typography.Text>
             </div>

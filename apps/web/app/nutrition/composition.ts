@@ -1,6 +1,7 @@
 import { api } from "../lib/api-client";
 import type { NutritionGateway } from "./domain/nutrition-gateway";
 import type {
+  BodyProfileInput,
   CreateFoodEntryInput,
   CreateQuickEntryInput,
   DailyDiary,
@@ -40,6 +41,8 @@ export type NutritionServices = {
   upsertBodyWeight: (date: string, input: BodyWeightInput) => Promise<BodyWeightLog>;
   deleteBodyWeight: (date: string) => Promise<void>;
   getAdaptiveSuggestion: (date?: string) => Promise<AdaptiveSuggestion>;
+  setIncludeWorkoutCalories: (include: boolean) => Promise<void>;
+  saveBodyProfile: (input: BodyProfileInput) => Promise<void>;
 };
 
 export function createNutritionServices(
@@ -68,6 +71,8 @@ export function createNutritionServices(
     upsertBodyWeight: (date, input) => gateway.upsertBodyWeight(date, input),
     deleteBodyWeight: (date) => gateway.deleteBodyWeight(date),
     getAdaptiveSuggestion: (date) => gateway.getAdaptiveSuggestion(date),
+    setIncludeWorkoutCalories: (include) => gateway.setIncludeWorkoutCalories(include),
+    saveBodyProfile: (input) => gateway.saveBodyProfile(input),
   };
 }
 

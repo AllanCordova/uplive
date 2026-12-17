@@ -19,6 +19,9 @@ module Nutrition
         totals: MacroScaling.sum_entries(entries),
         entries:,
         workout_kcal:,
+        basal_kcal: bonus[:basal_kcal],
+        workout_note: bonus[:workout_note],
+        profile_complete: bonus[:profile_complete] || false,
         include_workout_calories_in_target: include_workout,
         displayed_calories_target: goal.calories_target + (include_workout ? workout_kcal : 0)
       )

@@ -4,18 +4,18 @@ module Performance
   class ActiveRecordStrengthSource
     include StrengthSource
 
-    def load(user_id:, through:)
+    def load(user_id:, through:, from: nil)
+      window_from = from || (through - (StrengthProgress::WINDOW_DAYS - 1))
       StrengthFacts.new(
         sessions: sessions_for(user_id:, through:),
-        protein_by_date: protein_by_date(user_id:, through:),
+        protein_by_date: protein_by_date(user_id:, from: window_from, through:),
         protein_target_g: NutritionGoal.find_by(user_id:)&.protein_target_g&.to_f || 150
       )
     end
 
     private
 
-    def protein_by_date(user_id:, through:)
-      from = through - (StrengthProgress::WINDOW_DAYS - 1)
+    def protein_by_date(user_id:, from:, through:)
       MealEntry.where(user_id:, occurred_on: from..through).group(:occurred_on).sum(:protein_g)
         .to_h { |date, grams| [ date, grams.to_f ] }
     end

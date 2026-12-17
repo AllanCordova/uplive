@@ -8,14 +8,14 @@ module Performance
     PROTEIN_MULTIPLIER = 1.1
     REGIONS = %w[chest back shoulders arms legs core].freeze
 
-    def self.build(facts:, through:)
-      new(facts:, through:).as_json
+    def self.build(facts:, through:, from: nil)
+      new(facts:, through:, from:).as_json
     end
 
-    def initialize(facts:, through:)
+    def initialize(facts:, through:, from: nil)
       @facts = facts
       @through = through
-      @from = through - (WINDOW_DAYS - 1)
+      @from = from || (through - (WINDOW_DAYS - 1))
       @muscle_from = through - (MUSCLE_DAYS - 1)
     end
 

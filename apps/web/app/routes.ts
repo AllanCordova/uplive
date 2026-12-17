@@ -15,8 +15,6 @@ export default [
   route("workouts/routines/:routineId/edit", "routes/workout-routine-edit.tsx"),
   route("workouts/sessions/:sessionId", "routes/workout-session.tsx"),
   route("nutrition", "routes/nutrition.tsx"),
-  route("performance", "routes/performance.tsx"),
-  route("performance/sports/:activityName", "routes/performance-sport.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
   route("sign-up", "routes/sign-up.tsx"),
   route("verify-email", "routes/verify-email.tsx"),

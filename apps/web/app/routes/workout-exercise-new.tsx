@@ -25,7 +25,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-3xl items-center justify-center px-4">
       <Spin size="large" tip="Loading…" />
     </main>
   );
@@ -51,7 +51,7 @@ export default function WorkoutExerciseNewRoute({ loaderData }: Route.ComponentP
   const initialActivityKind = parseActivityKind(searchParams.get("activityKind"));
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <Flex vertical gap={8} className="mb-8">

@@ -9,7 +9,7 @@ module Nutrition
     include EnergyBonus
 
     def for_day(**)
-      { workout_kcal: 0, include_in_target: false }
+      { workout_kcal: 0, basal_kcal: nil, workout_note: nil, profile_complete: false, include_in_target: false }
     end
   end
 end

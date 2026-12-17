@@ -76,7 +76,7 @@ export function MyFoodsPicker({ mealSlot, foods, onLogFood, onDone }: MyFoodsPic
                 setSelectedFood(food);
                 setQuantity(food.serving_size);
               }}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] px-3 py-2.5 text-left transition-colors hover:border-[#007aff]/40 hover:bg-[#eff6ff]/60"
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] px-3 py-2.5 text-left transition-colors hover:border-[#8a6232]/40 hover:bg-[#f6efe2]/60"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <FoodThumbnail src={food.image_url} alt={food.name} size={40} />
@@ -97,7 +97,7 @@ export function MyFoodsPicker({ mealSlot, foods, onLogFood, onDone }: MyFoodsPic
                   </Typography.Text>
                 </div>
               </div>
-              <Typography.Text className="shrink-0 !text-xs font-semibold !text-[#007aff]">
+              <Typography.Text className="shrink-0 !text-xs font-semibold !text-[#8a6232]">
                 Select
               </Typography.Text>
             </button>

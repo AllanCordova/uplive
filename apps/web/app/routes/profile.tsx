@@ -53,7 +53,7 @@ export default function ProfileRoute({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
         <Flex vertical gap={8} className="mb-5 md:mb-8">

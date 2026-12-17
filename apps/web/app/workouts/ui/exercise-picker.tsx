@@ -11,10 +11,10 @@ import {
 } from "../domain/workout";
 import { ACTIVITY_KIND_OPTIONS } from "./activity-kind-options";
 
-const SELECTED_CARD = "border-[#007aff] bg-[#eff6ff]/70 ring-2 ring-[#007aff]/20";
+const SELECTED_CARD = "border-[#8a6232] bg-[#f6efe2]/70 ring-2 ring-[#8a6232]/20";
 
 const KIND_BADGES: Record<ActivityKind, string> = {
-  strength: "bg-[#eff6ff] text-[#007aff]",
+  strength: "bg-[#f6efe2] text-[#8a6232]",
   cardio: "bg-orange-50 text-orange-700",
   sport: "bg-indigo-50 text-indigo-700",
 };
@@ -96,7 +96,7 @@ export function ExercisePicker({
         ) : null}
       </Flex>
       <div
-        className={`grid max-h-[min(28rem,62vh)] grid-cols-2 gap-3 overflow-y-auto p-0.5 ${
+        className={`grid max-h-[min(28rem,62dvh)] grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-0.5 ${
           dense ? "sm:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-4"
         }`}
       >
@@ -108,10 +108,10 @@ export function ExercisePicker({
           visible.map((exercise) => (
             <div
               key={exercise.id}
-              className={`rounded-2xl border px-2.5 py-2.5 transition-all ${
+              className={`rounded-2xl border px-2.5 py-2.5 transition-[background-color,border-color,box-shadow] duration-150 ${
                 selectedId === exercise.id
                   ? SELECTED_CARD
-                  : "border-slate-200/80 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xs"
+                  : "border-slate-200/80 bg-white hover:border-[#8a6232]/35 hover:bg-[#f6efe2]/50"
               }`}
             >
               <button type="button" className="w-full text-left" onClick={() => onSelect(exercise)}>

@@ -56,8 +56,8 @@ export function WeightTrendChart({ logs }: WeightTrendChartProps) {
           <span className="inline-flex items-center gap-1 text-[11px] text-[#64748b]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#94a3b8]" /> Scale
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#007aff]">
-            <span className="inline-block h-0.5 w-3 rounded-full bg-[#007aff]" /> Trend
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8a6232]">
+            <span className="inline-block h-0.5 w-3 rounded-full bg-[#8a6232]" /> Trend
           </span>
         </Flex>
       </Flex>
@@ -70,7 +70,7 @@ export function WeightTrendChart({ logs }: WeightTrendChartProps) {
       >
         <polyline
           fill="none"
-          stroke="#007aff"
+          stroke="#8a6232"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
