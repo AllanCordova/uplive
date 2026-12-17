@@ -66,6 +66,18 @@ RSpec.describe "Performance API", type: :request do
     end
   end
 
+  path "/performance/life" do
+    get "Life attributes, rust, and the active season" do
+      tags "Performance"
+      produces "application/json"
+      parameter name: :today, in: :query, type: :string, required: false
+      response "200", "life picture returned" do
+        let(:today) { "2026-12-16" }
+        run_test!
+      end
+    end
+  end
+
   path "/performance/strength" do
     get "Strength score for the last 28 days and muscle stimulus for the last 7 days" do
       tags "Performance"

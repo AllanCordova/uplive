@@ -71,6 +71,10 @@ Rails.application.routes.draw do
     get :energy_balance, to: "performance_energy#show"
     get :strength, to: "performance_strength#show"
     get :sports, to: "performance_sports#show"
+    get :life, to: "performance_life#show"
+    put :vitality_habits, to: "performance_life#update_habits"
+    patch "seasons/:id", to: "performance_life#update"
+    post "seasons/:id/close", to: "performance_life#close"
     resources :milestones, only: %i[create update destroy], controller: "sport_milestones"
   end
 end

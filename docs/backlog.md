@@ -351,13 +351,14 @@ Calorie estimate (decided):
 Optional target bump (decided):
 
 - Nutrition setting `include_workout_calories_in_target`, default **off**.
-- Off: workout kcal appears only as a bonus on the Performance chart. The diary target stays `calories_target`.
+- Off: workout kcal stays off the diary calorie target. It still counts in the nutrition day-balance bar and on `/workouts`.
 - On: the displayed target for that day is `calories_target` + that day’s workout kcal estimate. The choice is an explicit Nutrition control (“Add workout calories to today’s target?”). It does not save a new goal, does not change past stored targets, and does not feed the adaptive calorie suggestion. Consumed food is never reduced by workout kcal.
 
 Chart (decided):
 
 - `/performance` shows the current week in local dates as two lines: **Calories eaten** and **Calories spent** (basal, when available, plus the workout estimate). A lightweight chart is enough (SVG is fine; no new chart platform).
 - The gap between the lines is the week’s estimated balance, labeled as an estimate.
+- The same day’s balance also appears on `/nutrition` as a deficit or surplus bar: eaten versus resting burn, plus exercise kcal when the estimate exists, or resting burn alone when it does not. `/workouts` shows that day’s exercise kcal. Food eaten is not reduced.
 - Home links to `/performance`. Nav gains Performance without removing Nutrition or Workouts.
 
 API / ownership:
@@ -380,7 +381,7 @@ Index (decided):
 - **Load progression**: for each exercise, compare the best completed set in this session with the previous completed session of the same frozen exercise name. A hit is a heavier weight, or the same weight with more reps. BL-011 still owns the personal-record list; this index only reads history.
 - **Nutrition bonus**: if protein eaten that local day is at least `protein_target_g`, multiply that day’s strength score by **1.1**. Otherwise **1.0**. The bonus never exceeds 1.1 and the UI never calls it muscle gained.
 - **Score**: that day’s volume load, plus 100 for each load increase, then the protein multiplier. Round to a whole number. Sum the days in the window.
-- Default range is the last 28 days until seasons exist (BL-022); then the current season. The result is a score, not body composition.
+- The dashboard index stays the last 28 days. The season attribute in BL-022 uses the same formula over the active season, then scales it into 0–100. The result is a score, not body composition.
 
 Muscle map (decided):
 
@@ -419,33 +420,33 @@ Read Tasks, Habits, Workouts, and Nutrition into one picture on `/performance`. 
 
 Attributes for the active season, each 0–100:
 
-- **Strength**: the strength index from BL-020.
-- **Agility**: practice hours and completed milestones from BL-021.
-- **Vitality**: among nutrition days that were actually logged, the share that hit the protein target and stayed inside a documented calorie band around the target. The user may link existing habits (water, sleep, or any other), the same optional-link idea as BL-013. Do not create a sleep or water entity here. Unlogged days are missing data for this average, not automatic zeros.
-- **Discipline**: habit completion on scheduled days, plus tasks completed among tasks due in the window. A day a habit is not scheduled is not a miss.
+- **Strength**: `min(100, round(sqrt(season strength index / 10)))`, using the BL-020 index over the season.
+- **Agility**: `min(100, level × 10 + 5 per completed milestone)`. Level is `floor(sqrt(hours))` for sport and cardio logged in the season. 100 hours reaches 100 before milestones.
+- **Vitality**: among nutrition days that were actually logged, the share that hit the protein target and stayed within 10% of the calorie target. Linked habits, if any, are averaged with that share. No linked habit means nutrition alone. Do not create a sleep or water entity here. A missing side is left out, not scored as zero.
+- **Discipline**: the average of habit completion on scheduled days and tasks completed among tasks due in the season. A day a habit is not scheduled is not a miss. If one side has nothing to do, the other stands alone.
 - **Intellect**: reserved for a future Studies domain. Show the axis locked, not as zero.
 
 The radar names the source of each axis in one line, so the picture is not a black box.
 
 Rust (decided):
 
-- An attribute with no qualifying log for 14 days then loses a small documented amount per further week.
-- Decay stops at half of that attribute’s peak in the current season. A break never wipes the attribute to zero.
+- An attribute with no qualifying log for 14 days then loses 5 points per further week.
+- Decay stops at half of that attribute’s pre-rust score, rounded. A break never wipes the attribute to zero.
 - One qualifying log ends the decay.
 - A planned workout rest day (BL-012) is not absence for Strength.
 - No notification channel in this item.
 
 Seasons (decided):
 
-- One active season, default length 90 days, with a name the user can edit (for example “Summer”).
-- Closing a season freezes the five scores and how much each rose since the season opened. Later rust or edits do not rewrite a frozen report.
+- One active season, default length 90 days, opened as Season 1, with a name the user can edit (for example “Summer”). It stays open after 90 days until the person closes it.
+- Closing a season freezes the four scored attributes and how much each rose since the season opened, then opens the next season the same day. Intellect stays locked. Later rust or edits do not rewrite a frozen report.
 - The radar shows the active season. Past seasons are read-only.
 
 `/performance` holds the week energy chart (BL-019), the muscle map (BL-020), sport levels (BL-021), the radar, and the season report. Home and nav include Performance beside the other domains.
 
 Out of scope: leaderboards, friends, purchasable points, streaks that reset progress to zero, building Studies, push notifications.
 
-Status: todo (issue [#46](https://github.com/AllanCordova/uplive/issues/46)).
+Status: in progress (issue [#46](https://github.com/AllanCordova/uplive/issues/46)).
 
 ## Future (not scheduled)
 

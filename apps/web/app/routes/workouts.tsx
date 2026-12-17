@@ -6,6 +6,7 @@ import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
+import { todayIso } from "../workouts/ui/routine-schedule";
 import { WorkoutHome } from "../workouts/ui/workout-home";
 
 export function meta() {
@@ -19,12 +20,13 @@ export async function clientLoader() {
   try {
     const user = await authGateway.me();
     if (!user.email_verified) throw redirect("/verify-email");
-    const [exercises, routines, sessions, restDays, habits] = await Promise.all([
+    const [exercises, routines, sessions, restDays, habits, exerciseBurn] = await Promise.all([
       workoutServices.listExercises(false),
       workoutServices.listRoutines(false),
       workoutServices.listSessions(),
       workoutServices.listRestDays(),
       habitServices.listHabits(false),
+      workoutServices.todayExerciseBurn(todayIso()),
     ]);
     return {
       user,
@@ -32,6 +34,7 @@ export async function clientLoader() {
       routines,
       sessions,
       restDays,
+      exerciseBurn,
       habits: habits.map(({ id, title }) => ({ id, title })),
     };
   } catch (error) {
@@ -42,7 +45,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-7xl items-center justify-center px-4">
       <Spin size="large" tip="Loading workouts…" />
     </main>
   );
@@ -51,7 +54,7 @@ export function HydrateFallback() {
 export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-7xl px-4 py-5 md:py-10">
         <Flex align="start" justify="space-between" gap={24} className="mb-5 md:mb-8">
@@ -79,6 +82,7 @@ export default function WorkoutsRoute({ loaderData }: Route.ComponentProps) {
           initialSessions={loaderData.sessions}
           initialRestDays={loaderData.restDays}
           habits={loaderData.habits}
+          initialBurn={loaderData.exerciseBurn}
           services={workoutServices}
         />
       </main>

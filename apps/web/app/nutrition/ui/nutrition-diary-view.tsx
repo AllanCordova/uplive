@@ -4,16 +4,10 @@ import type { NutritionServices } from "../composition";
 import type { AdaptiveSuggestion, BodyWeightLog } from "../domain/body-weight";
 import { MEAL_SLOTS, type DailyDiary, type Food, type MealEntry, type MealSlot, type NutritionGoalInput } from "../domain/nutrition";
 import { savedMealDraftFromEntries, type SavedMeal, type SavedMealInput } from "../domain/saved-meal";
-import { AddEntryModal } from "./add-entry-modal";
-import { BodyWeightDrawer } from "./body-weight-drawer";
-import { EntryPortionModal } from "./entry-portion-modal";
-import { FoodLibraryDrawer } from "./food-library-drawer";
 import { MacroSummaryCard } from "./macro-summary-card";
 import { MealSlotCard } from "./meal-slot-card";
 import { NutritionDiaryHeader } from "./nutrition-diary-header";
-import { NutritionGoalModal } from "./nutrition-goal-modal";
-import { SaveMealTemplateModal } from "./save-meal-template-modal";
-import { SavedMealsDrawer } from "./saved-meals-drawer";
+import { NutritionDiaryOverlays } from "./nutrition-diary-overlays";
 import { useBodyWeights } from "./use-body-weights";
 import { useNutritionDiary } from "./use-nutrition-diary";
 import { useSavedMeals } from "./use-saved-meals";
@@ -92,6 +86,9 @@ export function NutritionDiaryView({
         totals={state.diary.totals}
         caloriesTarget={state.diary.displayed_calories_target}
         workoutKcal={state.diary.workout_kcal}
+        basalKcal={state.diary.basal_kcal}
+        workoutNote={state.diary.workout_note}
+        profileComplete={state.diary.profile_complete}
         includeWorkoutCalories={state.diary.include_workout_calories_in_target}
         onEditGoal={() => setGoalOpen(true)}
         onIncludeWorkoutCalories={
@@ -102,6 +99,10 @@ export function NutritionDiaryView({
               }
             : undefined
         }
+        onSaveBodyProfile={async (input) => {
+          await services.saveBodyProfile(input);
+          await state.loadDate(state.diary.date);
+        }}
       />
       <Flex vertical gap={14}>
         {MEAL_SLOTS.map((slot) => (
@@ -121,12 +122,21 @@ export function NutritionDiaryView({
         ))}
       </Flex>
 
-      <AddEntryModal
-        open={activeSlot !== null}
-        mealSlot={activeSlot ?? "breakfast"}
+      <NutritionDiaryOverlays
+        activeSlot={activeSlot}
         foods={state.foods}
         savedMeals={meals.savedMeals}
-        onClose={() => setActiveSlot(null)}
+        goalOpen={goalOpen}
+        goal={state.diary.goal}
+        editingEntry={editingEntry}
+        libraryOpen={libraryOpen}
+        savedMealsOpen={savedMealsOpen}
+        weightOpen={weightOpen}
+        todayIso={todayIso}
+        logs={weights.logs}
+        suggestion={weights.suggestion}
+        templateDraft={templateDraft}
+        onCloseSlot={() => setActiveSlot(null)}
         onLogFood={(food, quantity) => state.logFood(activeSlot ?? "breakfast", food, quantity)}
         onLogSavedMeal={(meal, servings) =>
           meals.logSavedMeal(meal, state.diary.date, activeSlot ?? "breakfast", servings)
@@ -136,60 +146,24 @@ export function NutritionDiaryView({
         onImportExternalAndLog={(item, quantity) =>
           state.importExternalAndLog(activeSlot ?? "breakfast", item, quantity)
         }
-      />
-
-      <NutritionGoalModal
-        open={goalOpen}
-        goal={state.diary.goal}
-        onClose={() => setGoalOpen(false)}
-        onSave={handleSaveGoal}
-      />
-
-      <EntryPortionModal
-        entry={editingEntry}
-        onClose={() => setEditingEntry(null)}
-        onSave={state.updateEntryQuantity}
-      />
-
-      <FoodLibraryDrawer
-        open={libraryOpen}
-        foods={state.foods}
-        onClose={() => setLibraryOpen(false)}
-        onCreate={state.createFood}
-        onUpdate={state.updateFood}
-        onDelete={state.deleteFood}
-        onSearchExternal={services.searchExternalFoods}
-        onImportExternal={async (item) => {
-          await state.importExternalFood(item);
-        }}
-      />
-
-      <SavedMealsDrawer
-        open={savedMealsOpen}
-        savedMeals={meals.savedMeals}
-        foods={state.foods}
-        onClose={() => setSavedMealsOpen(false)}
-        onCreate={meals.createSavedMeal}
-        onUpdate={meals.updateSavedMeal}
-        onDelete={meals.deleteSavedMeal}
-      />
-
-      <BodyWeightDrawer
-        open={weightOpen}
-        defaultDate={todayIso}
-        logs={weights.logs}
-        suggestion={weights.suggestion}
-        onClose={() => setWeightOpen(false)}
+        onCloseGoal={() => setGoalOpen(false)}
+        onSaveGoal={handleSaveGoal}
+        onCloseEntry={() => setEditingEntry(null)}
+        onSaveEntry={state.updateEntryQuantity}
+        onCloseLibrary={() => setLibraryOpen(false)}
+        onCreateFood={state.createFood}
+        onUpdateFood={state.updateFood}
+        onDeleteFood={state.deleteFood}
+        onImportExternal={state.importExternalFood}
+        onCloseSavedMeals={() => setSavedMealsOpen(false)}
+        onCreateSavedMeal={meals.createSavedMeal}
+        onUpdateSavedMeal={meals.updateSavedMeal}
+        onDeleteSavedMeal={meals.deleteSavedMeal}
+        onCloseWeight={() => setWeightOpen(false)}
         onUpsertWeight={(date, input) => weights.upsertWeight(date, input, todayIso)}
         onDeleteWeight={(date) => weights.deleteWeight(date, todayIso)}
-        onUpdateGoal={handleSaveGoal}
-      />
-
-      <SaveMealTemplateModal
-        draft={templateDraft}
-        foods={state.foods}
-        onClose={() => setTemplateDraft(null)}
-        onSubmit={async (input) => {
+        onCloseTemplate={() => setTemplateDraft(null)}
+        onSubmitTemplate={async (input) => {
           await meals.createSavedMeal(input);
           setTemplateDraft(null);
         }}

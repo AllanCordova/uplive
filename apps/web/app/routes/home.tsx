@@ -8,8 +8,6 @@ import type { Weekday } from "../habits/domain/habit";
 import { habitServices } from "../habits/composition";
 import { HomeDashboard } from "../home/ui/home-dashboard";
 import { nutritionServices } from "../nutrition/composition";
-import { performanceServices } from "../performance/composition";
-import { weekRangeContaining } from "../performance/domain/week-range";
 import { taskServices } from "../tasks/composition";
 import { workoutServices } from "../workouts/composition";
 import { scheduledToday, todayIso } from "../workouts/ui/routine-schedule";
@@ -27,8 +25,7 @@ export async function clientLoader() {
     if (!user.email_verified) throw redirect("/verify-email");
     const weekday = new Date().getDay() as Weekday;
     const today = todayIso();
-    const week = weekRangeContaining(today);
-    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays, nutritionDiary, energyBalance] =
+    const [tasksDueToday, pendingTasks, habits, routines, sessions, restDays, nutritionDiary] =
       await Promise.all([
         taskServices.listTasks({ status: "pending", due: "today" }),
         taskServices.listTasks({ status: "pending" }),
@@ -37,7 +34,6 @@ export async function clientLoader() {
         workoutServices.listSessions(),
         workoutServices.listRestDays(),
         nutritionServices.getDiary(today),
-        performanceServices.getEnergyBalance(week.from, week.to, today),
       ]);
     const habitsToday = habits.filter((habit) => habit.schedule_days.includes(weekday));
     const routinesToday = routines.filter((routine) => scheduledToday(routine, weekday));
@@ -55,7 +51,6 @@ export async function clientLoader() {
       activeSession,
       completedToday,
       nutritionDiary,
-      energyBalance,
       restMarked: restDays.some((day) => day.occurred_on === today),
     };
   } catch (error) {
@@ -66,7 +61,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-3xl items-center justify-center px-4">
       <Spin size="large" tip="Loading home…" />
     </main>
   );
@@ -107,7 +102,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
         <HomeDashboard
@@ -120,7 +115,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           activeSession={loaderData.activeSession}
           completedToday={loaderData.completedToday}
           nutritionDiary={loaderData.nutritionDiary}
-          energyBalance={loaderData.energyBalance}
           restMarked={restMarked}
           busy={busy}
           onStart={(routineId) => void startRoutine(routineId)}

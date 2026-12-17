@@ -163,7 +163,7 @@ export function SavedMealForm({
         </Flex>
       </Form.Item>
 
-      <div className="mb-4 rounded-xl border border-slate-900/[0.06] bg-[#eff6ff]/60 px-3.5 py-2.5 tabular-nums">
+      <div className="mb-4 rounded-xl border border-slate-900/[0.06] bg-[#f6efe2]/60 px-3.5 py-2.5 tabular-nums">
         <Typography.Text className="!text-xs !text-[#475569]">
           Per serving:{" "}
           <strong className="text-[#0f172a]">{Math.round(perServing.calories)} kcal</strong> · P{" "}

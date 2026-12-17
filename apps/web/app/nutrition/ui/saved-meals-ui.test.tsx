@@ -66,6 +66,9 @@ const initialDiary: DailyDiary = {
   },
   totals: { calories: 320, protein_g: 64, carbs_g: 0, fat_g: 6 },
   workout_kcal: 0,
+  basal_kcal: null,
+  workout_note: null,
+  profile_complete: false,
   include_workout_calories_in_target: false,
   displayed_calories_target: 2000,
   entries: [
@@ -113,6 +116,8 @@ function makeServices(): NutritionServices {
     upsertBodyWeight: vi.fn(),
     deleteBodyWeight: vi.fn(),
     getAdaptiveSuggestion: vi.fn().mockResolvedValue(null),
+    setIncludeWorkoutCalories: vi.fn().mockResolvedValue(undefined),
+    saveBodyProfile: vi.fn().mockResolvedValue(undefined),
   };
 }
 

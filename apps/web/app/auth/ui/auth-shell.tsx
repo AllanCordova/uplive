@@ -16,7 +16,7 @@ export function AuthShell({
   onBack?: () => void;
 }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
       {(backTo || onBack) && (
         <div className="mb-4">
           <BackButton to={backTo} onClick={onBack} />

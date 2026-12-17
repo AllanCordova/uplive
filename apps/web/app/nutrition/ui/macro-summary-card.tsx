@@ -1,15 +1,20 @@
 import { SettingOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Progress, Switch, Typography } from "antd";
-import type { MacroTotals, NutritionGoal } from "../domain/nutrition";
+import type { BodyProfileInput, MacroTotals, NutritionGoal } from "../domain/nutrition";
+import { DayBalanceBar } from "./day-balance-bar";
 
 type MacroSummaryCardProps = {
   goal: NutritionGoal;
   totals: MacroTotals;
   caloriesTarget: number;
   workoutKcal: number;
+  basalKcal: number | null;
+  workoutNote: string | null;
+  profileComplete: boolean;
   includeWorkoutCalories: boolean;
   onEditGoal: () => void;
   onIncludeWorkoutCalories?: (include: boolean) => void;
+  onSaveBodyProfile?: (input: BodyProfileInput) => Promise<void>;
 };
 
 type MacroBarProps = {
@@ -49,9 +54,13 @@ export function MacroSummaryCard({
   totals,
   caloriesTarget,
   workoutKcal,
+  basalKcal,
+  workoutNote,
+  profileComplete,
   includeWorkoutCalories,
   onEditGoal,
   onIncludeWorkoutCalories,
+  onSaveBodyProfile,
 }: MacroSummaryCardProps) {
   const calPct =
     caloriesTarget > 0 ? Math.min(100, Math.round((totals.calories / caloriesTarget) * 100)) : 0;
@@ -66,7 +75,7 @@ export function MacroSummaryCard({
             type="circle"
             percent={calPct}
             size={92}
-            strokeColor={reachedTarget ? "#16a34a" : "#007aff"}
+            strokeColor={reachedTarget ? "#16a34a" : "#8a6232"}
             format={() => (
               <div className="leading-tight tabular-nums">
                 <div className="text-base font-bold text-[#0f172a]">{Math.round(totals.calories)}</div>
@@ -107,7 +116,7 @@ export function MacroSummaryCard({
           label="Protein"
           consumed={totals.protein_g}
           target={goal.protein_target_g}
-          color="#007aff"
+          color="#8a6232"
         />
         <MacroBar
           label="Carbs"
@@ -122,6 +131,14 @@ export function MacroSummaryCard({
           color="#6366f1"
         />
       </div>
+      <DayBalanceBar
+        eaten={totals.calories}
+        basalKcal={basalKcal}
+        workoutKcal={workoutKcal}
+        workoutNote={workoutNote}
+        profileComplete={profileComplete}
+        onSaveBodyProfile={onSaveBodyProfile}
+      />
     </Card>
   );
 }

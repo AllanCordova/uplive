@@ -7,6 +7,7 @@ import type {
   FoodInput,
   MealEntry,
   MealSlot,
+  BodyProfileInput,
   NutritionGoal,
   NutritionGoalInput,
   UpdateEntryInput,
@@ -41,4 +42,6 @@ export interface NutritionGateway {
   upsertBodyWeight(date: string, input: BodyWeightInput): Promise<BodyWeightLog>;
   deleteBodyWeight(date: string): Promise<void>;
   getAdaptiveSuggestion(date?: string): Promise<AdaptiveSuggestion>;
+  setIncludeWorkoutCalories(include: boolean): Promise<void>;
+  saveBodyProfile(input: BodyProfileInput): Promise<void>;
 }

@@ -24,12 +24,12 @@ export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
 
       <Link
         to="/nutrition"
-        className="block rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 no-underline shadow-xs transition-colors hover:bg-[#eff6ff]/40"
+        className="block rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 no-underline shadow-xs transition-colors hover:bg-[#f6efe2]/40"
       >
         <Flex vertical gap={12}>
           <Flex align="center" justify="space-between" gap={12} wrap>
             <Flex align="center" gap={12} className="min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eff6ff] text-[#007aff]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f6efe2] text-[#8a6232]">
                 <Utensils size={20} strokeWidth={1.9} aria-hidden />
               </div>
               <div className="min-w-0">
@@ -51,7 +51,7 @@ export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
           <Progress
             percent={percent}
             showInfo={false}
-            strokeColor={consumed >= target && target > 0 ? "#16a34a" : "#007aff"}
+            strokeColor={consumed >= target && target > 0 ? "#16a34a" : "#8a6232"}
             railColor="#eef2f6"
             size={{ height: 8 }}
           />

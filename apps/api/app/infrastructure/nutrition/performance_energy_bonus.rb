@@ -12,8 +12,12 @@ module Nutrition
       result = Performance::EnergyBalance.build(
         from: date, to: date, facts: @source.load(user_id:, from: date, to: date)
       )
+      day = result.days.first
       {
-        workout_kcal: result.days.first.workout_kcal.to_i,
+        workout_kcal: day.workout_kcal.to_i,
+        basal_kcal: day.basal_kcal,
+        workout_note: day.workout_note,
+        profile_complete: result.settings.profile_complete?,
         include_in_target: result.settings.include_workout_calories_in_target
       }
     end

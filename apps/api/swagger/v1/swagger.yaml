@@ -1009,6 +1009,28 @@ paths:
       responses:
         '200':
           description: energy balance returned
+  "/performance/sports":
+    get:
+      summary: Sport and cardio practice levels from logged duration
+      tags:
+      - Performance
+      responses:
+        '200':
+          description: practice returned
+  "/performance/life":
+    get:
+      summary: Life attributes, rust, and the active season
+      tags:
+      - Performance
+      parameters:
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: life picture returned
   "/performance/strength":
     get:
       summary: Strength score for the last 28 days and muscle stimulus for the last

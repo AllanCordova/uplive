@@ -133,7 +133,7 @@ export function SavedMealsPicker({
                 setSelected(meal);
                 setServings(1);
               }}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] px-3 py-2.5 text-left transition-colors hover:border-[#007aff]/40 hover:bg-[#eff6ff]/60"
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] px-3 py-2.5 text-left transition-colors hover:border-[#8a6232]/40 hover:bg-[#f6efe2]/60"
             >
               <div className="min-w-0">
                 <Flex align="center" gap={6}>
@@ -150,7 +150,7 @@ export function SavedMealsPicker({
                   {meal.per_serving.fat_g}g
                 </Typography.Text>
               </div>
-              <Typography.Text className="shrink-0 !text-xs font-semibold !text-[#007aff]">
+              <Typography.Text className="shrink-0 !text-xs font-semibold !text-[#8a6232]">
                 Select
               </Typography.Text>
             </button>

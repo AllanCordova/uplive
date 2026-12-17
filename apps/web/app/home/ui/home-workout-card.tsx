@@ -93,8 +93,8 @@ export function HomeWorkoutCard({
               <Flex align="center" gap={16} className="min-w-0">
                 <HomeRoutineCover name={routine.name} coverUrl={routine.cover_url} />
                 <div className="min-w-0">
-                  <Typography.Text strong>{routine.name}</Typography.Text>
-                  <Typography.Paragraph type="secondary" className="!mb-0 !text-sm">
+                  <Typography.Text strong className="!block truncate">{routine.name}</Typography.Text>
+                  <Typography.Paragraph type="secondary" className="!mb-0 line-clamp-2 !text-sm">
                     {routine.exercises.map((item) => item.exercise_name).join(" · ")}
                   </Typography.Paragraph>
                 </div>

@@ -59,8 +59,8 @@ export function RoutineAddBar({
     <div
       className={
         selected
-          ? "rounded-xl border border-[#007aff] bg-[#eff6ff]/80 px-3 py-3 ring-2 ring-[#007aff]/20 transition-all duration-200"
-          : "rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-3 transition-all duration-200"
+          ? "rounded-xl border border-[#8a6232] bg-[#f6efe2]/80 px-3 py-3 ring-2 ring-[#8a6232]/20 transition-[background-color,border-color,box-shadow,opacity] duration-150"
+          : "rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-3 transition-[background-color,border-color,box-shadow,opacity] duration-150"
       }
     >
       <Flex align="center" justify="space-between" gap={8} wrap className="mb-2.5">
@@ -83,8 +83,8 @@ export function RoutineAddBar({
           data-highlighted={selected ? "true" : "false"}
           className={
             selected
-              ? "rounded-lg border border-[#007aff]/45 bg-white px-2.5 py-2 shadow-xs ring-2 ring-[#007aff]/15 transition-all duration-200"
-              : "rounded-lg border border-transparent px-1 py-1 opacity-60 transition-all duration-200"
+              ? "rounded-lg border border-[#8a6232]/45 bg-white px-2.5 py-2 shadow-xs ring-2 ring-[#8a6232]/15 transition-[background-color,border-color,box-shadow,opacity] duration-150"
+              : "rounded-lg border border-transparent px-1 py-1 opacity-60 transition-[background-color,border-color,box-shadow,opacity] duration-150"
           }
         >
           <Flex gap={8} wrap align="center">

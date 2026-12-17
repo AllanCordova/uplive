@@ -20,7 +20,7 @@ export function HabitStatsSummary({ stats }: HabitStatsSummaryProps) {
             type="circle"
             percent={percent(stats.completion_rate_7d)}
             size={72}
-            strokeColor="#007aff"
+            strokeColor="#8a6232"
           />
         </StatTile>
         <StatTile label="30-day rate">
@@ -28,7 +28,7 @@ export function HabitStatsSummary({ stats }: HabitStatsSummaryProps) {
             type="circle"
             percent={percent(stats.completion_rate_30d)}
             size={72}
-            strokeColor="#007aff"
+            strokeColor="#8a6232"
           />
         </StatTile>
       </div>

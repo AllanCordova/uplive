@@ -60,9 +60,9 @@ describe("BackButton", () => {
 
     render(
       <AppProviders>
-        <MemoryRouter initialEntries={["/performance/sports/Soccer", "/workouts/sessions/1"]} initialIndex={1}>
+        <MemoryRouter initialEntries={["/habits/example", "/workouts/sessions/1"]} initialIndex={1}>
           <Routes>
-            <Route path="/performance/sports/:name" element={<div>Sport detail</div>} />
+            <Route path="/habits/:id" element={<div>Habit detail</div>} />
             <Route path="/workouts" element={<div>Workouts home</div>} />
             <Route
               path="/workouts/sessions/:id"
@@ -74,6 +74,6 @@ describe("BackButton", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByText("Sport detail")).toBeInTheDocument();
+    expect(screen.getByText("Habit detail")).toBeInTheDocument();
   });
 });

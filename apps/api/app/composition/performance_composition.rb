@@ -22,4 +22,11 @@ module PerformanceComposition
   def create_sport_milestone = Performance::CreateSportMilestone.new(milestones: sport_milestones)
   def complete_sport_milestone = Performance::CompleteSportMilestone.new(milestones: sport_milestones)
   def destroy_sport_milestone = Performance::DestroySportMilestone.new(milestones: sport_milestones)
+  def seasons = Performance::ActiveRecordSeasonRepository.new
+  def life_source = Performance::ActiveRecordLifePictureSource.new(strength: strength_source)
+  def life_picture = Performance::GetLifePicture.new(seasons:, source: life_source)
+  def get_life_picture = life_picture
+  def rename_season = Performance::RenameSeason.new(seasons:, picture: life_picture)
+  def close_season = Performance::CloseSeason.new(seasons:, source: life_source, picture: life_picture)
+  def set_vitality_habits = Performance::SetVitalityHabits.new(seasons:, picture: life_picture)
 end

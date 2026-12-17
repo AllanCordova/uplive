@@ -113,7 +113,7 @@ export function AdaptiveCheckinCard({ suggestion, onUpdateGoal }: AdaptiveChecki
                     {suggestion.logged_food_days}/{suggestion.required_food_days}
                   </span>
                 </Flex>
-                <Progress percent={foodPct} showInfo={false} size="small" strokeColor="#007aff" />
+                <Progress percent={foodPct} showInfo={false} size="small" strokeColor="#8a6232" />
               </div>
               <div>
                 <Flex justify="space-between" className="text-[11px] text-[#64748b] tabular-nums">
@@ -122,7 +122,7 @@ export function AdaptiveCheckinCard({ suggestion, onUpdateGoal }: AdaptiveChecki
                     {suggestion.weight_logs_count}/{suggestion.required_weight_logs}
                   </span>
                 </Flex>
-                <Progress percent={weightPct} showInfo={false} size="small" strokeColor="#007aff" />
+                <Progress percent={weightPct} showInfo={false} size="small" strokeColor="#8a6232" />
               </div>
             </div>
           </Flex>

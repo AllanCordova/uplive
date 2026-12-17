@@ -17,4 +17,15 @@ describe("auth schemas", () => {
       signInSchema.parse({ email: "ada@example.com", password: "password1" }),
     ).toEqual({ email: "ada@example.com", password: "password1" });
   });
+
+  it("explains a blank sign-in instead of a type error", () => {
+    const result = signInSchema.safeParse({});
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((issue) => issue.message)).toEqual([
+        "Enter a valid email",
+        "Password is required",
+      ]);
+    }
+  });
 });

@@ -1,15 +1,25 @@
 import { z } from "zod";
 
-const passwordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters");
+function text(value: unknown) {
+  return typeof value === "string" ? value : "";
+}
+
+const emailSchema = z.preprocess(
+  text,
+  z.string().trim().email("Enter a valid email"),
+);
+
+const passwordSchema = z.preprocess(
+  text,
+  z.string().min(8, "Password must be at least 8 characters"),
+);
 
 export const signUpSchema = z
   .object({
-    name: z.string().trim().min(1, "Name is required"),
-    email: z.string().trim().email("Enter a valid email"),
+    name: z.preprocess(text, z.string().trim().min(1, "Name is required")),
+    email: emailSchema,
     password: passwordSchema,
-    password_confirmation: z.string(),
+    password_confirmation: z.preprocess(text, z.string()),
   })
   .refine((value) => value.password === value.password_confirmation, {
     message: "Passwords must match",
@@ -17,18 +27,18 @@ export const signUpSchema = z
   });
 
 export const signInSchema = z.object({
-  email: z.string().trim().email("Enter a valid email"),
-  password: z.string().min(1, "Password is required"),
+  email: emailSchema,
+  password: z.preprocess(text, z.string().min(1, "Password is required")),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().trim().email("Enter a valid email"),
+  email: emailSchema,
 });
 
 export const resetPasswordSchema = z
   .object({
     password: passwordSchema,
-    password_confirmation: z.string(),
+    password_confirmation: z.preprocess(text, z.string()),
   })
   .refine((value) => value.password === value.password_confirmation, {
     message: "Passwords must match",
@@ -37,9 +47,9 @@ export const resetPasswordSchema = z
 
 export const changePasswordSchema = z
   .object({
-    current_password: z.string().min(1, "Current password is required"),
+    current_password: z.preprocess(text, z.string().min(1, "Current password is required")),
     password: passwordSchema,
-    password_confirmation: z.string(),
+    password_confirmation: z.preprocess(text, z.string()),
   })
   .refine((value) => value.password === value.password_confirmation, {
     message: "Passwords must match",

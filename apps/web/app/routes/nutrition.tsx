@@ -5,7 +5,6 @@ import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
 import { localTodayIso } from "../habits/domain/habit";
 import { nutritionServices } from "../nutrition/composition";
-import { performanceServices } from "../performance/composition";
 import { NutritionDiaryView } from "../nutrition/ui/nutrition-diary-view";
 
 export function meta() {
@@ -39,7 +38,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-5xl items-center justify-center px-4">
       <Spin size="large" tip="Loading nutrition…" />
     </main>
   );
@@ -47,7 +46,7 @@ export function HydrateFallback() {
 
 export default function NutritionRoute({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:py-8">
         <NutritionDiaryView
@@ -58,9 +57,7 @@ export default function NutritionRoute({ loaderData }: Route.ComponentProps) {
           initialSuggestion={loaderData.adaptiveSuggestion}
           todayIso={loaderData.todayIso}
           services={nutritionServices}
-          onIncludeWorkoutCalories={async (include) => {
-            await performanceServices.updateSettings({ include_workout_calories_in_target: include });
-          }}
+          onIncludeWorkoutCalories={(include) => nutritionServices.setIncludeWorkoutCalories(include)}
         />
       </main>
     </div>

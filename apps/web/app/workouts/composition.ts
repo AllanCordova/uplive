@@ -1,5 +1,6 @@
 import { api } from "../lib/api-client";
 import type { WorkoutGateway } from "./domain/workout-gateway";
+import type { ExerciseBurn } from "./domain/exercise-burn";
 import type {
   Exercise,
   ExerciseInput,
@@ -35,6 +36,7 @@ export type WorkoutServices = {
   updateSet: (sessionId: number, setId: number, input: SessionSetInput) => Promise<WorkoutSession>;
   listRestDays: () => Promise<RestDay[]>;
   setRestDay: (occurredOn: string, rest: boolean) => Promise<RestDay[]>;
+  todayExerciseBurn: (date: string) => Promise<ExerciseBurn>;
 };
 
 export function createWorkoutServices(
@@ -60,6 +62,7 @@ export function createWorkoutServices(
     updateSet: (sessionId, setId, input) => gateway.updateSet(sessionId, setId, input),
     listRestDays: () => gateway.listRestDays(),
     setRestDay: (occurredOn, rest) => gateway.setRestDay(occurredOn, rest),
+    todayExerciseBurn: (date) => gateway.todayExerciseBurn(date),
   };
 }
 

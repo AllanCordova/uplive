@@ -8,6 +8,7 @@ class Habit < ApplicationRecord
   has_many :routines, dependent: :nullify
   has_many :linked_workout_sessions, class_name: "WorkoutSession", foreign_key: :linked_habit_id,
     dependent: :nullify, inverse_of: :linked_habit
+  has_many :vitality_habit_links, dependent: :destroy
 
   validates :title, presence: true
   validates :color, inclusion: { in: COLORS }

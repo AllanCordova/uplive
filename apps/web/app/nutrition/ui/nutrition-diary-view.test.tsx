@@ -39,6 +39,9 @@ const initialDiary: DailyDiary = {
   },
   totals: { calories: 318, protein_g: 64, carbs_g: 0, fat_g: 5 },
   workout_kcal: 0,
+  basal_kcal: 2000,
+  workout_note: null,
+  profile_complete: true,
   include_workout_calories_in_target: false,
   displayed_calories_target: 2000,
   entries: [
@@ -86,6 +89,8 @@ function makeServices(): NutritionServices {
     upsertBodyWeight: vi.fn(),
     deleteBodyWeight: vi.fn(),
     getAdaptiveSuggestion: vi.fn().mockResolvedValue(null),
+    setIncludeWorkoutCalories: vi.fn().mockResolvedValue(undefined),
+    saveBodyProfile: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -108,6 +113,7 @@ describe("NutritionDiaryView", () => {
     );
 
     expect(screen.getByText("1682 kcal remaining")).toBeInTheDocument();
+    expect(screen.getByText("1682 kcal deficit")).toBeInTheDocument();
     expect(screen.getByText("Grilled Chicken Breast")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Grilled Chicken Breast" })).toHaveAttribute(
       "src",

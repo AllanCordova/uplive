@@ -72,7 +72,7 @@ export function FoodLibraryDrawer({
                   onImport={onImportExternal}
                   actionLabel="Save"
                   savedExternalIds={savedExternalIds}
-                  listClassName="max-h-[calc(100vh-220px)] overflow-y-auto"
+                  listClassName="max-h-[calc(100dvh-220px)] overflow-y-auto overscroll-contain"
                 />
               ),
             },
