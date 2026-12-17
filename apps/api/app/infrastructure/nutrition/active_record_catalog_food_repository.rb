@@ -6,8 +6,9 @@ module Nutrition
 
     FOLDED_NAME = "translate(LOWER(name), 'áàâãéêíóôõúüç', 'aaaaeeiooouc')"
 
-    def search(query:, limit: 24)
+    def search(query:, group: nil, limit: 24)
       scope = CatalogFood.where("external_id LIKE ?", "staple:%")
+      scope = scope.where(food_group: group) if group.present?
       term = fold(query)
       if term.present?
         pattern = "%#{ActiveRecord::Base.sanitize_sql_like(term)}%"
@@ -40,6 +41,7 @@ module Nutrition
           protein_g: item.protein_g,
           carbs_g: item.carbs_g,
           fat_g: item.fat_g,
+          food_group: item.respond_to?(:food_group) ? item.food_group : nil,
           synced_at: now,
           created_at: now,
           updated_at: now
@@ -47,7 +49,7 @@ module Nutrition
       end
 
       CatalogFood.upsert_all(rows, unique_by: :external_id, update_only: %i[
-        name brand image_url serving_size serving_unit calories protein_g carbs_g fat_g synced_at
+        name brand image_url serving_size serving_unit calories protein_g carbs_g fat_g food_group synced_at
       ])
       rows.size
     end

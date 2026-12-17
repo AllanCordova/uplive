@@ -67,6 +67,9 @@ export default function ProfileRoute({ loaderData }: Route.ComponentProps) {
         </Flex>
         <Card>
           <Flex vertical gap={24}>
+            <Link to="/settings/personal-information">
+              <Button type="primary">Edit personal information</Button>
+            </Link>
             <Flex align="center" gap={12}>
               <UserOutlined className="text-[rgba(0,0,0,0.45)]" />
               <Flex vertical gap={0}>

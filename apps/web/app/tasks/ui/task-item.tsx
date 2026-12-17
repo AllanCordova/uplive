@@ -10,7 +10,7 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Checkbox, Modal, Popconfirm, Typography } from "antd";
-import { useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import type { Task, TaskInput } from "../domain/task";
 import { TASK_COLOR_SURFACE } from "../domain/task-colors";
 import { dueParts, taskPatch } from "./task-item-helpers";
@@ -29,6 +29,7 @@ function stopDrag(event: PointerEvent) {
 
 export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) {
   const [editing, setEditing] = useState(false);
+  const leaveTask = useRef<(leave: () => void) => void>((leave) => leave());
   const [busy, setBusy] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id, disabled: !sortable });
@@ -156,7 +157,7 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         ) : null}
       </div>
 
-      <Modal title="Edit task" open={editing} onCancel={() => setEditing(false)} footer={null} destroyOnHidden centered>
+      <Modal title="Edit task" open={editing} onCancel={() => leaveTask.current(() => setEditing(false))} footer={null} destroyOnHidden centered>
         <TaskForm
           initial={{
             title: task.title,
@@ -169,6 +170,9 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
           }}
           submitLabel="Save"
           onCancel={() => setEditing(false)}
+          onBindLeave={(requestLeave) => {
+            leaveTask.current = requestLeave;
+          }}
           onSubmit={async (input) => {
             await onUpdate(task.id, { ...input, status: task.status });
             setEditing(false);

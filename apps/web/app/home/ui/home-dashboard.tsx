@@ -2,6 +2,7 @@ import { CalendarOutlined, CheckCircleOutlined, FireOutlined } from "@ant-design
 import { Flex, Progress, Typography } from "antd";
 import { Link } from "react-router";
 import type { Habit, Weekday } from "../../habits/domain/habit";
+import { habitProgressLabel } from "../../habits/domain/water-amount";
 import type { DailyDiary } from "../../nutrition/domain/nutrition";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
@@ -162,7 +163,7 @@ export function HomeDashboard({
                       </Typography.Text>
                     ) : null}
                     <Typography.Text type="secondary" className="!text-xs tabular-nums">
-                      {habit.today_count}/{habit.target_per_day}
+                      {habitProgressLabel(habit)}
                     </Typography.Text>
                   </Flex>
                 </Link>

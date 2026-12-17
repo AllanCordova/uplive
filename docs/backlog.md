@@ -41,6 +41,7 @@ Requirements:
 Additional:
 
 - Delete account (authenticated): the signed-in user can permanently delete their account from the profile screen, with a confirmation modal before the delete runs; remove the user, sessions, and clear the auth cookie.
+- Settings: `/settings` opens from a header icon. `/settings/personal-information` opens from the header name and edits name, email, sex, age, height, today’s weight, and password. Changing the email requires verification again. Changing the password signs the person out.
 
 Auth token and storage (decided):
 
@@ -291,7 +292,7 @@ Add a **Nutrition** domain separate from Tasks, Habits, and Workouts: a fast dai
 Entities (decided):
 
 - **Nutrition goal** (one per user): `calories_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g`. Editable directly in kcal/grams; web offers an optional Mifflin-St Jeor + activity-level TDEE calculator helper that prefills targets without forcing them.
-- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, optional `image_url`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Diary search uses a curated staple catalog (cooked foods per 100 g, countable foods per unit). Users can create/edit/archive custom foods. Packaged Open Food Facts rows may exist in the local catalog, but they are not what search returns.
+- **Food** (user-owned library): `name`, optional `brand`, `serving_size` (decimal > 0), `serving_unit` (e.g. `g`, `ml`, `unit`), `calories`, `protein_g`, `carbs_g`, `fat_g`, `source` (`starter` | `custom` | `open_food_facts`), optional `external_id`, optional `image_url`, `archived`. First list seeds a curated TACO-inspired starter catalog of everyday staple foods without overwriting user edits. Diary search uses a curated staple catalog (cooked foods per 100 g, countable foods per unit) and updates as the person types. Filters are carbs, protein, fat, salads, fruits, and dairy. The catalog includes those TACO salads and dairy foods per 100 g. Fruits are logged by the piece (a slice for papaya, pineapple, and melon). Users can create/edit/archive custom foods. Packaged Open Food Facts rows may exist in the local catalog, but they are not what search returns.
 - **Meal entry**: one logged item on a local calendar date (`occurred_on` `YYYY-MM-DD`, `meal_slot`: `breakfast` | `lunch` | `dinner` | `snacks`, optional `food_id` nullified if food is deleted, frozen `name`, `quantity`, `unit`, frozen `calories`, `protein_g`, `carbs_g`, `fat_g`, `position`, plus linked food `image_url` when available). Editing or deleting a food never rewrites historical diary entries.
 
 Behavior:
@@ -358,7 +359,7 @@ Chart (decided):
 
 - `/performance` shows the current week in local dates as two lines: **Calories eaten** and **Calories spent** (basal, when available, plus the workout estimate). A lightweight chart is enough (SVG is fine; no new chart platform).
 - The gap between the lines is the week’s estimated balance, labeled as an estimate.
-- The same day’s balance also appears on `/nutrition` as a deficit or surplus bar: eaten versus resting burn, plus exercise kcal when the estimate exists, or resting burn alone when it does not. `/workouts` shows that day’s exercise kcal. Food eaten is not reduced.
+- The same day’s balance also appears on `/nutrition` as a deficit or surplus bar: eaten versus the daily calorie target, plus exercise kcal when the estimate exists. `/workouts` shows that day’s exercise kcal. Food eaten is not reduced.
 - Home links to `/performance`. Nav gains Performance without removing Nutrition or Workouts.
 
 API / ownership:
@@ -447,6 +448,44 @@ Seasons (decided):
 Out of scope: leaderboards, friends, purchasable points, streaks that reset progress to zero, building Studies, push notifications.
 
 Status: in progress (issue [#46](https://github.com/AllanCordova/uplive/issues/46)).
+
+## BL-023 — Objectives setup
+
+After a verified sign-in, ask once what the person wants to improve and write the answers into Habits, Workouts, and Nutrition. Schedule stays the person’s own checklist. The questionnaire is not required.
+
+State (`objective_profiles`, one row per user):
+
+- `pending`: new accounts. The questionnaire opens on the first authenticated page.
+- `dismissed`: the person chose **Not now**. A floating **Set your goals** button stays above the mobile tab bar until they finish.
+- `completed`: they reached the end, including when every chapter was skipped. The questionnaire and the button do not return.
+- Accounts that already exist when this ships are `dismissed`, so the modal does not open on top of a life they already set up. The button is still there.
+- Draft answers, including the current step, are saved on the server. Reload resumes that step. **Not now** writes nothing into the other domains.
+
+Chapters, each with **Skip this part**. Only **Finish** or **Not now** changes status. **Finish** applies the draft once, in one transaction. A completed profile cannot be applied again. Later edits happen in each domain.
+
+Habits:
+
+- One question at a time: each offer is yes or no, then a day preset (every day, weekdays, or Mon/Wed/Fri) and, for counted or timed habits, one amount. The questionnaire does not ask for a note.
+- Water is asked in liters, from 0.25 L to 4 L in 0.25 L steps, on a glass that fills and empties. The habit stores that amount as quarter-liter check-ins (`target_per_day`, so 2 L is 8) and writes “2 L a day.” on the description. Other counted habits use `target_per_day`. Timed habits use a clock, from 5 minutes to 8 hours, and store that length in `description` (“About 25 minutes a day.” or “About 2 hours a day.”). Habit gains no duration column.
+- Created titles match the ready-habit catalog. An existing title is skipped.
+
+Workouts:
+
+- One question at a time: training goals (more than one: build muscle, get stronger, get lean, keep moving), experience, gym or home, days per week (2, 3, 4, or 5, mapped to a weekday set), session length on a clock from 15 minutes to 3 hours, one muscle focus or balanced, and any areas to avoid or none.
+- Sex, age, height, and weight are one question each, asked once, and reused for calories.
+- `RoutinePlan` builds real routines from the starter library only. It does not invent exercises or loads. Sets and reps follow experience and every chosen goal: a beginner stays on 3×10; once they are past beginner, a strength goal puts compounds on 5×5, and a muscle or get-lean goal puts the other lifts on 3×10. Splits: 2 days full body A/B; 3 days push/pull/legs, or full body A/B/C for beginners; 4 days upper/lower; 5–6 days push/pull/legs repeated. Home uses squat, walking lunge, pull-up, plank, and calf raise. Every avoided area is applied. A routine named like one the person already has is skipped. If “Work out” was created, the routines link to that habit.
+
+Nutrition:
+
+- One question at a time: one direction (lose, maintain, or gain — the calorie target is a single number, so losing weight is chosen here even when training goals include getting stronger), pattern, any restrictions or none, activity level, and 3 or 4 meals.
+- Body questions appear, one at a time, only when those fields are still empty.
+- Apply saves sex, age, and height on performance settings, today’s weight, and a calorie/macro goal from Mifflin-St Jeor (same deltas as the nutrition helper: −400 / 0 / +250, floor 1200). It copies the staple foods used into the person’s foods and creates Breakfast, Lunch, Dinner, and Snack when a fourth meal was asked. Portions scale toward the calorie target. The diary is not filled.
+
+API: `GET /objectives`, `PATCH /objectives`, `POST /objectives/apply`.
+
+Out of scope: Schedule prompts, an external model, regenerating the plan later, and filling the food diary.
+
+Status: in progress (issue [#53](https://github.com/AllanCordova/uplive/issues/53)).
 
 ## Future (not scheduled)
 

@@ -45,8 +45,10 @@ export function BackButton({
       type="text"
       aria-label={label}
       icon={<ArrowLeftOutlined className="text-lg" />}
-      className="!h-10 !w-10 !text-[rgba(0,0,0,0.88)] hover:!bg-[rgba(0,0,0,0.04)] hover:!text-black"
+      className="!h-10 !px-2 !text-[rgba(0,0,0,0.88)] hover:!bg-[rgba(0,0,0,0.04)] hover:!text-black"
       onClick={handleBack}
-    />
+    >
+      {label}
+    </Button>
   );
 }

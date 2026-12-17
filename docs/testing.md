@@ -41,7 +41,7 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/workout_plan_spec.rb`: rest days and rest cleared when a session starts.
 - `spec/requests/workout_plan_swagger_spec.rb`: rest-day OpenAPI paths.
 - `spec/nutrition/macro_scaling_spec.rb`: pure domain tests for nutritional scaling and `SearchExternalFoods` port delegation.
-- `spec/nutrition/catalog_sync_spec.rb`: diary search reads curated staples (200 g cooked rice is 256 kcal) and hides packaged catalog rows. `SyncCatalogFoods` still imports in batches.
+- `spec/nutrition/catalog_sync_spec.rb`: diary search reads curated staples (200 g cooked rice is 256 kcal), filters fruit, dairy, and salad, and hides packaged catalog rows. `SyncCatalogFoods` still imports in batches.
 - `spec/nutrition/saved_meal_spec.rb`: pure domain tests for per-serving recipe totals, serving-multiplier scaling, `CreateSavedMeal`, and `LogSavedMeal` with fake repositories.
 - `spec/nutrition/adaptive_calories_spec.rb`: pure domain tests for EMA `WeightTrendCalculator` smoothing and `AdaptiveCalorieCalculator` (insufficient data gate, TDEE estimation, safe `±250 kcal` cap, non-mutating suggestions).
 - `spec/requests/nutrition_spec.rb`: nutrition goals, scaled frozen meal entries, portion rescaling, Quick Add, copy meals, recent food ordering, ownership isolation, and account deletion cleanup.
@@ -59,6 +59,9 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/performance/life_attributes_spec.rb`: season attribute scale, rust after 14 quiet days, and a nutrition day inside 10% of the calorie target.
 - `spec/requests/performance_life_spec.rb`: Season 1 opens on first read, strength rusts until a rest day, and closing a season freezes the report.
 - `spec/requests/performance_swagger_spec.rb`: Performance OpenAPI paths (`/performance/settings`, `/performance/energy_balance`, `/performance/strength`).
+- `spec/objectives/habit_plan_spec.rb`, `routine_plan_spec.rb`, `nutrition_plan_spec.rb`: offer habits, training splits, injuries, diet filters, and calorie scaling.
+- `spec/requests/objectives_spec.rb`: pending profile, dismiss, one-shot apply into habits/routines/nutrition, and a completed profile that does not apply again.
+- `spec/requests/objectives_swagger_spec.rb`: Objectives OpenAPI paths (`/objectives`, `/objectives/apply`).
 
 ## Frontend (`apps/web`)
 
@@ -91,18 +94,21 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/exercise-form.test.tsx`: full custom exercise form validation, cardio distance toggle, create submission, and edit mode prefill/submission.
 - `app/workouts/ui/exercise-custom-actions.test.tsx`: `ExerciseDetail` and `ExerciseLibrary` expose Edit/Delete exclusively for custom exercises and keep built-in starter exercises read-only.
 - `app/workouts/ui/routine-builder.test.tsx`: top-right arrow step navigation, step 1 direct save in edit mode, highlighted target inputs, vertical cardio `Time`/`Distance` toggle (`Running` vs. `Jump Rope`), `IntensitySelect`, and custom exercise routing callback.
+- `app/workouts/ui/routine-builder-targets.test.tsx`: editing sets, reps, and kilograms on an exercise already in the routine list.
+- `app/workouts/ui/routine-draft.test.ts`: reordering a routine draft and sending exercise order without the client draft key.
 - `app/workouts/domain/rest-timer.test.ts`: pure rest timer countdown, pause/resume, `±15s` adjustments, preset durations, and per-set previous formatting (including cardio distance and descriptive intensity labels).
 - `app/workouts/ui/session-logger.test.tsx`: read-only per-set previous hints with empty inputs, cardio distance + descriptive intensity logging, rest timer auto-start on set completion, and reload restoration from `localStorage`.
 - `app/workouts/ui/completed-today-card.test.tsx`: undo confirmation on completed workout sessions.
 - `app/workouts/infrastructure/exercise-burn-schema.test.ts`: today’s exercise kcal from the energy balance day, including a missing-weight day.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
-- `app/components/back-button.test.tsx`: back returns to the previous in-app route. A fixed `to` or `fallbackTo` is used only when that page was opened directly.
+- `app/components/back-button.test.tsx`: back returns to the previous in-app route. A fixed `to` or `fallbackTo` is used only when that page was opened directly. The control shows its label.
+- `app/components/unsaved-changes.test.tsx`: a clean edit leaves immediately. A dirty edit asks to discard, save, or keep editing. The hook lives in `use-unsaved-changes.ts`.
 - `app/workouts/domain/session-history.test.ts`: session history filters by category and date, then pages the matches.
 - `app/nutrition/domain/tdee-calculator.test.ts`: Mifflin-St Jeor calories, macro splits that follow the calorie target, food scaling, and Zod input schemas.
 - `app/nutrition/ui/nutrition-goal-modal.test.tsx`: changing calories or the split rewrites protein, carbs, and fat.
 - `app/nutrition/domain/saved-meal.test.ts`: saved meal serving-multiplier preview scaling, draft creation from logged entries, and Zod validation.
-- `app/nutrition/domain/day-balance.test.ts`: deficit and surplus from resting burn, with exercise kcal added when estimated, and no invented burn without a profile or weight.
-- `app/nutrition/ui/nutrition-diary-view.test.tsx`: daily macro summary, day deficit beside calories remaining, food logging modal, copy previous day flow, and Open Food Facts browsing with product images + library save in the Food library drawer.
+- `app/nutrition/domain/day-balance.test.ts`: deficit and surplus from the daily calorie target, with exercise kcal added when estimated.
+- `app/nutrition/ui/nutrition-diary-view.test.tsx`: daily macro summary, day deficit beside calories remaining from the same daily target, food logging modal, copy previous day flow, and Open Food Facts browsing with product images + library save in the Food library drawer.
 - `app/nutrition/ui/entry-portion-modal.test.tsx`: in-page portion edit modal live macro preview and saving updated quantity.
 - `app/nutrition/ui/body-weight-drawer.test.tsx`: body weight weigh-in logging, EMA trend chart rendering, and explicit confirmation of editable adaptive calorie targets.
 - `app/nutrition/ui/saved-meals-ui.test.tsx`: logging saved meals with serving multipliers (`1.5×`) and one-action "Save meal as template" from a diary slot.

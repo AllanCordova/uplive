@@ -5,7 +5,7 @@ import type { ActivityKind, Exercise, MeasureKind } from "../domain/workout";
 import { secondsFromMinutes } from "./duration-minutes";
 import { ExercisePicker } from "./exercise-picker";
 import { RoutineAddBar, type CardioMetricMode } from "./routine-add-bar";
-import type { ExerciseDraft } from "./routine-draft";
+import { newDraftKey, type ExerciseDraft } from "./routine-draft";
 
 export type { ExerciseDraft };
 
@@ -62,6 +62,7 @@ export function RoutineExerciseDrafts({
     onChange([
       ...drafts,
       {
+        draftKey: newDraftKey(),
         exercise_id: picked.id,
         name: picked.name,
         measure_kind: kind,

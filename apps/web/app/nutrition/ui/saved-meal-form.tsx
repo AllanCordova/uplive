@@ -1,16 +1,11 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Flex, Form, Input, InputNumber, Select, Typography } from "antd";
-import { useMemo, useRef, useState } from "react";
+import { Alert, Button, Flex, Form, Input, InputNumber, Select } from "antd";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
+import { SavedMealFormFooter } from "./saved-meal-form-footer";
 import type { Food } from "../domain/nutrition";
 import { savedMealInputSchema, type SavedMeal, type SavedMealInput } from "../domain/saved-meal";
-import {
-  buildDraftItems,
-  computeDraftItemMacros,
-  computeDraftPerServing,
-  createFoodDraftItem,
-  toSavedMealItemInputs,
-  type SavedMealDraftItem,
-} from "./saved-meal-draft";
+import { buildDraftItems, computeDraftItemMacros, computeDraftPerServing, createFoodDraftItem, toSavedMealItemInputs, type SavedMealDraftItem } from "./saved-meal-draft";
 import { SavedMealIngredientRow } from "./saved-meal-ingredient-row";
 
 type SavedMealFormProps = {
@@ -20,6 +15,7 @@ type SavedMealFormProps = {
   submitLabel: string;
   onSubmit: (input: SavedMealInput) => Promise<void>;
   onCancel: () => void;
+  onBindLeave?: (requestLeave: (leave: () => void) => void) => void;
 };
 
 export function SavedMealForm({
@@ -29,6 +25,7 @@ export function SavedMealForm({
   submitLabel,
   onSubmit,
   onCancel,
+  onBindLeave,
 }: SavedMealFormProps) {
   const [name, setName] = useState(initialMeal?.name ?? initialDraft?.name ?? "");
   const [notes, setNotes] = useState(initialMeal?.notes ?? initialDraft?.notes ?? "");
@@ -42,6 +39,11 @@ export function SavedMealForm({
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const seqRef = useRef(0);
+  const leave = useUnsavedChanges();
+
+  useEffect(() => {
+    onBindLeave?.(leave.requestLeave);
+  }, [leave.requestLeave, onBindLeave]);
 
   const foodsById = useMemo(() => new Map(foods.map((food) => [food.id, food])), [foods]);
   const perServing = useMemo(
@@ -54,6 +56,7 @@ export function SavedMealForm({
     const food = foodsById.get(selectedFoodId);
     if (!food) return;
     seqRef.current += 1;
+    leave.touch();
     setItems((prev) => [...prev, createFoodDraftItem(food, seqRef.current)]);
     setSelectedFoodId(undefined);
   }
@@ -61,6 +64,7 @@ export function SavedMealForm({
   function moveItem(index: number, delta: number) {
     const next = index + delta;
     if (next < 0 || next >= items.length) return;
+    leave.touch();
     setItems((prev) => {
       const copy = [...prev];
       const [moved] = copy.splice(index, 1);
@@ -78,28 +82,34 @@ export function SavedMealForm({
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your saved meal fields");
-      return;
+      throw new Error("Check your saved meal fields");
     }
     setSubmitting(true);
     setError(null);
     try {
+      leave.markClean();
       await onSubmit(parsed.data);
     } catch (err) {
+      leave.touch();
       setError(err instanceof Error ? err.message : "Could not save meal");
+      throw err;
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Form layout="vertical" noValidate onFinish={() => void handleSubmit()}>
+    <Form layout="vertical" noValidate onFinish={() => void handleSubmit().catch(() => undefined)}>
       {error ? <Alert type="error" showIcon message={error} className="!mb-3" /> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <Form.Item label="Meal name" className="sm:col-span-2 !mb-3" required>
           <Input
             placeholder="e.g. Post-workout shake"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              leave.touch();
+              setName(event.target.value);
+            }}
           />
         </Form.Item>
         <Form.Item label="Default servings" className="!mb-3" required>
@@ -109,7 +119,10 @@ export function SavedMealForm({
             value={defaultServings}
             className="!w-full"
             aria-label="Default servings"
-            onChange={(value) => setDefaultServings(Number(value) || 0)}
+            onChange={(value) => {
+              leave.touch();
+              setDefaultServings(Number(value) || 0);
+            }}
           />
         </Form.Item>
       </div>
@@ -118,7 +131,10 @@ export function SavedMealForm({
         <Input
           placeholder="Prep notes or serving tips"
           value={notes}
-          onChange={(event) => setNotes(event.target.value)}
+          onChange={(event) => {
+            leave.touch();
+            setNotes(event.target.value);
+          }}
         />
       </Form.Item>
 
@@ -150,35 +166,22 @@ export function SavedMealForm({
               macros={computeDraftItemMacros(item, foodsById)}
               isFirst={index === 0}
               isLast={index === items.length - 1}
-              onChangeQuantity={(quantity) =>
-                setItems((prev) =>
-                  prev.map((row) => (row.key === item.key ? { ...row, quantity } : row)),
-                )
-              }
+              onChangeQuantity={(quantity) => {
+                leave.touch();
+                setItems((prev) => prev.map((row) => (row.key === item.key ? { ...row, quantity } : row)));
+              }}
               onMoveUp={() => moveItem(index, -1)}
               onMoveDown={() => moveItem(index, 1)}
-              onRemove={() => setItems((prev) => prev.filter((row) => row.key !== item.key))}
+              onRemove={() => {
+                leave.touch();
+                setItems((prev) => prev.filter((row) => row.key !== item.key));
+              }}
             />
           ))}
         </Flex>
       </Form.Item>
 
-      <div className="mb-4 rounded-xl border border-slate-900/[0.06] bg-[#f6efe2]/60 px-3.5 py-2.5 tabular-nums">
-        <Typography.Text className="!text-xs !text-[#475569]">
-          Per serving:{" "}
-          <strong className="text-[#0f172a]">{Math.round(perServing.calories)} kcal</strong> · P{" "}
-          {perServing.protein_g}g · C {perServing.carbs_g}g · F {perServing.fat_g}g
-        </Typography.Text>
-      </div>
-
-      <Flex justify="end" gap={8}>
-        <Button onClick={onCancel} disabled={submitting}>
-          Cancel
-        </Button>
-        <Button type="primary" htmlType="submit" loading={submitting}>
-          {submitLabel}
-        </Button>
-      </Flex>
+      <SavedMealFormFooter perServing={perServing} submitting={submitting} submitLabel={submitLabel} leaveOpen={leave.open} onCancel={() => leave.requestLeave(onCancel)} onKeep={leave.keepEditing} onDiscard={leave.discard} onSave={() => void leave.saveAndLeave(handleSubmit)} />
     </Form>
   );
 }

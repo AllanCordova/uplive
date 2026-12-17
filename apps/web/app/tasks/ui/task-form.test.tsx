@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderWithRouter } from "../../test/render-with-router";
 import { TaskForm } from "./task-form";
 
 function renderForm(
@@ -10,11 +10,7 @@ function renderForm(
 ) {
   return {
     onSubmit,
-    ...render(
-      <AppProviders>
-        <TaskForm submitLabel={props.submitLabel ?? "Create"} onSubmit={onSubmit} />
-      </AppProviders>,
-    ),
+    ...renderWithRouter(<TaskForm submitLabel={props.submitLabel ?? "Create"} onSubmit={onSubmit} />),
   };
 }
 

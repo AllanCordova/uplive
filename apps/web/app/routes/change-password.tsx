@@ -1,5 +1,7 @@
-import { Alert, Button, Card, Form, Input, Typography } from "antd";
+import { Alert, Button, Card, Flex, Form, Input, Typography } from "antd";
 import { useState } from "react";
+import { UnsavedChangesModal } from "../components/unsaved-changes";
+import { useUnsavedChanges } from "../components/use-unsaved-changes";
 import { Link, redirect, useNavigate } from "react-router";
 import { authGateway } from "../auth/composition";
 import { changePasswordSchema } from "../auth/domain/auth-schemas";
@@ -26,6 +28,7 @@ export default function ChangePasswordRoute() {
   const [form] = Form.useForm<ChangePasswordInput>();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const leave = useUnsavedChanges();
 
   async function handleFinish(values: ChangePasswordInput) {
     setError(null);
@@ -37,15 +40,17 @@ export default function ChangePasswordRoute() {
           errors: [issue.message],
         })),
       );
-      return;
+      throw new Error("Check the password");
     }
 
     setPending(true);
     try {
       await authGateway.changePassword(parsed.data);
+      leave.markClean();
       navigate("/sign-in");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not change password");
+      throw err;
     } finally {
       setPending(false);
     }
@@ -58,7 +63,15 @@ export default function ChangePasswordRoute() {
       backTo="/profile"
     >
       <Card>
-        <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
+        <Form
+          form={form}
+          layout="vertical"
+          requiredMark={false}
+          onFinish={(values) => {
+            handleFinish(values).catch(() => undefined);
+          }}
+          onValuesChange={() => leave.touch()}
+        >
           <Form.Item label="Current password" name="current_password">
             <Input.Password autoComplete="current-password" />
           </Form.Item>
@@ -74,10 +87,22 @@ export default function ChangePasswordRoute() {
             </Form.Item>
           )}
           <Form.Item className="!mb-0">
-            <Button type="primary" htmlType="submit" loading={pending} block>
-              Save password
-            </Button>
+            <Flex gap={8}>
+              <Button htmlType="button" disabled={pending} onClick={() => leave.requestLeave(() => navigate("/profile"))}>
+                Back
+              </Button>
+              <Button type="primary" htmlType="submit" loading={pending} block>
+                Save password
+              </Button>
+            </Flex>
           </Form.Item>
+          <UnsavedChangesModal
+            open={leave.open}
+            saving={pending}
+            onKeep={leave.keepEditing}
+            onDiscard={leave.discard}
+            onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+          />
         </Form>
         <Typography.Paragraph className="!mb-0 !mt-4" type="secondary">
           <Link to="/forgot-password">Forgot password?</Link>

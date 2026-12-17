@@ -1,6 +1,6 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { App, Button, Flex, Modal, Typography } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { BackButton } from "../../components/back-button";
 import type { HabitServices } from "../composition";
@@ -24,6 +24,7 @@ export function HabitCreatePage({ existingTitles, services }: HabitCreatePagePro
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
+  const leaveCustom = useRef<(leave: () => void) => void>((leave) => leave());
 
   function toggleTemplate(template: HabitTemplate) {
     setSelectedIds((current) =>
@@ -92,7 +93,7 @@ export function HabitCreatePage({ existingTitles, services }: HabitCreatePagePro
       <Modal
         title="Create custom habit"
         open={customOpen}
-        onCancel={() => setCustomOpen(false)}
+        onCancel={() => leaveCustom.current(() => setCustomOpen(false))}
         footer={null}
         destroyOnHidden
         centered
@@ -100,6 +101,9 @@ export function HabitCreatePage({ existingTitles, services }: HabitCreatePagePro
         <HabitForm
           submitLabel="Create habit"
           onCancel={() => setCustomOpen(false)}
+          onBindLeave={(requestLeave) => {
+            leaveCustom.current = requestLeave;
+          }}
           onSubmit={handleCreateCustom}
         />
       </Modal>

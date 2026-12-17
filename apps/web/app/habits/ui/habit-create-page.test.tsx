@@ -1,8 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderRoutes } from "../../test/render-with-router";
 import type { HabitServices } from "../composition";
 import { HabitCreatePage } from "./habit-create-page";
 
@@ -23,18 +22,12 @@ describe("HabitCreatePage", () => {
     const user = userEvent.setup();
     const services = makeServices();
 
-    render(
-      <AppProviders>
-        <MemoryRouter initialEntries={["/habits/new"]}>
-          <Routes>
-            <Route path="/habits" element={<div>Habits list</div>} />
-            <Route
-              path="/habits/new"
-              element={<HabitCreatePage existingTitles={[]} services={services} />}
-            />
-          </Routes>
-        </MemoryRouter>
-      </AppProviders>,
+    renderRoutes(
+      [
+        { path: "/habits", element: <div>Habits list</div> },
+        { path: "/habits/new", element: <HabitCreatePage existingTitles={[]} services={services} /> },
+      ],
+      ["/habits/new"],
     );
 
     await user.click(screen.getByRole("button", { name: /create custom habit/i }));

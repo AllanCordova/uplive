@@ -85,6 +85,18 @@ module Auth
       to_entity(record)
     end
 
+    def update_account!(user_id:, name:, email:)
+      record = User.find(user_id)
+      record.name = name
+      record.email = email
+      record.email_verified_at = nil if record.email_changed?
+      raise ValidationError, record.errors.full_messages unless record.save
+
+      to_entity(record)
+    rescue ActiveRecord::RecordNotUnique
+      raise ValidationError, "Email has already been taken"
+    end
+
     def change_password!(user_id:, current_password:, password:)
       record = User.find(user_id)
       raise ValidationError, "Current password is incorrect" unless record.authenticate(current_password)

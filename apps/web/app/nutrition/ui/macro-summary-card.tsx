@@ -1,6 +1,6 @@
 import { SettingOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Progress, Switch, Typography } from "antd";
-import type { BodyProfileInput, MacroTotals, NutritionGoal } from "../domain/nutrition";
+import type { MacroTotals, NutritionGoal } from "../domain/nutrition";
 import { DayBalanceBar } from "./day-balance-bar";
 
 type MacroSummaryCardProps = {
@@ -8,13 +8,10 @@ type MacroSummaryCardProps = {
   totals: MacroTotals;
   caloriesTarget: number;
   workoutKcal: number;
-  basalKcal: number | null;
   workoutNote: string | null;
-  profileComplete: boolean;
   includeWorkoutCalories: boolean;
   onEditGoal: () => void;
   onIncludeWorkoutCalories?: (include: boolean) => void;
-  onSaveBodyProfile?: (input: BodyProfileInput) => Promise<void>;
 };
 
 type MacroBarProps = {
@@ -54,13 +51,10 @@ export function MacroSummaryCard({
   totals,
   caloriesTarget,
   workoutKcal,
-  basalKcal,
   workoutNote,
-  profileComplete,
   includeWorkoutCalories,
   onEditGoal,
   onIncludeWorkoutCalories,
-  onSaveBodyProfile,
 }: MacroSummaryCardProps) {
   const calPct =
     caloriesTarget > 0 ? Math.min(100, Math.round((totals.calories / caloriesTarget) * 100)) : 0;
@@ -133,11 +127,9 @@ export function MacroSummaryCard({
       </div>
       <DayBalanceBar
         eaten={totals.calories}
-        basalKcal={basalKcal}
+        caloriesTarget={goal.calories_target}
         workoutKcal={workoutKcal}
         workoutNote={workoutNote}
-        profileComplete={profileComplete}
-        onSaveBodyProfile={onSaveBodyProfile}
       />
     </Card>
   );

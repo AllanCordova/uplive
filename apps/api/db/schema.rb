@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -39,7 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
     t.datetime "synced_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "food_group"
     t.index ["external_id"], name: "index_catalog_foods_on_external_id", unique: true
+    t.index ["food_group"], name: "index_catalog_foods_on_food_group"
     t.index ["synced_at"], name: "index_catalog_foods_on_synced_at"
   end
 
@@ -142,6 +144,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
     t.string "goal_direction", default: "maintain", null: false
     t.decimal "weekly_rate_kg", precision: 4, scale: 2, default: "0.0", null: false
     t.index ["user_id"], name: "index_nutrition_goals_on_user_id", unique: true
+  end
+
+  create_table "objective_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "answers", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_objective_profiles_on_user_id", unique: true
   end
 
   create_table "performance_seasons", force: :cascade do |t|
@@ -379,6 +390,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   add_foreign_key "meal_entries", "foods", on_delete: :nullify
   add_foreign_key "meal_entries", "users"
   add_foreign_key "nutrition_goals", "users"
+  add_foreign_key "objective_profiles", "users"
   add_foreign_key "performance_seasons", "users"
   add_foreign_key "performance_settings", "users"
   add_foreign_key "routine_exercises", "exercises"

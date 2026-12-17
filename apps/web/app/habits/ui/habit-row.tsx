@@ -7,9 +7,10 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import { Button, Checkbox, Modal, Popconfirm, Typography } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TASK_COLOR_SURFACE } from "../../tasks/domain/task-colors";
 import type { Habit, HabitInput } from "../domain/habit";
+import { habitProgressLabel } from "../domain/water-amount";
 import { WEEKDAY_LABELS, type Weekday } from "../domain/habit";
 import { HabitForm } from "./habit-form";
 
@@ -32,6 +33,7 @@ export function HabitRow({
   onOpenStats,
 }: HabitRowProps) {
   const [editing, setEditing] = useState(false);
+  const leaveHabit = useRef<(leave: () => void) => void>((leave) => leave());
   const [busy, setBusy] = useState(false);
   const done = habit.today_count >= habit.target_per_day;
   const surface = TASK_COLOR_SURFACE[habit.color] ?? TASK_COLOR_SURFACE.none;
@@ -131,14 +133,14 @@ export function HabitRow({
           <div className="col-start-2 flex items-center gap-2 text-sm">
             <Button size="small" icon={<MinusOutlined />} disabled={busy || habit.today_count <= 0} onClick={() => setCount(habit.today_count - 1)} />
             <span className="tabular-nums">
-              {habit.today_count}/{habit.target_per_day}
+              {habitProgressLabel(habit)}
             </span>
             <Button size="small" icon={<PlusOutlined />} disabled={busy || done} onClick={() => setCount(habit.today_count + 1)} />
           </div>
         ) : null}
       </div>
 
-      <Modal title="Edit habit" open={editing} onCancel={() => setEditing(false)} footer={null} destroyOnHidden centered>
+      <Modal title="Edit habit" open={editing} onCancel={() => leaveHabit.current(() => setEditing(false))} footer={null} destroyOnHidden centered>
         <HabitForm
           initial={{
             title: habit.title,
@@ -151,6 +153,9 @@ export function HabitRow({
           }}
           submitLabel="Save"
           onCancel={() => setEditing(false)}
+          onBindLeave={(requestLeave) => {
+            leaveHabit.current = requestLeave;
+          }}
           onSubmit={async (input) => {
             await onUpdate(habit.id, input);
             setEditing(false);

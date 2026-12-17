@@ -35,7 +35,7 @@ upLive is a professional night journal: Ant Design controls on a warm parchment 
 | --- | --- | --- |
 | Forms, inputs, selects, buttons, tables, pagination, modals, drawers | Ant Design | Spec-aligned controls, a11y, consistent states |
 | Shared list pagination UI | `app/components/paginator.tsx` | One Paginator across all domains |
-| Back navigation | `app/components/back-button.tsx` | Arrow icon, neutral slate ink; pass `to` or `onClick` |
+| Back navigation | `app/components/back-button.tsx` | Arrow plus a visible label, neutral slate ink; pass `to` or `onClick` |
 | Due time on tasks | `app/components/clock-time-picker.tsx` | Analog clock face; keep due date on Ant Design `DatePicker` |
 | Page canvas, spacing rhythm, night frame, gold hairlines, cards | Tailwind | Journal composition without fighting Ant Design CSS-in-JS |
 | Drag-and-drop sortable lists | `@dnd-kit` + Ant Design visuals | Ant Design has no free-form reorder primitive |

@@ -11,7 +11,7 @@ type DecimalFieldProps = {
   disabled?: boolean;
   integer?: boolean;
   min?: number;
-  size?: "middle" | "large";
+  size?: "small" | "middle" | "large";
   onCommit: (value: number | null) => void;
 };
 

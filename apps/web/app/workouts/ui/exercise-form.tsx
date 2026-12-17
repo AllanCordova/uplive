@@ -1,5 +1,7 @@
 import { Alert, Button, Form, Input, Segmented, Select, Space, Switch } from "antd";
 import { useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import {
   defaultMeasureKind,
   exerciseInputSchema,
@@ -56,6 +58,7 @@ export function ExerciseForm({
   const [measureTouched, setMeasureTouched] = useState(Boolean(initial));
   const [distanceTouched, setDistanceTouched] = useState(Boolean(initial));
   const [pending, setPending] = useState(false);
+  const leave = useUnsavedChanges();
   const activityKind =
     Form.useWatch("activity_kind", form) ?? initial?.activity_kind ?? initialActivityKind;
   const previewUrl = Form.useWatch("gif_url", form)?.trim();
@@ -65,16 +68,19 @@ export function ExerciseForm({
     const parsed = exerciseInputSchema.safeParse(values);
     if (!parsed.success) {
       setFieldErrors(mapExerciseFieldErrors(parsed.error));
-      return;
+      throw new Error("Check the exercise");
     }
     setFieldErrors({});
     setPending(true);
     try {
       const supports_distance =
         parsed.data.activity_kind === "cardio" ? Boolean(parsed.data.supports_distance) : false;
+      leave.markClean();
       await onSubmit({ ...parsed.data, supports_distance });
     } catch (error) {
+      leave.touch();
       setFormError(error instanceof Error ? error.message : "Could not save exercise");
+      throw error;
     } finally {
       setPending(false);
     }
@@ -87,8 +93,11 @@ export function ExerciseForm({
       requiredMark={false}
       noValidate
       initialValues={initialExerciseValues(initial, initialActivityKind)}
-      onFinish={handleFinish}
+      onFinish={(values) => {
+        handleFinish(values).catch(() => undefined);
+      }}
       onValuesChange={(changed) => {
+        leave.touch();
         if (changed.activity_kind) {
           if (!measureTouched) form.setFieldValue("measure_kind", defaultMeasureKind(changed.activity_kind));
           if (changed.activity_kind !== "cardio") form.setFieldValue("supports_distance", false);
@@ -161,11 +170,18 @@ export function ExerciseForm({
           {submitLabel}
         </Button>
         {onCancel ? (
-          <Button htmlType="button" disabled={pending} onClick={onCancel}>
+          <Button htmlType="button" disabled={pending} onClick={() => leave.requestLeave(onCancel)}>
             Cancel
           </Button>
         ) : null}
       </Space>
+      <UnsavedChangesModal
+        open={leave.open}
+        saving={pending}
+        onKeep={leave.keepEditing}
+        onDiscard={leave.discard}
+        onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+      />
     </Form>
   );
 }

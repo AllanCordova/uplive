@@ -1,8 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderWithRouter } from "../../test/render-with-router";
 import type { NutritionServices } from "../composition";
 import type { DailyDiary, Food } from "../domain/nutrition";
 import type { SavedMeal } from "../domain/saved-meal";
@@ -126,18 +125,14 @@ describe("Saved meals flows in NutritionDiaryView", () => {
     const user = userEvent.setup();
     const services = makeServices();
 
-    render(
-      <AppProviders>
-        <MemoryRouter>
-          <NutritionDiaryView
-            initialDiary={initialDiary}
-            initialFoods={sampleFoods}
-            initialSavedMeals={[sampleSavedMeal]}
-            todayIso="2026-12-14"
-            services={services}
-          />
-        </MemoryRouter>
-      </AppProviders>,
+    renderWithRouter(
+      <NutritionDiaryView
+        initialDiary={initialDiary}
+        initialFoods={sampleFoods}
+        initialSavedMeals={[sampleSavedMeal]}
+        todayIso="2026-12-14"
+        services={services}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Add to Breakfast" }));
@@ -162,18 +157,14 @@ describe("Saved meals flows in NutritionDiaryView", () => {
     const user = userEvent.setup();
     const services = makeServices();
 
-    render(
-      <AppProviders>
-        <MemoryRouter>
-          <NutritionDiaryView
-            initialDiary={initialDiary}
-            initialFoods={sampleFoods}
-            initialSavedMeals={[sampleSavedMeal]}
-            todayIso="2026-12-14"
-            services={services}
-          />
-        </MemoryRouter>
-      </AppProviders>,
+    renderWithRouter(
+      <NutritionDiaryView
+        initialDiary={initialDiary}
+        initialFoods={sampleFoods}
+        initialSavedMeals={[sampleSavedMeal]}
+        todayIso="2026-12-14"
+        services={services}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Save Lunch as template" }));

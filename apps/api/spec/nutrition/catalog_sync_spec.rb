@@ -14,8 +14,8 @@ RSpec.describe "Nutrition local catalog search and gradual sync" do
 
   it "serves browse and keyword searches strictly from the local catalog repository" do
     catalog_repo = instance_double(Nutrition::ActiveRecordCatalogFoodRepository)
-    allow(catalog_repo).to receive(:search).with(query: "", limit: 24).and_return([ whey ])
-    allow(catalog_repo).to receive(:search).with(query: "whey", limit: 24).and_return([ whey ])
+    allow(catalog_repo).to receive(:search).with(query: "", group: nil, limit: 80).and_return([ whey ])
+    allow(catalog_repo).to receive(:search).with(query: "whey", group: nil, limit: 80).and_return([ whey ])
 
     use_case = Nutrition::SearchExternalFoods.new(catalog_repository: catalog_repo)
     expect(use_case.call(query: "")).to eq([ whey ])
@@ -49,6 +49,14 @@ RSpec.describe "Nutrition local catalog search and gradual sync" do
     expect(rice.map(&:external_id)).to all(start_with("staple:"))
     expect(repo.search(query: "file", limit: 5).map(&:name)).to eq([ "Filé bovino, grelhado" ])
     expect(repo.search(query: "whey", limit: 10)).to eq([])
+    fruits = repo.search(query: "", group: "fruit", limit: 20)
+    expect(fruits.map(&:name)).to include("Morango, unidade", "Abacate, unidade")
+    expect(fruits.map(&:serving_unit)).to all(eq("unit"))
+    banana = fruits.find { |item| item.external_id == "staple:banana-prata" }
+    expect(banana.serving_size).to eq(1)
+    expect(banana.calories).to eq(78)
+    expect(repo.search(query: "queijo", group: "dairy", limit: 10).map(&:name)).to include("Queijo minas frescal")
+    expect(repo.search(query: "alface", group: "salad", limit: 5).map(&:name)).to eq([ "Alface crespa, crua" ])
 
     cooked = rice.find { |item| item.name == "Arroz branco, cozido" }
     expect(Nutrition::MacroScaling.scale_food(food: cooked, quantity: 200)[:calories]).to eq(256.0)

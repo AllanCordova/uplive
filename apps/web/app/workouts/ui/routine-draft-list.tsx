@@ -1,30 +1,34 @@
-import { DeleteOutlined } from "@ant-design/icons";
-import { Button, Typography } from "antd";
-import { useEffect, useRef } from "react";
-import type { ExerciseDraft } from "./routine-draft";
-import { routineTargetSummary } from "./routine-target-summary";
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { Typography } from "antd";
+import { moveDraft, type ExerciseDraft } from "./routine-draft";
+import { RoutineDraftRow } from "./routine-draft-row";
 
 type RoutineDraftListProps = {
   drafts: ExerciseDraft[];
   showHeader?: boolean;
   onOpen: (exerciseId: number) => void;
-  onRemove: (index: number) => void;
+  onChange: (drafts: ExerciseDraft[]) => void;
 };
 
-export function RoutineDraftList({
-  drafts,
-  showHeader = false,
-  onOpen,
-  onRemove,
-}: RoutineDraftListProps) {
-  const endRef = useRef<HTMLDivElement>(null);
+export function RoutineDraftList({ drafts, showHeader = false, onOpen, onChange }: RoutineDraftListProps) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [drafts.length]);
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    onChange(moveDraft(drafts, String(active.id), String(over.id)));
+  }
 
   return (
-    <div className="flex flex-col gap-2 overflow-y-auto lg:max-h-[38rem]">
+    <div className="flex flex-col gap-3">
       {showHeader ? (
         <Typography.Text type="secondary">
           In this routine{drafts.length ? ` · ${drafts.length}` : ""}
@@ -35,28 +39,22 @@ export function RoutineDraftList({
           Nothing added yet. Select an activity on the left to add it here.
         </Typography.Text>
       ) : (
-        drafts.map((draft, index) => (
-          <div
-            key={`${draft.exercise_id}-${index}`}
-            className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2"
-          >
-            <button type="button" className="min-w-0 text-left" onClick={() => onOpen(draft.exercise_id)}>
-              <Typography.Text className="!block truncate">{draft.name}</Typography.Text>
-              <Typography.Text type="secondary" className="!text-xs">
-                {routineTargetSummary(draft)}
-              </Typography.Text>
-            </button>
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              aria-label={`Remove ${draft.name}`}
-              onClick={() => onRemove(index)}
-            />
-          </div>
-        ))
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={drafts.map((draft) => draft.draftKey)} strategy={verticalListSortingStrategy}>
+            <div className="flex flex-col gap-2">
+              {drafts.map((draft) => (
+                <RoutineDraftRow
+                  key={draft.draftKey}
+                  draft={draft}
+                  onOpen={onOpen}
+                  onChange={(next) => onChange(drafts.map((item) => (item.draftKey === next.draftKey ? next : item)))}
+                  onRemove={() => onChange(drafts.filter((item) => item.draftKey !== draft.draftKey))}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
-      <div ref={endRef} />
     </div>
   );
 }

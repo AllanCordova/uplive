@@ -1,9 +1,11 @@
 import { UserOutlined } from "@ant-design/icons";
 import { App, Avatar, Button, Typography } from "antd";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Settings } from "lucide-react";
+import { Link, useLocation, useNavigate, useRevalidator } from "react-router";
 import { UpliveLogo } from "../../components/uplive-logo";
 import type { User } from "../domain/user";
 import { authGateway } from "../composition";
+import { ObjectivesGate } from "../../objectives/ui/objectives-gate";
 import { MobileTabBar } from "./mobile-tab-bar";
 
 const NAV_ITEMS = [
@@ -21,6 +23,7 @@ type AppHeaderProps = {
 export function AppHeader({ user }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const revalidator = useRevalidator();
   const { modal } = App.useApp();
 
   function confirmSignOut() {
@@ -73,13 +76,27 @@ export function AppHeader({ user }: AppHeaderProps) {
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
-              to="/profile"
-              className="group hidden max-w-[10rem] items-center gap-2 rounded-full px-1.5 py-1 no-underline transition-colors hover:bg-white/5 md:inline-flex md:max-w-[14rem]"
+              to="/settings/personal-information"
+              aria-label={user.name}
+              className="group inline-flex max-w-[10rem] items-center gap-2 rounded-full px-1.5 py-1 no-underline transition-colors hover:bg-white/5 md:max-w-[14rem]"
             >
               <Avatar size="small" icon={<UserOutlined />} className="!bg-[#8a6232]" />
-              <Typography.Text className="!max-w-[10rem] truncate !font-medium !text-[#f4efe4]">
+              <Typography.Text className="!hidden !max-w-[10rem] truncate !font-medium !text-[#f4efe4] md:!inline">
                 {user.name}
               </Typography.Text>
+            </Link>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              aria-current={location.pathname.startsWith("/settings") ? "page" : undefined}
+              style={location.pathname.startsWith("/settings") ? {
+                color: "var(--cream)",
+                backgroundColor: "rgba(198, 161, 90, 0.18)",
+                boxShadow: "inset 0 0 0 1px var(--gold-line)",
+              } : undefined}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#b7b1a6] no-underline transition-colors hover:bg-white/5 hover:text-[#f4efe4]"
+            >
+              <Settings size={18} aria-hidden />
             </Link>
             <Button
               type="link"
@@ -92,6 +109,7 @@ export function AppHeader({ user }: AppHeaderProps) {
         </div>
       </header>
       <MobileTabBar />
+      <ObjectivesGate onApplied={() => void revalidator.revalidate()} />
     </>
   );
 }

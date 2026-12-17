@@ -1,5 +1,7 @@
 import { Alert, Button, Checkbox, Form, Input, InputNumber, Select, Space, Typography } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
 import { TaskColorPicker } from "../../tasks/ui/task-color-picker";
 import { habitInputSchema } from "../domain/habit-input-schema";
 import type { HabitCategory, HabitColor, HabitInput, Weekday } from "../domain/habit";
@@ -19,14 +21,20 @@ type HabitFormProps = {
   submitLabel: string;
   onSubmit: (input: HabitInput) => Promise<void>;
   onCancel?: () => void;
+  onBindLeave?: (requestLeave: (leave: () => void) => void) => void;
 };
 
-export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFormProps) {
+export function HabitForm({ initial, submitLabel, onSubmit, onCancel, onBindLeave }: HabitFormProps) {
   const [form] = Form.useForm<FormValues>();
   const [formError, setFormError] = useState<string | null>(null);
   const [titleError, setTitleError] = useState<string>();
   const [daysError, setDaysError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const leave = useUnsavedChanges();
+
+  useEffect(() => {
+    onBindLeave?.(leave.requestLeave);
+  }, [leave.requestLeave, onBindLeave]);
 
   async function handleFinish(values: FormValues) {
     setFormError(null);
@@ -46,14 +54,17 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
         if (issue.path[0] === "title") setTitleError(issue.message);
         if (issue.path[0] === "schedule_days") setDaysError(issue.message);
       }
-      return;
+      throw new Error("Check the habit");
     }
     setPending(true);
     try {
+      leave.markClean();
       await onSubmit(parsed.data);
       if (!initial) form.resetFields();
     } catch (err) {
+      leave.touch();
       setFormError(err instanceof Error ? err.message : "Something went wrong");
+      throw err;
     } finally {
       setPending(false);
     }
@@ -72,7 +83,10 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
         schedule_days: initial?.schedule_days ?? [1, 2, 3, 4, 5],
         target_per_day: initial?.target_per_day ?? 1,
       }}
-      onFinish={handleFinish}
+      onFinish={(values) => {
+        handleFinish(values).catch(() => undefined);
+      }}
+      onValuesChange={() => leave.touch()}
     >
       <Form.Item label="Title" name="title" validateStatus={titleError ? "error" : undefined} help={titleError}>
         <Input placeholder="e.g. Drink water" maxLength={120} size="large" />
@@ -111,11 +125,18 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel }: HabitFor
           {submitLabel}
         </Button>
         {onCancel && (
-          <Button onClick={onCancel} disabled={pending} size="large">
+          <Button onClick={() => leave.requestLeave(onCancel)} disabled={pending} size="large">
             Cancel
           </Button>
         )}
       </Space>
+      <UnsavedChangesModal
+        open={leave.open}
+        saving={pending}
+        onKeep={leave.keepEditing}
+        onDiscard={leave.discard}
+        onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+      />
       <Typography.Paragraph type="secondary" className="!mb-0 !mt-3 !text-xs">
         Streaks count only on scheduled days you complete.
       </Typography.Paragraph>

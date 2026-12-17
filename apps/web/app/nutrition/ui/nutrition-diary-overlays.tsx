@@ -1,5 +1,5 @@
 import type { AdaptiveSuggestion, BodyWeightInput, BodyWeightLog } from "../domain/body-weight";
-import type { ExternalFood, Food, FoodInput, MealEntry, MealSlot, NutritionGoal, NutritionGoalInput } from "../domain/nutrition";
+import type { ExternalFood, Food, FoodGroup, FoodInput, MealEntry, MealSlot, NutritionGoal, NutritionGoalInput } from "../domain/nutrition";
 import type { SavedMeal, SavedMealInput } from "../domain/saved-meal";
 import { AddEntryModal } from "./add-entry-modal";
 import { BodyWeightDrawer } from "./body-weight-drawer";
@@ -27,7 +27,7 @@ type NutritionDiaryOverlaysProps = {
   onLogFood: (food: Food, quantity: number) => Promise<void>;
   onLogSavedMeal: (meal: SavedMeal, servings: number) => Promise<void>;
   onQuickAdd: (values: { name: string; calories: number; protein_g: number; carbs_g: number; fat_g: number }) => Promise<void>;
-  onSearchExternal: (query?: string) => Promise<ExternalFood[]>;
+  onSearchExternal: (query?: string, group?: FoodGroup) => Promise<ExternalFood[]>;
   onImportExternalAndLog: (item: ExternalFood, quantity?: number) => Promise<void>;
   onCloseGoal: () => void;
   onSaveGoal: (input: NutritionGoalInput) => Promise<void>;

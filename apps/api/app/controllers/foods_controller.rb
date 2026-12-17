@@ -30,7 +30,7 @@ class FoodsController < ApplicationController
   end
 
   def search
-    render json: @search_external_foods.call(query: params[:q])
+    render json: @search_external_foods.call(query: params[:q], group: params[:group])
   end
 
   def create

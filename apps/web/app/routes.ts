@@ -22,4 +22,6 @@ export default [
   route("reset-password", "routes/reset-password.tsx"),
   route("change-password", "routes/change-password.tsx"),
   route("profile", "routes/profile.tsx"),
+  route("settings", "routes/settings.tsx"),
+  route("settings/personal-information", "routes/settings-personal-information.tsx"),
 ] satisfies RouteConfig;

@@ -7,6 +7,7 @@ import type {
   DailyDiary,
   ExternalFood,
   Food,
+  FoodGroup,
   FoodInput,
   MealEntry,
   MealSlot,
@@ -25,7 +26,7 @@ export type NutritionServices = {
   createFood: (input: FoodInput) => Promise<Food>;
   updateFood: (id: number, input: Partial<FoodInput>) => Promise<Food>;
   deleteFood: (id: number) => Promise<void>;
-  searchExternalFoods: (query?: string) => Promise<ExternalFood[]>;
+  searchExternalFoods: (query?: string, group?: FoodGroup) => Promise<ExternalFood[]>;
   getDiary: (date: string) => Promise<DailyDiary>;
   getEntry: (id: number) => Promise<MealEntry>;
   createEntry: (input: CreateFoodEntryInput | CreateQuickEntryInput) => Promise<MealEntry>;
@@ -55,7 +56,7 @@ export function createNutritionServices(
     createFood: (input) => gateway.createFood(input),
     updateFood: (id, input) => gateway.updateFood(id, input),
     deleteFood: (id) => gateway.deleteFood(id),
-    searchExternalFoods: (query) => gateway.searchExternalFoods(query),
+    searchExternalFoods: (query, group) => gateway.searchExternalFoods(query, group),
     getDiary: (date) => gateway.getDiary(date),
     getEntry: (id) => gateway.getEntry(id),
     createEntry: (input) => gateway.createEntry(input),

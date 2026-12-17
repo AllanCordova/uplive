@@ -70,6 +70,7 @@ export default function WorkoutRoutineEditRoute({ loaderData }: Route.ComponentP
             )
           }
           onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
+          onLeave={() => navigate(routinePath)}
           onSubmit={async (input, cover) => {
             await workoutServices.updateRoutine(loaderData.routine.id, input);
             if (cover) await workoutServices.uploadRoutineCover(loaderData.routine.id, cover);
