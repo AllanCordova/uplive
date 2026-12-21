@@ -5,6 +5,7 @@ import type { LinkedHabitOption } from "../domain/workout";
 import { RoutineCoverField } from "./routine-cover-field";
 
 type RoutineDetailsStepProps = {
+  hideCover?: boolean;
   coverUrl?: string | null;
   cover: File | null;
   coverError?: string;
@@ -20,6 +21,7 @@ type RoutineDetailsStepProps = {
 };
 
 export function RoutineDetailsStep({
+  hideCover = false,
   coverUrl,
   cover,
   coverError,
@@ -52,15 +54,17 @@ export function RoutineDetailsStep({
           </Form.Item>
         </div>
       </div>
-      <Form.Item label="Cover">
-        <RoutineCoverField
-          coverUrl={coverUrl}
-          file={cover}
-          error={coverError}
-          onChange={onCoverChange}
-          onError={onCoverError}
-        />
-      </Form.Item>
+      {hideCover ? null : (
+        <Form.Item label="Cover">
+          <RoutineCoverField
+            coverUrl={coverUrl}
+            file={cover}
+            error={coverError}
+            onChange={onCoverChange}
+            onError={onCoverError}
+          />
+        </Form.Item>
+      )}
       <Form.Item
         name="habit_id"
         label="Linked habit"

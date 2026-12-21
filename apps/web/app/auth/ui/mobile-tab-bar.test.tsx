@@ -40,6 +40,7 @@ describe("MobileTabBar", () => {
     expect(screen.getByRole("link", { name: /Settings/i })).toHaveAttribute("href", "/settings");
     expect(screen.queryByRole("link", { name: /^Personal information/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Profile & security/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Teacher/i })).not.toBeInTheDocument();
     expect(document.querySelector('a[href="/settings/personal-information"]')).toBeNull();
     expect(document.querySelector('a[href="/profile"]')).toBeNull();
 

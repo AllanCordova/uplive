@@ -19,6 +19,11 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/tasks/*_spec.rb`: use cases, `ListQuery`, and repository filters/sort scoped by `user_id`.
 - `spec/requests/tasks_spec.rb`: task CRUD + filters + reorder for the signed-in user (cross-user ids → 404) and OpenAPI docs.
 - `spec/requests/auth_spec.rb`: sign-up/sign-in/sign-out, `/me`, verification, password flows.
+- `spec/requests/teacher_spec.rb`: teacher user list, 403 for members, creating a routine on another user, and access-link permission.
+- `spec/requests/access_links_spec.rb`: redeeming a teacher access link creates a persistent session, and an unknown token is rejected.
+- `spec/teacher/create_user_routine_spec.rb`: teacher create-routine use case with repository doubles.
+- `spec/teacher/create_access_link_spec.rb`: teacher access-link use case with repository doubles.
+- `spec/auth/redeem_access_link_spec.rb`: access-link redeem use case with repository doubles.
 - `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
 - `spec/requests/auth_swagger_spec.rb`: Auth OpenAPI paths for sign-up, sign-in, `/me`, and sign-out.
 - `spec/requests/auth_account_swagger_spec.rb`: Auth OpenAPI paths for email verification, password reset, password change, and account deletion.
@@ -79,7 +84,8 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/domain/task-input-schema.test.ts`: Zod task input validation.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
-- `app/auth/ui/mobile-tab-bar.test.tsx`: mobile bottom tabs (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`), the More sheet links, and active tab highlighting.
+- `app/auth/ui/mobile-tab-bar.test.tsx`: mobile bottom tabs (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`), the More sheet links, and active tab highlighting. Members do not see Teacher.
+- `app/teacher/domain/parse-llm-routine.test.ts`: LLM JSON parsing, fenced payloads, unmatched exercise names, one weekday or a list of day routines, and prompt contents.
 - `app/components/action-menu.test.tsx`: overflow menu actions and destructive confirm.
 - `app/components/weekday-picker.test.tsx`: weekday toggle order and pressed state.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
@@ -131,3 +137,4 @@ GitHub Actions runs the same checks on pull requests and pushes to `main` via `.
 
 - **API tests**: PostgreSQL service, `bin/rubocop`, `bundle exec rspec`
 - **Web tests**: `npm run lint`, `npm run test:run`, `npm run typecheck`
+- **Production deploy**: after those checks pass, a same-repository pull request into `develop` runs `./bin/deploy-prod.sh` on the self-hosted runner labeled `uplive-prod`. Fork pull requests do not deploy.

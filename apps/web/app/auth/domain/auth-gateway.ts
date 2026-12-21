@@ -10,6 +10,7 @@ export interface AuthGateway {
   me(): Promise<User>;
   signUp(input: SignUpInput): Promise<User>;
   signIn(input: SignInInput): Promise<User>;
+  redeemAccessLink(token: string): Promise<User>;
   signOut(): Promise<void>;
   verifyEmail(token: string): Promise<User>;
   resendVerification(): Promise<User>;

@@ -26,7 +26,11 @@ module AuthenticatesRequests
   end
 
   def current_user
-    @current_user ||= ::AuthComposition.show_current_user.call(raw_token: session_token)
+    @current_user ||= begin
+      user = ::AuthComposition.show_current_user.call(raw_token: session_token)
+      refresh_persistent_session_cookie!
+      user
+    end
   end
 
   def require_authentication!
@@ -40,8 +44,32 @@ module AuthenticatesRequests
     user
   end
 
+  def require_teacher!
+    user = require_verified_email!
+    raise ::Auth::ForbiddenError, "Teacher permission required" unless user.teacher?
+
+    user
+  end
+
   def set_session_cookie(raw_token)
-    cookies[SESSION_COOKIE] = {
+    cookies[SESSION_COOKIE] = session_cookie(raw_token)
+  end
+
+  def set_persistent_session_cookie(raw_token)
+    cookies[SESSION_COOKIE] = session_cookie(raw_token).merge(
+      expires: Auth::ActiveRecordSessionRepository::PERSISTENT_TTL.from_now
+    )
+  end
+
+  def refresh_persistent_session_cookie!
+    return if session_token.blank?
+    return unless ::AuthComposition.sessions.persistent?(session_token)
+
+    set_persistent_session_cookie(session_token)
+  end
+
+  def session_cookie(raw_token)
+    {
       value: raw_token,
       httponly: true,
       same_site: :lax,

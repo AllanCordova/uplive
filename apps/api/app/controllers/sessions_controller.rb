@@ -23,7 +23,9 @@ class SessionsController < ApplicationController
   end
 
   def me
-    render json: @show_current_user.call(raw_token: session_token)
+    user = @show_current_user.call(raw_token: session_token)
+    refresh_persistent_session_cookie!
+    render json: user
   end
 
   private

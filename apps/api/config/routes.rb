@@ -18,6 +18,17 @@ Rails.application.routes.draw do
   patch "password_reset", to: "password_resets#update"
   patch "password", to: "passwords#update"
 
+  scope :teacher do
+    get "users", to: "teacher_users#index"
+    get "users/:id", to: "teacher_users#show"
+    get "users/:id/exercises", to: "teacher_users#exercises"
+    get "users/:id/habits", to: "teacher_users#habits"
+    post "users/:user_id/routines", to: "teacher_routines#create"
+    post "users/:id/access_link", to: "teacher_users#access_link"
+  end
+
+  post "access_links/redeem", to: "access_links#redeem"
+
   resources :tasks, only: %i[index show create update destroy] do
     collection do
       patch :reorder
