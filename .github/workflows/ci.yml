@@ -86,3 +86,20 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+  deploy:
+    name: Deploy production
+    needs: [api, web]
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, uplive-prod]
+    concurrency:
+      group: uplive-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy production
+        env:
+          PROD_ENV_FILE: /home/allancordova/Programming/uplive/.env
+        run: ./bin/deploy-prod.sh
