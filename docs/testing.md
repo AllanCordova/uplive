@@ -38,6 +38,7 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/habits/completion_rate_calculator_spec.rb`: rolling scheduled-day completion rates.
 - `spec/requests/habits_spec.rb`: habit CRUD, category, ownership, check-ins, local `today` counts, archive filter, stats, overview.
 - `spec/requests/workouts_spec.rb`: exercises/routines (GIF, muscle group, how-to, show, cover upload), starter cardio libraries with character demo GIFs (and `supports_distance: true` except `Jump Rope`), sports without a demo GIF, a known custom exercise name filled with a matching GIF, built-in starter exercises protected against edit/delete (`422`), custom exercise edit/delete, deleting a session-history exercise, start session from routine, previous/suggested load, auto-complete a set when required numbers are filled (weight/reps or intensity + time/distance), complete with routine target sync, ownership, and account deletion after a routine and session exist.
+- `spec/requests/starter_catalog_spec.rb`: matching custom catalog names become built-in and undeletable, and a custom exercise can be saved with `home: true`.
 - `spec/workouts/last_performance_spec.rb`: pure domain rules for per-set previous maps (including cardio `distance_km`) and next-load snapshots.
 - `spec/workouts/session_habit_link_spec.rb`: pure use-case tests for `CompleteSession` and `CancelSession` interacting with `HabitCheckInPort` doubles.
 - `spec/requests/workout_session_finish_spec.rb`: zero reps are rejected and Finish still completes an in-progress session without writing an invalid routine target.
@@ -98,6 +99,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/ui/routine-schedule.test.ts`: today scheduling and planned weekdays for the home week strip.
 - `app/workouts/domain/workout.test.ts` also parses rest-day DTOs.
 - `app/workouts/domain/exercise-input-schema.test.ts`: Zod validation for custom exercise creation payloads.
+- `app/workouts/domain/exercise-picker-filter.test.ts`: the home filter keeps only exercises marked `home`.
 - `app/workouts/domain/intensity-levels.test.ts`: mapping `1..10` effort numbers to descriptive intensity tiers (`Easy`–`All-Out`).
 - `app/workouts/ui/exercise-form.test.tsx`: full custom exercise form validation, cardio distance toggle, create submission, and edit mode prefill/submission.
 - `app/workouts/ui/exercise-custom-actions.test.tsx`: `ExerciseDetail` and `ExerciseLibrary` expose Edit/Delete exclusively for custom exercises and keep built-in starter exercises read-only.

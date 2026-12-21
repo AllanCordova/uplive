@@ -73,6 +73,11 @@ export function ExercisePickerCard({
               ? MUSCLE_GROUP_LABELS[exercise.muscle_group]
               : ACTIVITY_KIND_LABELS[exercise.activity_kind]}
           </span>
+          {exercise.home ? (
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              Home
+            </span>
+          ) : null}
           {exercise.custom ? (
             <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
               Custom

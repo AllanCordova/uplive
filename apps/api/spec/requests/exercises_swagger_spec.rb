@@ -32,7 +32,7 @@ RSpec.describe "Exercises API", type: :request do
             properties: {
               name: { type: :string }, measure_kind: { type: :string }, activity_kind: { type: :string },
               muscle_group: { type: :string }, description: { type: :string }, gif_url: { type: :string },
-              supports_distance: { type: :boolean }
+              supports_distance: { type: :boolean }, home: { type: :boolean }
             },
             required: %w[name]
           }
@@ -70,7 +70,7 @@ RSpec.describe "Exercises API", type: :request do
             properties: {
               name: { type: :string }, measure_kind: { type: :string }, activity_kind: { type: :string },
               muscle_group: { type: :string }, description: { type: :string }, gif_url: { type: :string },
-              supports_distance: { type: :boolean }
+              supports_distance: { type: :boolean }, home: { type: :boolean }
             }
           }
         }

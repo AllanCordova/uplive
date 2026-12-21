@@ -6,7 +6,7 @@ module Workouts
       ExerciseEntity.new(
         id: row.id, name: row.name, measure_kind: row.measure_kind, activity_kind: row.activity_kind,
         muscle_group: row.muscle_group, description: row.description, gif_url: row.gif_url,
-        supports_distance: row.supports_distance, custom: row.custom, archived: row.archived,
+        supports_distance: row.supports_distance, home: row.home, custom: row.custom, archived: row.archived,
         created_at: row.created_at, updated_at: row.updated_at
       )
     end

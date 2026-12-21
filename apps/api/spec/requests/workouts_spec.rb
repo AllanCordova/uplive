@@ -43,13 +43,21 @@ RSpec.describe "Workouts", type: :request do
     body = JSON.parse(response.body)
     names = body.map { |row| row["name"] }
     expect(body.length).to be > 30
-    expect(names).to include("Bench Press", "Squat", "Running", "Soccer")
+    expect(names).to include("Bench Press", "Squat", "Running", "Soccer", "Hip Thrust", "Bodyweight Squat")
     bench = body.find { |row| row["name"] == "Bench Press" }
     expect(bench["muscle_group"]).to eq("chest")
     expect(bench["activity_kind"]).to eq("strength")
     expect(bench["gif_url"]).to include("barbell-bench-press.gif")
     expect(bench["description"]).to be_present
     expect(bench["custom"]).to be(false)
+    expect(bench["home"]).to be(false)
+    home_squat = body.find { |row| row["name"] == "Bodyweight Squat" }
+    expect(home_squat["home"]).to be(true)
+    expect(home_squat["custom"]).to be(false)
+    expect(home_squat["measure_kind"]).to eq("reps_only")
+    hip_thrust = body.find { |row| row["name"] == "Hip Thrust" }
+    expect(hip_thrust["custom"]).to be(false)
+    expect(hip_thrust["home"]).to be(false)
     expect(body.count { |row| row["activity_kind"] == "cardio" }).to eq(10)
     expect(body.count { |row| row["activity_kind"] == "sport" }).to eq(10)
     running = body.find { |row| row["name"] == "Running" }
@@ -62,7 +70,8 @@ RSpec.describe "Workouts", type: :request do
     expect(soccer["gif_url"]).to be_nil
     expect(soccer["custom"]).to be(false)
     strength_and_cardio = body.select { |row| %w[strength cardio].include?(row["activity_kind"]) }
-    expect(strength_and_cardio.all? { |row| row["gif_url"].to_s.include?("open-exercises-dataset") }).to be(true)
+    with_demo = strength_and_cardio.reject { |row| row["name"] == "Reverse Snow Angel" }
+    expect(with_demo.all? { |row| row["gif_url"].to_s.include?("open-exercises-dataset") }).to be(true)
   end
 
   it "replaces an off-pattern demo gif on the next exercise list" do

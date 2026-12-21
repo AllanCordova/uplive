@@ -102,8 +102,10 @@ module Workouts
     module_function
 
     def entries
-      ENTRIES.map { |entry| entry.merge(activity_kind: "strength") } +
-        StarterCardioCatalog::ENTRIES + StarterSportCatalog::ENTRIES
+      strength = ENTRIES.map { |entry| entry.merge(activity_kind: "strength", home: false) }
+      cardio = StarterCardioCatalog::ENTRIES.map { |entry| entry.merge(home: false) }
+      sports = StarterSportCatalog::ENTRIES.map { |entry| entry.merge(home: false) }
+      strength + StarterGymCatalog::ENTRIES + StarterHomeCatalog::ENTRIES + cardio + sports
     end
 
     def by_name

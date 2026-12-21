@@ -426,6 +426,8 @@ paths:
                       type: string
                     supports_distance:
                       type: boolean
+                    home:
+                      type: boolean
                   required:
                   - name
               required:
@@ -474,6 +476,8 @@ paths:
                     gif_url:
                       type: string
                     supports_distance:
+                      type: boolean
+                    home:
                       type: boolean
     delete:
       summary: Delete exercise
