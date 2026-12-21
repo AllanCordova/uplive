@@ -1,14 +1,13 @@
-import { Button, Flex, Table, Typography } from "antd";
-import { Link } from "react-router";
+import { EllipsisOutlined } from "@ant-design/icons";
+import { Button, Table, Typography } from "antd";
 import type { TeacherUser } from "../domain/teacher-user";
 
 type TeacherUserListProps = {
   users: TeacherUser[];
-  creatingUserId?: number;
-  onCreateAccessLink: (user: TeacherUser) => void;
+  onOpenActions: (user: TeacherUser) => void;
 };
 
-export function TeacherUserList({ users, creatingUserId, onCreateAccessLink }: TeacherUserListProps) {
+export function TeacherUserList({ users, onOpenActions }: TeacherUserListProps) {
   return (
     <Table
       rowKey="id"
@@ -36,15 +35,13 @@ export function TeacherUserList({ users, creatingUserId, onCreateAccessLink }: T
         {
           title: "Actions",
           key: "actions",
+          width: 72,
           render: (_, user) => (
-            <Flex gap={8} wrap>
-              <Link to={`/teacher/users/${user.id}/routines/new`}>
-                <Button type="primary">Build workout</Button>
-              </Link>
-              <Button loading={creatingUserId === user.id} onClick={() => onCreateAccessLink(user)}>
-                Access link
-              </Button>
-            </Flex>
+            <Button
+              icon={<EllipsisOutlined />}
+              aria-label={`Actions for ${user.name}`}
+              onClick={() => onOpenActions(user)}
+            />
           ),
         },
       ]}

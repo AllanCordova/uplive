@@ -23,7 +23,10 @@ Rails.application.routes.draw do
     get "users/:id", to: "teacher_users#show"
     get "users/:id/exercises", to: "teacher_users#exercises"
     get "users/:id/habits", to: "teacher_users#habits"
+    get "users/:user_id/routines", to: "teacher_routines#index"
     post "users/:user_id/routines", to: "teacher_routines#create"
+    get "users/:user_id/routines/:id", to: "teacher_routines#show"
+    delete "users/:user_id/routines/:id", to: "teacher_routines#destroy"
     post "users/:id/access_link", to: "teacher_users#access_link"
   end
 

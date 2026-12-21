@@ -27,6 +27,18 @@ module TeacherComposition
     Teacher::CreateUserRoutine.new(users:, create_routine: WorkoutComposition.create_routine)
   end
 
+  def list_user_routines
+    Teacher::ListUserRoutines.new(users:, list_routines: WorkoutComposition.list_routines)
+  end
+
+  def show_user_routine
+    Teacher::ShowUserRoutine.new(users:, show_routine: WorkoutComposition.show_routine)
+  end
+
+  def destroy_user_routine
+    Teacher::DestroyUserRoutine.new(users:, destroy_routine: WorkoutComposition.destroy_routine)
+  end
+
   def access_links
     Auth::ActiveRecordAccessLinkRepository.new
   end

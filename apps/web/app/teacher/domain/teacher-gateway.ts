@@ -8,5 +8,8 @@ export interface TeacherGateway {
   listExercises(userId: number): Promise<Exercise[]>;
   listHabits(userId: number): Promise<Habit[]>;
   createRoutine(userId: number, input: RoutineInput): Promise<Routine>;
+  listRoutines(userId: number): Promise<Routine[]>;
+  showRoutine(userId: number, routineId: number): Promise<Routine>;
+  deleteRoutine(userId: number, routineId: number): Promise<void>;
   createAccessLink(userId: number): Promise<{ url: string }>;
 }

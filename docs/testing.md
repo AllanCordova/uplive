@@ -20,8 +20,10 @@ Commands and tools used to test and standardize code in upLive.
 - `spec/requests/tasks_spec.rb`: task CRUD + filters + reorder for the signed-in user (cross-user ids → 404) and OpenAPI docs.
 - `spec/requests/auth_spec.rb`: sign-up/sign-in/sign-out, `/me`, verification, password flows.
 - `spec/requests/teacher_spec.rb`: teacher user list, 403 for members, creating a routine on another user, and access-link permission.
+- `spec/requests/teacher_routines_spec.rb`: teacher list, show, and delete of a student's routines, 403 for members, and 404 for a missing user or a routine on another account.
 - `spec/requests/access_links_spec.rb`: redeeming a teacher access link creates a persistent session, and an unknown token is rejected.
 - `spec/teacher/create_user_routine_spec.rb`: teacher create-routine use case with repository doubles.
+- `spec/teacher/user_routines_spec.rb`: teacher list, show, and delete routine use cases with doubles.
 - `spec/teacher/create_access_link_spec.rb`: teacher access-link use case with repository doubles.
 - `spec/auth/redeem_access_link_spec.rb`: access-link redeem use case with repository doubles.
 - `spec/auth/sign_in_spec.rb`: sign-in use case with repository doubles.
@@ -87,6 +89,9 @@ Commands and tools used to test and standardize code in upLive.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
 - `app/auth/ui/mobile-tab-bar.test.tsx`: mobile bottom tabs (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`), the More sheet links, and active tab highlighting. Members do not see Teacher.
 - `app/teacher/domain/parse-llm-routine.test.ts`: LLM JSON parsing, fenced payloads, unmatched exercise names, one weekday or a list of day routines, and prompt contents.
+- `app/teacher/ui/teacher-routine-list.test.tsx`: teacher workout list links to a student routine and deletes after confirmation.
+- `app/teacher/ui/teacher-user-list.test.tsx`: teacher user rows keep a `...` overflow button instead of inline actions.
+- `app/teacher/ui/teacher-user-actions-modal.test.tsx`: the user actions modal links to workouts and creates an access link.
 - `app/components/action-menu.test.tsx`: overflow menu actions and destructive confirm.
 - `app/components/weekday-picker.test.tsx`: weekday toggle order and pressed state.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.

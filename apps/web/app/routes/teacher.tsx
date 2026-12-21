@@ -7,6 +7,7 @@ import { PageHeader } from "../components/page-header";
 import { teacherServices } from "../teacher/composition";
 import type { TeacherUser } from "../teacher/domain/teacher-user";
 import { AccessLinkModal } from "../teacher/ui/access-link-modal";
+import { TeacherUserActionsModal } from "../teacher/ui/teacher-user-actions-modal";
 import { TeacherUserList } from "../teacher/ui/teacher-user-list";
 
 export function meta() {
@@ -29,20 +30,22 @@ export function HydrateFallback() {
 
 export default function TeacherRoute({ loaderData }: Route.ComponentProps) {
   const { message } = App.useApp();
-  const [creatingUserId, setCreatingUserId] = useState<number>();
+  const [actionsUser, setActionsUser] = useState<TeacherUser>();
+  const [creatingAccessLink, setCreatingAccessLink] = useState(false);
   const [linkUser, setLinkUser] = useState<TeacherUser>();
   const [linkUrl, setLinkUrl] = useState<string>();
 
   async function createAccessLink(user: TeacherUser) {
-    setCreatingUserId(user.id);
+    setCreatingAccessLink(true);
     try {
       const link = await teacherServices.createAccessLink(user.id);
+      setActionsUser(undefined);
       setLinkUser(user);
       setLinkUrl(link.url);
     } catch (error) {
       message.error(error instanceof Error ? error.message : "Could not create the access link");
     } finally {
-      setCreatingUserId(undefined);
+      setCreatingAccessLink(false);
     }
   }
 
@@ -50,13 +53,15 @@ export default function TeacherRoute({ loaderData }: Route.ComponentProps) {
     <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-7xl px-4 py-5 md:py-10">
-        <PageHeader title="Teacher" subtitle="Pick a person, then build a routine or create an access link." />
-        <TeacherUserList
-          users={loaderData.users}
-          creatingUserId={creatingUserId}
-          onCreateAccessLink={(user) => void createAccessLink(user)}
-        />
+        <PageHeader title="Teacher" subtitle="Pick a person, then view workouts, build a routine, or create an access link." />
+        <TeacherUserList users={loaderData.users} onOpenActions={setActionsUser} />
       </main>
+      <TeacherUserActionsModal
+        user={actionsUser}
+        creatingAccessLink={creatingAccessLink}
+        onCreateAccessLink={(user) => void createAccessLink(user)}
+        onClose={() => setActionsUser(undefined)}
+      />
       <AccessLinkModal
         open={Boolean(linkUrl)}
         userName={linkUser?.name}

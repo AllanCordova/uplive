@@ -3,6 +3,7 @@ import { habitsDtoSchema } from "../../habits/infrastructure/habit-dto-schema";
 import {
   exercisesDtoSchema,
   routineDtoSchema,
+  routinesDtoSchema,
 } from "../../workouts/infrastructure/workout-dto-schema";
 import type { TeacherGateway } from "../domain/teacher-gateway";
 import { accessLinkDtoSchema, teacherUserDtoSchema, teacherUsersDtoSchema } from "./teacher-dto-schema";
@@ -33,6 +34,20 @@ export class HttpTeacherGateway implements TeacherGateway {
   async createRoutine(userId: number, input: Parameters<TeacherGateway["createRoutine"]>[1]) {
     const { data } = await this.http.post(`/teacher/users/${userId}/routines`, { routine: input });
     return routineDtoSchema.parse(data);
+  }
+
+  async listRoutines(userId: number) {
+    const { data } = await this.http.get(`/teacher/users/${userId}/routines`);
+    return routinesDtoSchema.parse(data);
+  }
+
+  async showRoutine(userId: number, routineId: number) {
+    const { data } = await this.http.get(`/teacher/users/${userId}/routines/${routineId}`);
+    return routineDtoSchema.parse(data);
+  }
+
+  async deleteRoutine(userId: number, routineId: number) {
+    await this.http.delete(`/teacher/users/${userId}/routines/${routineId}`);
   }
 
   async createAccessLink(userId: number) {
