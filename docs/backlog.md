@@ -507,7 +507,7 @@ Behavior:
 
 Out of scope for BL-024: notes (`BL-025`), questions (`BL-026`), exams (`BL-027`), flashcards (`BL-028`), feedback and sharing (`BL-029`), linking a study session to a habit, Forest-style games, YPT groups, AI study plans.
 
-Status: pending.
+Status: pending (issue [#58](https://github.com/AllanCordova/uplive/issues/58)).
 
 ## BL-025 — Study notes
 
@@ -522,7 +522,7 @@ Requirements:
 
 Out of scope: collaborative editing, attachments beyond the note body, AI summaries.
 
-Status: pending.
+Status: pending (issue [#59](https://github.com/AllanCordova/uplive/issues/59)).
 
 ## BL-026 — Question bank with stored answers
 
@@ -538,7 +538,7 @@ Requirements:
 
 Out of scope: public question banks, teacher comments, official annulled items, ranking, auto-grading a render-only exam (`BL-027`).
 
-Status: pending.
+Status: pending (issue [#60](https://github.com/AllanCordova/uplive/issues/60)).
 
 ## BL-027 — Render-only exams and self-scored results
 
@@ -554,7 +554,7 @@ Requirements:
 
 Out of scope: automatic exam grading, TRI, predicted scores, pass/fail labels, photo of an answer sheet, national rankings.
 
-Status: pending.
+Status: pending (issue [#61](https://github.com/AllanCordova/uplive/issues/61)).
 
 ## BL-028 — Front and back flashcards
 
@@ -570,7 +570,7 @@ Requirements:
 
 Out of scope: shared decks, public sets, spaced-repetition intervals, AI card generation.
 
-Status: pending.
+Status: pending (issue [#62](https://github.com/AllanCordova/uplive/issues/62)).
 
 ## BL-029 — Study feedback and private result sharing
 
@@ -586,7 +586,7 @@ Requirements:
 
 Out of scope: FSRS retention tables, streaks that reset to zero, XP, leagues, AI coaching, readiness labels that claim the person is exam-ready.
 
-Status: pending.
+Status: pending (issue [#63](https://github.com/AllanCordova/uplive/issues/63)).
 
 ## Future (not scheduled)
 
