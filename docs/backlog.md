@@ -1,10 +1,11 @@
 # Backlog
 
-Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), training (workouts), and nutrition (calories & macros) — and reads them back as one personal performance picture, without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home), through optional links (e.g. finishing a workout can complete a habit), and in the Performance domain (energy balance, training evolution, life attributes). Mobile is out of scope for now; keep the API shape usable later from another client.
+Product direction: upLive is a **Life OS** that unifies apps people would otherwise keep separate — schedule (tasks), consistency (habits), training (workouts), nutrition (calories & macros), and study (subjects, notes, questions, exams, and review cards) — and reads them back as one personal performance picture, without becoming a free-form Notion. Domains stay concrete and separate; they meet on the same day (home), through optional links (e.g. finishing a workout can complete a habit), and in the Performance domain (energy balance, training evolution, life attributes). Mobile is out of scope for now; keep the API shape usable later from another client.
 
 Research notes:
 - Workouts domain: `reports/Apps de treino bem avaliados.md`
 - Nutrition domain: `reports/Apps de nutricao bem avaliados.md`
+- Study domain: `reports/Apps de estudo bem avaliados.md`
 
 ## BL-001 — Todolist domain
 
@@ -487,6 +488,106 @@ Out of scope: Schedule prompts, an external model, regenerating the plan later, 
 
 Status: in progress (issue [#53](https://github.com/AllanCordova/uplive/issues/53)).
 
+## BL-024 — Study domain: subjects and study hours
+
+Add a **Study** domain separate from Tasks, Habits, Workouts, and Nutrition. Study data lives here. The interface in Portuguese says **Estudos** and **matérias**. The Task category Study stays a label on a task, not a subject notebook. Habits stay frequency. Workouts stay sets. Nutrition stays kcal.
+
+Entities (decided):
+
+- **Subject** (user-owned): required `name`; optional `cover` with the same upload rules as workout routine covers (PNG, JPEG, or WebP, up to 2 MB; the list shows the cover or the subject initial); optional `description`; optional `weekly_hour_goal` in hours for that subject. Leave the goal empty until the person sets it. No invented default hours. No cap on how many subjects a person can create.
+- **Study session** (user-owned): `subject_id`, local date `occurred_on` (`YYYY-MM-DD`), duration, optional short note. Manual duration entry is required. A browser timer may be added if it survives a tab reload. Freeze the subject name on the session so a later rename does not rewrite history. Week total for a subject is the sum of that subject’s sessions in the local week.
+
+Behavior:
+
+- CRUD for subjects. List shows cover or initial, name, and, when a goal exists, this week’s hours against the goal.
+- Log, edit, and delete study sessions for a subject. Totals roll up by local day and by local week. No 5 a.m. day reset, phone blocking, or hour ranking.
+- Web area `/study`, distinct from Schedule, Habits, Workouts, and Nutrition. Home may show a compact Study card with today’s or this week’s hours. Desktop nav and the mobile shell include Study without removing the other domains.
+- Authenticated, email-verified only; all operations scoped to `current_user`. Deleting a user removes their subjects and study sessions.
+- Completing a study session does not increment a habit in this item.
+
+Out of scope for BL-024: notes (`BL-025`), questions (`BL-026`), exams (`BL-027`), flashcards (`BL-028`), feedback and sharing (`BL-029`), linking a study session to a habit, Forest-style games, YPT groups, AI study plans.
+
+Status: pending.
+
+## BL-025 — Study notes
+
+Keep the person’s own notes inside a Study subject. Notes are titled pages, not a wiki and not a handwriting canvas.
+
+Requirements:
+
+- **Note** (user-owned): `subject_id`, required `title`, `body` in plain text or Markdown, `created_at`, `updated_at`.
+- CRUD for notes on a subject. Search notes by title and body.
+- Renaming a subject keeps the notes attached to that subject.
+- No nested pages, ink canvas, handwriting, OCR, PDF markup, or generated notes.
+
+Out of scope: collaborative editing, attachments beyond the note body, AI summaries.
+
+Status: pending.
+
+## BL-026 — Question bank with stored answers
+
+Let the person author questions in a subject and store the answer so the app can mark a hit or a miss.
+
+Requirements:
+
+- **Question** (user-owned): `subject_id`, required stem, optional alternatives, required answer key, optional explanation.
+- CRUD for questions on a subject. The bank is personal authorship, not a marketplace and not a filter over another company’s catalog.
+- Practice: show the stem, take the person’s answer, compare it with the stored key, and persist the attempt as a hit or a miss with the local date.
+- After an attempt, the person can see the stored key and the optional explanation.
+- A subject’s question list, or a named selection of those questions, is the notebook. It is not a saved filter on an external bank.
+
+Out of scope: public question banks, teacher comments, official annulled items, ranking, auto-grading a render-only exam (`BL-027`).
+
+Status: pending.
+
+## BL-027 — Render-only exams and self-scored results
+
+Let the person register an exam that the app only renders, then record how many they got right and wrong.
+
+Requirements:
+
+- **Exam** (user-owned): `subject_id`, required title, rendered material (attached file or pages the app displays), optional local date.
+- The app shows the exam. It does not grade it and does not reveal a stored key for that sitting.
+- After the sitting, the person records the hit count and the miss count. Optional: total items, blank count, and minutes.
+- Persist the dated result with its source marked as self-scored, so later feedback does not mix it with auto-graded question attempts from `BL-026`.
+- Accuracy later uses hits / scored items. Blank items stay separate.
+
+Out of scope: automatic exam grading, TRI, predicted scores, pass/fail labels, photo of an answer sheet, national rankings.
+
+Status: pending.
+
+## BL-028 — Front and back flashcards
+
+Add simple review cards to a Study subject: question on the front, answer on the back.
+
+Requirements:
+
+- **Card** (user-owned): `subject_id`, required `front`, required `back`.
+- CRUD for cards on a subject.
+- Review session: show the front, flip to the back, the person marks hit or miss, then the next card. End screen shows how many cards were reviewed.
+- Persist each review (`card`, hit or miss, when) so a later scheduler has history.
+- No cloze, image occlusion, reverse-card generation, SM-2, FSRS, or Again/Hard/Good/Easy buttons in this item.
+
+Out of scope: shared decks, public sets, spaced-repetition intervals, AI card generation.
+
+Status: pending.
+
+## BL-029 — Study feedback and private result sharing
+
+After Study has stored hours, question attempts, exam scores, and card reviews, show private feedback and let the person share their own result.
+
+Requirements:
+
+- Per subject: hits, misses, and accuracy from auto-graded question attempts; self-scored exam hits, misses, and accuracy kept labeled as self-scored; hours this week against the optional goal; cards reviewed.
+- Dated history of exam scores and question-practice results. A single day is a weak progress signal; the history is the trend.
+- Optional weak-topic or miss list only after a minimum number of attempts. Retry of missed authored questions is allowed.
+- Export or print the person’s own result or study material. Default visibility stays private.
+- No feed, ranking, live group, public-by-default set, or comparison with other people.
+
+Out of scope: FSRS retention tables, streaks that reset to zero, XP, leagues, AI coaching, readiness labels that claim the person is exam-ready.
+
+Status: pending.
+
 ## Future (not scheduled)
 
 Ideas; do not implement until a backlog ID is opened:
@@ -495,9 +596,9 @@ Ideas; do not implement until a backlog ID is opened:
 - Subtasks / checklist items under a parent task.
 - Calendar views (day / week / month) on the web client driven by `due_at`.
 - Habit reminders / multiple times per day (reuse reminder channel from BL-006 when practical).
-- Notes domain separate from task description.
 - Attachments / links on a task.
 - Native mobile client consuming the same API.
 - Workout supersets, RPE, plate calculator, seeded video library.
 - Wellhub / TotalPass check-in integration; body-composition diary; wearable readiness.
 - CSV export/import for workout history; calendar block export for gym time only.
+- Study spaced repetition (SM-2 / FSRS), question marketplaces, auto-graded exams, AI-generated notes or cards, OCR, and public study feeds.
