@@ -25,7 +25,7 @@ function TargetNumber({
   onChange: (value: number | null) => void;
 }) {
   return (
-    <label className="flex w-[4.5rem] flex-col gap-0.5 text-[11px] text-slate-500">
+    <label className="flex min-w-[4.25rem] flex-1 flex-col gap-0.5 text-[11px] text-slate-500">
       {label}
       <InputNumber
         size="small"
@@ -70,7 +70,7 @@ export function RoutineDraftFields({ draft, onChange }: RoutineDraftFieldsProps)
         />
       ) : null}
       {draft.measure_kind === "weight_reps" ? (
-        <label className="flex w-[4.5rem] flex-col gap-0.5 text-[11px] text-slate-500">
+        <label className="flex min-w-[4.25rem] flex-1 flex-col gap-0.5 text-[11px] text-slate-500">
           kg
           <DecimalField
             size="small"
@@ -95,7 +95,7 @@ export function RoutineDraftFields({ draft, onChange }: RoutineDraftFieldsProps)
       {draft.measure_kind === "intensity_duration" ? (
         <>
           {usesDistance ? (
-            <label className="flex w-[4.5rem] flex-col gap-0.5 text-[11px] text-slate-500">
+            <label className="flex min-w-[4.25rem] flex-1 flex-col gap-0.5 text-[11px] text-slate-500">
               km
               <DecimalField
                 size="small"
@@ -121,7 +121,7 @@ export function RoutineDraftFields({ draft, onChange }: RoutineDraftFieldsProps)
             size="small"
             value={draft.target_intensity}
             ariaLabel={`Intensity for ${draft.name}`}
-            className="min-w-[8.5rem]"
+            className="min-w-[8.5rem] flex-1"
             onChange={(value) => patch({ target_intensity: value })}
           />
         </>

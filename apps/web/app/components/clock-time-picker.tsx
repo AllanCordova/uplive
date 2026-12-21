@@ -63,7 +63,7 @@ function ClockFace({
   }
 
   return (
-    <Flex vertical gap={12} align="center" className="w-72 p-1">
+    <Flex vertical gap={12} align="center" className="w-[min(17rem,calc(100vw-3rem))] p-1">
       <Flex gap={8} align="baseline" justify="center">
         <button
           type="button"
@@ -135,7 +135,7 @@ export function ClockTimePicker({ value, onChange }: ClockTimePickerProps) {
       trigger="click"
       open={open}
       onOpenChange={setOpen}
-      placement="bottomLeft"
+      placement="bottom"
       content={
         <Flex vertical gap={8}>
           <ClockFace

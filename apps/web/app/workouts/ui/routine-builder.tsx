@@ -120,7 +120,9 @@ export function RoutineBuilder({
       >
         <Card title={title} extra={cardExtra} className="h-full shadow-sm">
           <Steps
-            className="mb-6"
+            size="small"
+            responsive={false}
+            className="!mb-5"
             current={step}
             onChange={(next) => (next === 1 ? void goToActivities() : setStep(0))}
             items={[{ title: "Details" }, { title: "Activities" }]}
@@ -135,6 +137,7 @@ export function RoutineBuilder({
               saving={saving}
               canSave={drafts.length > 0}
               error={listError}
+              onNext={() => void goToActivities()}
               onBack={() => leave.requestLeave(leaveEditor)}
               onCoverChange={(file) => {
                 leave.touch();
@@ -157,16 +160,14 @@ export function RoutineBuilder({
               footer={
                 <>
                   {listError ? <Typography.Text type="danger">{listError}</Typography.Text> : null}
-                  <Flex justify="space-between" gap={8} wrap>
-                    <Flex gap={8}>
-                      <Button htmlType="button" disabled={saving} onClick={() => leave.requestLeave(leaveEditor)}>
+                  <Flex align="center" justify="space-between" gap={8}>
+                    <Flex gap={6}>
+                      <Button htmlType="button" onClick={() => setStep(0)}>Back</Button>
+                      <Button type="text" htmlType="button" disabled={saving} onClick={() => leave.requestLeave(leaveEditor)}>
                         Cancel
                       </Button>
-                      <Button htmlType="button" onClick={() => setStep(0)}>
-                        Back
-                      </Button>
                     </Flex>
-                    <Button type="primary" htmlType="submit" loading={saving}>
+                    <Button type="primary" htmlType="submit" loading={saving} className="flex-1 sm:flex-none">
                       {submitLabel}
                     </Button>
                   </Flex>

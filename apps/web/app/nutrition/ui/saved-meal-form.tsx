@@ -145,7 +145,7 @@ export function SavedMealForm({
             allowClear
             placeholder="Add a food from your library…"
             value={selectedFoodId}
-            className="flex-1"
+            className="min-w-0 flex-1"
             optionFilterProp="label"
             options={foods.map((food) => ({
               value: food.id,

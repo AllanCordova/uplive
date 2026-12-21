@@ -98,28 +98,28 @@ export function BodyWeightDrawer({
         </div>
 
         {latest ? (
-          <div className="grid grid-cols-3 gap-2.5 tabular-nums">
-            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-3">
+          <div className="grid grid-cols-3 gap-2 tabular-nums sm:gap-2.5">
+            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-2.5 sm:p-3">
               <Typography.Text type="secondary" className="!block !text-[11px]">
                 Latest scale
               </Typography.Text>
-              <Typography.Text strong className="!text-base !font-bold !text-[#0f172a]">
+              <Typography.Text strong className="!text-sm !font-bold !text-[#0f172a] sm:!text-base">
                 {latest.weight_kg.toFixed(1)} kg
               </Typography.Text>
             </div>
-            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-3">
+            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-2.5 sm:p-3">
               <Typography.Text type="secondary" className="!block !text-[11px]">
                 Smoothed trend
               </Typography.Text>
-              <Typography.Text strong className="!text-base !font-bold !text-[#8a6232]">
+              <Typography.Text strong className="!text-sm !font-bold !text-[#8a6232] sm:!text-base">
                 {(latest.trend_kg ?? latest.weight_kg).toFixed(1)} kg
               </Typography.Text>
             </div>
-            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-3">
+            <div className="rounded-xl border border-slate-900/[0.06] bg-white p-2.5 sm:p-3">
               <Typography.Text type="secondary" className="!block !text-[11px]">
                 Vs. trend
               </Typography.Text>
-              <Typography.Text strong className="!text-base !text-[#0f172a]">
+              <Typography.Text strong className="!text-sm !text-[#0f172a] sm:!text-base">
                 {(latest.delta_from_trend_kg ?? 0) >= 0 ? "+" : ""}
                 {(latest.delta_from_trend_kg ?? 0).toFixed(2)} kg
               </Typography.Text>

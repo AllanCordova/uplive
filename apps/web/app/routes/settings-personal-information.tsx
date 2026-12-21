@@ -1,10 +1,10 @@
-import { App, Flex, Typography } from "antd";
+import { App } from "antd";
 import { useState } from "react";
 import { useNavigate, useRevalidator } from "react-router";
 import type { Route } from "./+types/settings-personal-information";
 import { requireVerifiedUser } from "../auth/require-verified-user";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { personalInformationGateway } from "../settings/composition";
 import {
   personalInformationSchema,
@@ -72,12 +72,10 @@ export default function PersonalInformationRoute({ loaderData }: Route.Component
     <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
-        <Flex vertical gap={8} className="mb-5 md:mb-8">
-          <BackButton to="/settings" label="Back to settings" />
-          <Typography.Title level={2} className="!mb-0">
-            Personal information
-          </Typography.Title>
-        </Flex>
+        <PageHeader
+          back={{ to: "/settings", label: "Back to settings" }}
+          title="Personal information"
+        />
         <PersonalInformationForm
           key={`${loaderData.user.email}-${loaderData.body.weight_kg ?? "none"}`}
           user={loaderData.user}

@@ -26,15 +26,15 @@ function MacroBar({ label, consumed, target, color }: MacroBarProps) {
   const reached = target > 0 && consumed >= target;
 
   return (
-    <Flex vertical gap={4} className="min-w-[8rem] flex-1">
-      <Flex align="baseline" justify="space-between" gap={8}>
-        <Typography.Text strong className="!text-xs uppercase tracking-wide !text-[#64748b]">
+    <Flex vertical gap={4} className="min-w-0">
+      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+        <Typography.Text strong className="!text-[11px] uppercase tracking-wide !text-[#64748b] sm:!text-xs">
           {label}
         </Typography.Text>
         <Typography.Text className="!text-xs tabular-nums !text-[#0f172a]">
           <strong>{Math.round(consumed)}g</strong> / {Math.round(target)}g
         </Typography.Text>
-      </Flex>
+      </div>
       <Progress
         percent={pct}
         showInfo={false}
@@ -63,12 +63,12 @@ export function MacroSummaryCard({
 
   return (
     <Card className="shadow-sm">
-      <Flex align="center" justify="space-between" gap={16} wrap>
-        <Flex align="center" gap={20}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-5">
           <Progress
             type="circle"
             percent={calPct}
-            size={92}
+            size={84}
             strokeColor={reachedTarget ? "#16a34a" : "#8a6232"}
             format={() => (
               <div className="leading-tight tabular-nums">
@@ -77,7 +77,7 @@ export function MacroSummaryCard({
               </div>
             )}
           />
-          <Flex vertical gap={4}>
+          <Flex vertical gap={4} className="min-w-0 flex-1">
             <Typography.Text strong className="!text-base !text-[#0f172a]">
               {remaining >= 0
                 ? `${remaining} kcal remaining`
@@ -88,12 +88,17 @@ export function MacroSummaryCard({
               {includeWorkoutCalories ? ` · includes ${workoutKcal} estimated workout kcal` : ""}
             </Typography.Text>
           </Flex>
-        </Flex>
+        </div>
 
-        <Button icon={<SettingOutlined />} onClick={onEditGoal}>
-          Edit targets
+        <Button
+          icon={<SettingOutlined />}
+          aria-label="Edit targets"
+          className="shrink-0"
+          onClick={onEditGoal}
+        >
+          <span className="hidden sm:inline">Edit targets</span>
         </Button>
-      </Flex>
+      </div>
 
       <Flex align="center" justify="space-between" gap={12} className="!mt-4">
         <Typography.Text className="!text-sm">Add workout calories to today’s target?</Typography.Text>
@@ -105,7 +110,7 @@ export function MacroSummaryCard({
         />
       </Flex>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
         <MacroBar
           label="Protein"
           consumed={totals.protein_g}

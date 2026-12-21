@@ -23,8 +23,8 @@ export function RoutineBuilderExtra({ step, draftCount, onNext, onOpenList }: Ro
   }
   return (
     <span className="lg:hidden">
-      <Button icon={<UnorderedListOutlined />} htmlType="button" onClick={onOpenList}>
-        In this routine ({draftCount})
+      <Button size="small" icon={<UnorderedListOutlined />} htmlType="button" onClick={onOpenList}>
+        In routine ({draftCount})
       </Button>
     </span>
   );

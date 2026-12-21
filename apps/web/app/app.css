@@ -139,6 +139,7 @@ h3,
 
 @media (max-width: 767px) {
   .uplive-page {
+    overflow-x: clip;
     padding-bottom: calc(var(--mobile-tab-bar-height) + env(safe-area-inset-bottom) + 1rem);
   }
 
@@ -148,5 +149,37 @@ h3,
 
   .ant-card .ant-card-head {
     padding: 0 16px;
+  }
+
+  .ant-card .ant-card-head-wrapper {
+    gap: 8px;
+  }
+
+  .ant-card .ant-card-head-title {
+    min-width: 0;
+  }
+
+  .ant-card .ant-card-extra {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  .ant-drawer .ant-drawer-content-wrapper {
+    max-width: 100vw !important;
+  }
+
+  .ant-modal {
+    max-width: calc(100vw - 24px) !important;
+    margin-inline: auto;
+  }
+
+  .ant-modal .ant-modal-content {
+    padding: 16px !important;
+  }
+
+  .ant-modal .ant-modal-body {
+    max-height: calc(100dvh - 10rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

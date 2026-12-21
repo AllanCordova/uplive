@@ -21,7 +21,7 @@ export function RoutineDraftRow({ draft, onOpen, onChange, onRemove }: RoutineDr
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`px-0 py-1 ${isDragging ? "z-10 opacity-80" : ""}`}
+      className={`rounded-xl border border-[#e4d9c4] bg-[#f7f3ea]/70 p-3 ${isDragging ? "z-10 opacity-80 shadow-md" : ""}`}
     >
       <div className="mb-2 flex items-center gap-1">
         <button

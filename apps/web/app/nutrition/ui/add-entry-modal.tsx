@@ -67,11 +67,11 @@ export function AddEntryModal({
       footer={null}
       destroyOnHidden
       centered
-      width={620}
+      width="min(620px, calc(100vw - 24px))"
     >
       <Tabs
         activeKey={activeTab === "quick" ? "" : activeTab}
-        tabBarGutter={20}
+        tabBarGutter={12}
         onChange={(key) => setActiveTab(key as AddTab)}
         tabBarExtraContent={
           <Button
@@ -81,7 +81,8 @@ export function AddEntryModal({
             aria-label="Quick add"
             onClick={() => setActiveTab(activeTab === "quick" ? "catalog" : "quick")}
           >
-            Quick add
+            <span className="hidden sm:inline">Quick add</span>
+            <span className="sm:hidden">Quick</span>
           </Button>
         }
         items={[

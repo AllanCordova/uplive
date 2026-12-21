@@ -5,7 +5,7 @@ import { Link, redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/profile";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 
 export function meta() {
   return [{ title: "upLive — Profile" }];
@@ -56,32 +56,28 @@ export default function ProfileRoute({ loaderData }: Route.ComponentProps) {
     <div className="min-h-dvh uplive-page">
       <AppHeader user={user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
-        <Flex vertical gap={8} className="mb-5 md:mb-8">
-          <BackButton to="/" label="Back to home" />
-          <Typography.Title level={2} className="!mb-0">
-            Profile
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            Your account details and security settings.
-          </Typography.Paragraph>
-        </Flex>
+        <PageHeader
+          back={{ to: "/", label: "Back to home" }}
+          title="Profile"
+          subtitle="Your account details and security settings."
+        />
         <Card>
           <Flex vertical gap={24}>
             <Link to="/settings/personal-information">
               <Button type="primary">Edit personal information</Button>
             </Link>
             <Flex align="center" gap={12}>
-              <UserOutlined className="text-[rgba(0,0,0,0.45)]" />
-              <Flex vertical gap={0}>
+              <UserOutlined className="shrink-0 text-[rgba(0,0,0,0.45)]" />
+              <Flex vertical gap={0} className="min-w-0 flex-1">
                 <Typography.Text type="secondary">Name</Typography.Text>
-                <Typography.Text strong>{user.name}</Typography.Text>
+                <Typography.Text strong className="truncate">{user.name}</Typography.Text>
               </Flex>
             </Flex>
             <Flex align="center" gap={12}>
-              <MailOutlined className="text-[rgba(0,0,0,0.45)]" />
-              <Flex vertical gap={0}>
+              <MailOutlined className="shrink-0 text-[rgba(0,0,0,0.45)]" />
+              <Flex vertical gap={0} className="min-w-0 flex-1">
                 <Typography.Text type="secondary">Email</Typography.Text>
-                <Typography.Text strong>{user.email}</Typography.Text>
+                <Typography.Text strong className="break-all">{user.email}</Typography.Text>
               </Flex>
             </Flex>
             <Flex align="center" gap={12}>

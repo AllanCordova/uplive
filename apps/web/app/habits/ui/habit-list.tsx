@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { App, Button, Card, Empty, Flex, Segmented, Typography } from "antd";
 import { useMemo, useState } from "react";
+import { PageHeader } from "../../components/page-header";
 import type { HabitServices } from "../composition";
 import { localTodayIso, type Habit, type HabitInput, type Weekday } from "../domain/habit";
 import { HabitRow } from "./habit-row";
@@ -51,27 +52,26 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
   }
 
   return (
-    <Flex vertical gap={28}>
-      <Flex align="flex-start" justify="space-between" gap={16}>
-        <Flex vertical gap={8}>
-          <Typography.Title level={2} className="!mb-0">
-            Habits
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            {dueToday.length === 0
-              ? "No habits due today."
-              : `${doneToday.length} of ${dueToday.length} done today.`}
-          </Typography.Paragraph>
-        </Flex>
-        <Button
-          type="primary"
-          shape="circle"
-          size="large"
-          icon={<PlusOutlined />}
-          aria-label="Add habit"
-          href="/habits/new"
-        />
-      </Flex>
+    <Flex vertical gap={20}>
+      <PageHeader
+        className="!mb-0"
+        title="Habits"
+        subtitle={
+          dueToday.length === 0
+            ? "No habits due today."
+            : `${doneToday.length} of ${dueToday.length} done today.`
+        }
+        actions={
+          <Button
+            type="primary"
+            shape="circle"
+            size="large"
+            icon={<PlusOutlined />}
+            aria-label="Add habit"
+            href="/habits/new"
+          />
+        }
+      />
 
       <Card
         className="shadow-sm"
@@ -81,8 +81,11 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
             <Typography.Text type="secondary">{visible.length}</Typography.Text>
           </Flex>
         }
-        extra={
+      >
+        <div className="mb-4">
           <Segmented
+            block
+            className="sm:!w-auto"
             value={scope}
             onChange={(value) => setScope(value as "today" | "all")}
             options={[
@@ -90,8 +93,7 @@ export function HabitList({ initialHabits, services }: HabitListProps) {
               { label: `All · ${habits.length}`, value: "all" },
             ]}
           />
-        }
-      >
+        </div>
         {visible.length === 0 ? (
           <Empty description={scope === "today" ? "Nothing scheduled today." : "No habits yet."}>
             <Button type="primary" href="/habits/new">

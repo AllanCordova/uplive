@@ -76,4 +76,27 @@ describe("BackButton", () => {
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByText("Habit detail")).toBeInTheDocument();
   });
+
+  it("renders icon-only button in compact mode while preserving aria-label and navigation", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <AppProviders>
+        <MemoryRouter initialEntries={["/workouts/exercises/1"]}>
+          <Routes>
+            <Route path="/workouts/exercises" element={<div>Exercise library</div>} />
+            <Route
+              path="/workouts/exercises/:id"
+              element={<BackButton fallbackTo="/workouts/exercises" label="Back to library" compact />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </AppProviders>,
+    );
+
+    const button = screen.getByRole("button", { name: "Back to library" });
+    expect(button).toHaveTextContent("");
+    await user.click(button);
+    expect(screen.getByText("Exercise library")).toBeInTheDocument();
+  });
 });
