@@ -56,6 +56,16 @@ RSpec.describe "Teacher API", type: :request do
   end
 
   path "/teacher/users/{user_id}/routines" do
+    get "List a user's routines" do
+      tags "Teacher"
+      produces "application/json"
+      parameter name: :user_id, in: :path, type: :integer
+      response "200", "routines listed" do
+        let(:user_id) { student.id }
+        run_test!
+      end
+    end
+
     post "Create a routine for a user" do
       tags "Teacher"
       consumes "application/json"
@@ -102,6 +112,31 @@ RSpec.describe "Teacher API", type: :request do
             }
           }
         end
+        run_test!
+      end
+    end
+  end
+
+  path "/teacher/users/{user_id}/routines/{id}" do
+    get "Show a user's routine" do
+      tags "Teacher"
+      produces "application/json"
+      parameter name: :user_id, in: :path, type: :integer
+      parameter name: :id, in: :path, type: :integer
+      response "200", "routine found" do
+        let(:user_id) { student.id }
+        let(:id) { Routine.create!(user: student, name: "Push").id }
+        run_test!
+      end
+    end
+
+    delete "Delete a user's routine" do
+      tags "Teacher"
+      parameter name: :user_id, in: :path, type: :integer
+      parameter name: :id, in: :path, type: :integer
+      response "204", "routine deleted" do
+        let(:user_id) { student.id }
+        let(:id) { Routine.create!(user: student, name: "Push").id }
         run_test!
       end
     end

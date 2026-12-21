@@ -13,14 +13,35 @@ class TeacherRoutinesController < ApplicationController
     render json: { error: error.message }, status: :not_found
   end
 
-  def initialize(create_user_routine: ::TeacherComposition.create_user_routine)
+  def initialize(
+    create_user_routine: ::TeacherComposition.create_user_routine,
+    list_user_routines: ::TeacherComposition.list_user_routines,
+    show_user_routine: ::TeacherComposition.show_user_routine,
+    destroy_user_routine: ::TeacherComposition.destroy_user_routine
+  )
     @create_user_routine = create_user_routine
+    @list_user_routines = list_user_routines
+    @show_user_routine = show_user_routine
+    @destroy_user_routine = destroy_user_routine
     super()
+  end
+
+  def index
+    render json: @list_user_routines.call(params[:user_id])
+  end
+
+  def show
+    render json: @show_user_routine.call(user_id: params[:user_id], routine_id: params[:id])
   end
 
   def create
     routine = @create_user_routine.call(user_id: params[:user_id], **routine_attributes)
     render json: routine, status: :created
+  end
+
+  def destroy
+    @destroy_user_routine.call(user_id: params[:user_id], routine_id: params[:id])
+    head :no_content
   end
 
   private

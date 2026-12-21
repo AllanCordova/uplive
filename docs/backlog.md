@@ -590,17 +590,18 @@ Status: pending (issue [#63](https://github.com/AllanCordova/uplive/issues/63)).
 
 ## BL-030 — Teacher role and routine builder for another user
 
-Add a `teacher` role so a permitted person can list users and create a workout routine on a target account. Members keep creating only their own routines.
+Add a `teacher` role so a permitted person can list users, view and delete workouts on a target account, and create a workout routine there. Members keep creating only their own routines.
 
 Requirements:
 
 - `users.role` is `member` or `teacher`. `/me` returns `role`.
 - Grant `teacher` to `allanlegendes2017@gmail.com` (and the mistyped `gmai.com` address if that account exists).
-- `/teacher` lists users. Each row can open `/teacher/users/:userId/routines/new`.
+- `/teacher` lists users. Each row has a `...` button that opens a centered modal with Workouts, Build workout, and Access link. Workouts opens `/teacher/users/:userId/routines`. Build workout opens `/teacher/users/:userId/routines/new`.
+- The workouts page lists the routines registered on that account. The teacher can open a routine to view its exercises and delete it from the student's account.
 - The create page copies a prompt for an external LLM, accepts pasted JSON, shows a preview, then opens the existing routine builder for manual edits.
 - The pasted JSON may be one routine or a list of day routines, so a full week can be previewed and saved together. `schedule_days` accepts one weekday or a list.
 - JSON exercise names must match the target user's library. Unknown names stay visible in the preview and are not saved.
-- Saving writes the routine on the target user through `POST /teacher/users/:user_id/routines`.
+- Saving writes the routine on the target user through `POST /teacher/users/:user_id/routines`. Listing, viewing, and deleting use `GET /teacher/users/:user_id/routines`, `GET /teacher/users/:user_id/routines/:id`, and `DELETE /teacher/users/:user_id/routines/:id`.
 - Teacher screens and APIs require a verified teacher. The server rejects members with 403. Hiding the nav link is not enough.
 - The teacher user list can generate an access link. Opening `/access/:token` signs that browser in as the target user and keeps the login until sign-out.
 - Cover upload stays on the owner's own routine flow.

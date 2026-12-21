@@ -69,7 +69,7 @@ uplive/
 │   │   │   ├── domain/habits/   # Habit entities, ports, use cases
 │   │   │   ├── domain/workouts/ # Workout entities, ports, use cases
 │   │   │   ├── domain/objectives/ # Setup questionnaire plans and apply
-│   │   │   ├── domain/teacher/    # Teacher user list and routine create for another user
+│   │   │   ├── domain/teacher/    # Teacher user list and student routine view, create, and delete
 │   │   │   ├── infrastructure/auth/   # User/session repos + mailer adapter
 │   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
 │   │   │   ├── infrastructure/habits/ # ActiveRecord habit repository
@@ -93,7 +93,7 @@ uplive/
 │       │   ├── habits/          # Habits: domain, infrastructure, ui, composition
 │       │   ├── workouts/        # Workouts: domain, infrastructure, ui, composition
 │       │   ├── objectives/      # Post-login setup questionnaire
-│       │   ├── teacher/         # Teacher user list and routine builder
+│       │   ├── teacher/         # Teacher user list, student workouts, and routine builder
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       ├── .agents/skills/      # Web agent skills (Emil design + React Router)
 │       └── public/
@@ -227,9 +227,9 @@ Edit screens show a labeled Back or Cancel action. Leaving an edit with unsaved 
 ### Teacher (BL-030)
 
 - **Entity**: User `role` is `member` or `teacher`.
-- **Rules**: only a verified teacher can list users, read another user's exercises and habits, create a routine on that user, and generate an access link. Members receive 403. Routine exercises must belong to the target user. The create page copies an LLM prompt, previews pasted JSON, then reuses the routine builder for edits. The pasted JSON may be one routine or a list of day routines; `schedule_days` may be one weekday or a list. Opening `/access/:token` signs that browser in as the target user until sign-out.
-- **API**: `GET /teacher/users`, `GET /teacher/users/:id`, `GET /teacher/users/:id/exercises`, `GET /teacher/users/:id/habits`, `POST /teacher/users/:user_id/routines`, `POST /teacher/users/:id/access_link`, `POST /access_links/redeem`. Wired in `TeacherComposition`. `/me` includes `role`.
-- **Web**: `/teacher`, `/teacher/users/:userId/routines/new`, and `/access/:token`. The Teacher nav link appears only for teachers. The user list can generate an access link.
+- **Rules**: only a verified teacher can list users, read another user's exercises and habits, list, show, create, and delete routines on that user, and generate an access link. Members receive 403. A routine id that is not on the target user returns 404. Routine exercises must belong to the target user. The create page copies an LLM prompt, previews pasted JSON, then reuses the routine builder for edits. The pasted JSON may be one routine or a list of day routines; `schedule_days` may be one weekday or a list. Opening `/access/:token` signs that browser in as the target user until sign-out.
+- **API**: `GET /teacher/users`, `GET /teacher/users/:id`, `GET /teacher/users/:id/exercises`, `GET /teacher/users/:id/habits`, `GET /teacher/users/:user_id/routines`, `POST /teacher/users/:user_id/routines`, `GET /teacher/users/:user_id/routines/:id`, `DELETE /teacher/users/:user_id/routines/:id`, `POST /teacher/users/:id/access_link`, `POST /access_links/redeem`. Wired in `TeacherComposition`. `/me` includes `role`.
+- **Web**: `/teacher`, `/teacher/users/:userId/routines`, `/teacher/users/:userId/routines/:routineId`, `/teacher/users/:userId/routines/new`, and `/access/:token`. The Teacher nav link appears only for teachers. Each user row has a `...` button that opens a centered modal with Workouts, Build workout, and Access link.
 
 ## Boundaries
 

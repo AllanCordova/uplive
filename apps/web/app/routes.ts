@@ -27,5 +27,7 @@ export default [
   route("settings", "routes/settings.tsx"),
   route("settings/personal-information", "routes/settings-personal-information.tsx"),
   route("teacher", "routes/teacher.tsx"),
+  route("teacher/users/:userId/routines", "routes/teacher-user-routines.tsx"),
   route("teacher/users/:userId/routines/new", "routes/teacher-user-routine-new.tsx"),
+  route("teacher/users/:userId/routines/:routineId", "routes/teacher-user-routine.tsx"),
 ] satisfies RouteConfig;

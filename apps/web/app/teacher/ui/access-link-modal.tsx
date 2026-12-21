@@ -18,6 +18,7 @@ export function AccessLinkModal({ open, userName, url, onClose }: AccessLinkModa
       title={userName ? `Access link for ${userName}` : "Access link"}
       open={open}
       onCancel={onClose}
+      centered
       footer={[
         <Button key="copy" type="primary" onClick={() => void copyLink()} disabled={!url}>
           Copy link

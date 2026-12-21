@@ -1710,6 +1710,19 @@ paths:
         '200':
           description: habits listed
   "/teacher/users/{user_id}/routines":
+    get:
+      summary: List a user's routines
+      tags:
+      - Teacher
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: routines listed
     post:
       summary: Create a routine for a user
       tags:
@@ -1762,6 +1775,43 @@ paths:
                   - name
               required:
               - routine
+  "/teacher/users/{user_id}/routines/{id}":
+    get:
+      summary: Show a user's routine
+      tags:
+      - Teacher
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: routine found
+    delete:
+      summary: Delete a user's routine
+      tags:
+      - Teacher
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: routine deleted
   "/teacher/users/{id}/access_link":
     post:
       summary: Create an access link
