@@ -10,7 +10,9 @@ type RoutineDetailProps = {
   habits?: LinkedHabitOption[];
   busy: boolean;
   hasActive: boolean;
+  resumeSessionId: number | null;
   onStart: () => void;
+  onContinue: () => void;
   onEdit: () => void;
 };
 
@@ -20,7 +22,9 @@ export function RoutineDetail({
   habits = [],
   busy,
   hasActive,
+  resumeSessionId,
   onStart,
+  onContinue,
   onEdit,
 }: RoutineDetailProps) {
   const days = routine.repeats
@@ -61,10 +65,10 @@ export function RoutineDetail({
             <Button
               type="primary"
               className="flex-1 sm:flex-none"
-              disabled={busy || hasActive || routine.exercises.length === 0}
-              onClick={onStart}
+              disabled={busy || (!resumeSessionId && (hasActive || routine.exercises.length === 0))}
+              onClick={resumeSessionId ? onContinue : onStart}
             >
-              Start workout
+              {resumeSessionId ? "Continue workout" : "Start workout"}
             </Button>
           </div>
         </div>

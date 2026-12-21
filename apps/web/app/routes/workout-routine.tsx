@@ -7,6 +7,7 @@ import { AppHeader } from "../auth/ui/app-header";
 import { PageHeader } from "../components/page-header";
 import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
+import { inProgressSessionForRoutine } from "../workouts/domain/active-session";
 import { todayIso } from "../workouts/ui/routine-schedule";
 import { RoutineDetail } from "../workouts/ui/routine-detail";
 
@@ -51,6 +52,7 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const { routine } = loaderData;
+  const resume = inProgressSessionForRoutine(loaderData.sessions, routine.id);
   const hasActive = loaderData.sessions.some((session) => session.status === "in_progress");
 
   return (
@@ -67,8 +69,16 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
           habits={loaderData.habits}
           busy={busy}
           hasActive={hasActive}
+          resumeSessionId={resume?.id ?? null}
           onEdit={() => navigate(`/workouts/routines/${routine.id}/edit`)}
+          onContinue={() => {
+            if (resume) navigate(`/workouts/sessions/${resume.id}`);
+          }}
           onStart={async () => {
+            if (resume) {
+              navigate(`/workouts/sessions/${resume.id}`);
+              return;
+            }
             setBusy(true);
             try {
               const session = await workoutServices.startSession({
