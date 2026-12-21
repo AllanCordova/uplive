@@ -17,7 +17,8 @@ type RoutineBuilderProps = {
   routine?: Routine;
   title?: string;
   submitLabel?: string;
-  onCreateCustomExercise: (activityKind: ActivityKind) => void;
+  hideCover?: boolean;
+  onCreateCustomExercise?: (activityKind: ActivityKind) => void;
   onSubmit: (input: RoutineInput, cover: File | null) => Promise<void>;
   onOpenExercise: (exerciseId: number) => void;
   onLeave?: () => void;
@@ -29,6 +30,7 @@ export function RoutineBuilder({
   routine,
   title = "New routine",
   submitLabel = "Save routine",
+  hideCover = false,
   onCreateCustomExercise,
   onSubmit,
   onOpenExercise,
@@ -45,7 +47,7 @@ export function RoutineBuilder({
   const leave = useUnsavedChanges();
 
   function keepCoverOnDetails() {
-    if (!cover) return false;
+    if (hideCover || !cover) return false;
     const problem = coverFileError(cover);
     if (!problem) return false;
     setCoverError(problem);
@@ -129,6 +131,7 @@ export function RoutineBuilder({
           />
           <div hidden={step !== 0} className={step === 0 ? undefined : "hidden"}>
             <RoutineDetailsStep
+              hideCover={hideCover}
               coverUrl={routine?.cover_url}
               cover={cover}
               coverError={coverError}

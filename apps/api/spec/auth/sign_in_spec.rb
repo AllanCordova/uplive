@@ -6,7 +6,7 @@ RSpec.describe Auth::SignIn do
   it "returns a session for valid credentials" do
     users = instance_double(Auth::ActiveRecordUserRepository)
     sessions = instance_double(Auth::ActiveRecordSessionRepository)
-    user = Auth::UserEntity.new(id: 1, name: "Ada", email: "ada@example.com", email_verified: true)
+    user = Auth::UserEntity.new(id: 1, name: "Ada", email: "ada@example.com", email_verified: true, role: "member")
     allow(users).to receive(:authenticate).with(email: "ada@example.com", password: "password1").and_return(user)
     allow(sessions).to receive(:create).with(user_id: 1).and_return({ raw_token: "raw" })
 

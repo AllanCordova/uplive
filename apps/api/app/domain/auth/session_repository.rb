@@ -6,8 +6,16 @@ module Auth
       raise NotImplementedError, "#{self.class}#create"
     end
 
+    def create_persistent(user_id:)
+      raise NotImplementedError, "#{self.class}#create_persistent"
+    end
+
     def find_user_by_raw_token(raw_token)
       raise NotImplementedError, "#{self.class}#find_user_by_raw_token"
+    end
+
+    def persistent?(raw_token)
+      raise NotImplementedError, "#{self.class}#persistent?"
     end
 
     def delete_by_raw_token(raw_token)

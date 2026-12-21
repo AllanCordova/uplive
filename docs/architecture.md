@@ -69,6 +69,7 @@ uplive/
 │   │   │   ├── domain/habits/   # Habit entities, ports, use cases
 │   │   │   ├── domain/workouts/ # Workout entities, ports, use cases
 │   │   │   ├── domain/objectives/ # Setup questionnaire plans and apply
+│   │   │   ├── domain/teacher/    # Teacher user list and routine create for another user
 │   │   │   ├── infrastructure/auth/   # User/session repos + mailer adapter
 │   │   │   ├── infrastructure/tasks/  # ActiveRecord task repository
 │   │   │   ├── infrastructure/habits/ # ActiveRecord habit repository
@@ -92,6 +93,7 @@ uplive/
 │       │   ├── habits/          # Habits: domain, infrastructure, ui, composition
 │       │   ├── workouts/        # Workouts: domain, infrastructure, ui, composition
 │       │   ├── objectives/      # Post-login setup questionnaire
+│       │   ├── teacher/         # Teacher user list and routine builder
 │       │   └── theme/           # Ant Design ConfigProvider theme
 │       ├── .agents/skills/      # Web agent skills (Emil design + React Router)
 │       └── public/
@@ -101,7 +103,10 @@ uplive/
 │   └── testing.md
 ├── .github/
 │   └── workflows/
-│       └── ci.yml           # PR/main test pipeline
+│       └── ci.yml           # PR/main test pipeline and production deploy
+├── bin/
+│   └── deploy-prod.sh       # Rebuild and recreate the production stack
+├── docker-compose.prod.yml  # Production API, web, database, and tunnel
 └── README.md
 ```
 
@@ -147,14 +152,14 @@ Edit screens show a labeled Back or Cancel action. Leaving an edit with unsaved 
 - **Web UX**: complete checkbox, star, due/priority on the form, list filters, drag-and-drop reorder when sort is `position`, 25 tasks per page, Ant Design + Tailwind (see `agents/design.md`).
 - **Access**: requires an authenticated, email-verified session (see Auth).
 - **Product direction**: Life OS on web first — Tasks, Habits, Workouts, and Nutrition are separate concrete domains. Performance (energy balance, training evolution, life attributes) is specified in `docs/backlog.md` (BL-019–BL-022). The API is in place. The screens are not in the app. The same API is intended for a future mobile client.
-- **Web shell**: `/` is a home hub (greeting, week strip with planned-workout markers, today progress, today’s workout with routine covers plus Open/Start buttons, links to Schedule/Habits/Workouts). Desktop nav: Home · Schedule · Habits · Workouts · Nutrition. Mobile tab bar (`< md`): Home · Habits · Workouts · Nutrition · More. More opens Schedule, `/workouts/exercises`, `/workouts/history`, `/settings`, and Sign out. Settings is the only Account entry and already links to personal information and profile. Shared chrome lives in `PageHeader`, `ActionMenu`, `WeekdayPicker`, and `DailyNavSwitcher`. Tasks live at `/schedule`; habits at `/habits` and `/habits/new`; workouts at `/workouts`.
+- **Web shell**: `/` is a home hub (greeting, week strip with planned-workout markers, today progress, today’s workout with routine covers plus Open/Start buttons, links to Schedule/Habits/Workouts). Desktop nav: Home · Schedule · Habits · Workouts · Nutrition, plus Teacher when `role` is `teacher`. Mobile tab bar (`< md`): Home · Habits · Workouts · Nutrition · More. More opens Schedule, `/workouts/exercises`, `/workouts/history`, `/settings`, Teacher when permitted, and Sign out. Settings is the only Account entry and already links to personal information and profile. Shared chrome lives in `PageHeader`, `ActionMenu`, `WeekdayPicker`, and `DailyNavSwitcher`. Tasks live at `/schedule`; habits at `/habits` and `/habits/new`; workouts at `/workouts`; teacher tools at `/teacher`.
 
 ### Auth (BL-002)
 
 - **Entity**: User (`name`, `email`, password digest) and Session (hashed token, expiry).
 - **API**: `POST /sign_up`, `POST /sign_in`, `DELETE /sign_out`, `GET /me`, `PATCH /account`, `DELETE /account`, `POST /email_verification`, `POST /email_verification/resend`, `POST /password_reset`, `PATCH /password_reset`, `PATCH /password`. `PATCH /account` updates name and email. A new email clears verification and sends a new link.
 - **API layers**: auth controllers → use cases in `app/domain/auth/` → `UserRepository` / `SessionRepository` / `MailerPort` → ActiveRecord and Action Mailer adapters. Wired in `AuthComposition`.
-- **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`.
+- **Cookie**: opaque session token in httpOnly `SameSite` cookie; never exposed to JS. CORS uses credentials for `WEB_ORIGIN`. A teacher can create `/access/:token` for a user. Redeeming that link opens a persistent session cookie and a long-lived server session. Later authenticated requests renew that cookie, so the browser stays signed in until sign-out.
 - **Mail**: verification and reset links use `WEB_ORIGIN`. Development delivers them with letter_opener.
 - **Web layers**: `app/auth/` with `AuthGateway`, composition root, and UI routes; Axios sends cookies (`withCredentials`). `/settings` lists account sections. `/settings/personal-information` edits name, email, sex, age, height, today’s weight, and password. The header name opens personal information. A settings icon opens `/settings`.
 - **Backlog**: requirements in `docs/backlog.md` (BL-002), issue [#3](https://github.com/AllanCordova/uplive/issues/3).
@@ -219,6 +224,13 @@ Edit screens show a labeled Back or Cancel action. Leaving an edit with unsaved 
 - **API**: `GET/PATCH /objectives`, `POST /objectives/apply`. Wired in `ObjectiveComposition`.
 - **Web**: no route and no nav item. `ObjectivesGate` sits in `AppHeader`. Ant Design owns the modal and the button; Tailwind only places the button above the mobile tab bar.
 
+### Teacher (BL-030)
+
+- **Entity**: User `role` is `member` or `teacher`.
+- **Rules**: only a verified teacher can list users, read another user's exercises and habits, create a routine on that user, and generate an access link. Members receive 403. Routine exercises must belong to the target user. The create page copies an LLM prompt, previews pasted JSON, then reuses the routine builder for edits. The pasted JSON may be one routine or a list of day routines; `schedule_days` may be one weekday or a list. Opening `/access/:token` signs that browser in as the target user until sign-out.
+- **API**: `GET /teacher/users`, `GET /teacher/users/:id`, `GET /teacher/users/:id/exercises`, `GET /teacher/users/:id/habits`, `POST /teacher/users/:user_id/routines`, `POST /teacher/users/:id/access_link`, `POST /access_links/redeem`. Wired in `TeacherComposition`. `/me` includes `role`.
+- **Web**: `/teacher`, `/teacher/users/:userId/routines/new`, and `/access/:token`. The Teacher nav link appears only for teachers. The user list can generate an access link.
+
 ## Boundaries
 
 - **Web (`apps/web`)**: UI and client routing depend on abstract gateways; HTTP adapters live in infrastructure. Auth state is memory-only from `/me`; tokens stay in httpOnly cookies.
@@ -226,3 +238,4 @@ Edit screens show a labeled Back or Cancel action. Leaving an edit with unsaved 
 - **API docs**: OpenAPI spec served by rswag at `/api-docs` (`swagger/v1/swagger.yaml`). The YAML is generated from request specs that declare each system route, including Auth, Tasks, Habits, and Workouts.
 - **Docs (`docs`)**: product and architecture notes (backlog, architecture, testing).
 - **Coding rules**: `agents/coding-mode.md` (dependency inversion and clean code).
+- **Production**: `docker-compose.prod.yml` runs the API, web, PostgreSQL, and Cloudflare tunnel. `./bin/deploy-prod.sh` rebuilds from the current tree and keeps the production volume. CI deploys that stack after a same-repository pull request into `develop` passes tests.

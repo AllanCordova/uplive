@@ -30,14 +30,15 @@ const PRIMARY_TABS = [
   },
 ] as const;
 
-const MORE_PREFIXES = ["/schedule", "/profile", "/settings", "/change-password"];
+const MORE_PREFIXES = ["/schedule", "/profile", "/settings", "/change-password", "/teacher"];
 
 type MobileTabBarProps = {
   userName?: string;
+  isTeacher?: boolean;
   onSignOut?: () => void;
 };
 
-export function MobileTabBar({ userName, onSignOut }: MobileTabBarProps) {
+export function MobileTabBar({ userName, isTeacher = false, onSignOut }: MobileTabBarProps) {
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = moreOpen || MORE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
@@ -112,6 +113,7 @@ export function MobileTabBar({ userName, onSignOut }: MobileTabBarProps) {
         open={moreOpen}
         onClose={() => setMoreOpen(false)}
         userName={userName}
+        isTeacher={isTeacher}
         onSignOut={onSignOut}
       />
     </>

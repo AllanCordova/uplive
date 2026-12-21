@@ -25,7 +25,7 @@ upLive is a professional night journal: Ant Design controls on a warm parchment 
 5. **Human-clarity over raw inputs**:
    - Never expose opaque numeric scales (such as raw `1–10` intensity) when a color-coded selector with plain-language descriptions communicates what each level means.
 6. **Mobile layout**:
-   - Render a fixed night-sky bottom tab bar (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`) below `md` (`< 768px`), paired with a compact mobile top bar showing the brand mark. `More` opens Schedule, the exercise library, session history, Settings, and Sign out. Settings is the only Account link; it already opens personal information and profile. Desktop keeps Schedule in the header.
+   - Render a fixed night-sky bottom tab bar (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`) below `md` (`< 768px`), paired with a compact mobile top bar showing the brand mark. `More` opens Schedule, the exercise library, session history, Settings, Teacher when the signed-in user has that role, and Sign out. Settings is the only Account link; it already opens personal information and profile. Desktop keeps Schedule in the header and shows Teacher only for teachers.
    - Respect iOS safe areas (`viewport-fit=cover` + `env(safe-area-inset-bottom)`) and reserve bottom clearance via `--mobile-tab-bar-height` so page content and sticky action bars dock cleanly above the tab bar without overlapping.
    - Use `16px` mobile card padding and stack compact binary segmented controls vertically (`orientation="vertical"`) when paired inline with numeric fields or dropdowns on narrow viewports.
 

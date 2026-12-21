@@ -10,6 +10,10 @@ module Auth
       raise NotImplementedError, "#{self.class}#find_by_id"
     end
 
+    def list
+      raise NotImplementedError, "#{self.class}#list"
+    end
+
     def find_by_email(email)
       raise NotImplementedError, "#{self.class}#find_by_email"
     end

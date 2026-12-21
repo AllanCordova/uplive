@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronRight,
+  GraduationCap,
   History,
   LogOut,
   Settings,
@@ -14,6 +15,7 @@ type MobileMoreSheetProps = {
   open: boolean;
   onClose: () => void;
   userName?: string;
+  isTeacher?: boolean;
   onSignOut?: () => void;
 };
 
@@ -66,7 +68,23 @@ const GROUPS: ReadonlyArray<{ heading: string; items: readonly SheetLinkItem[] }
   },
 ];
 
-export function MobileMoreSheet({ open, onClose, userName, onSignOut }: MobileMoreSheetProps) {
+export function MobileMoreSheet({ open, onClose, userName, isTeacher = false, onSignOut }: MobileMoreSheetProps) {
+  const groups = isTeacher
+    ? [
+        ...GROUPS,
+        {
+          heading: "Teacher",
+          items: [
+            {
+              to: "/teacher",
+              title: "Teacher",
+              description: "Build workouts for other people",
+              Icon: GraduationCap,
+            },
+          ],
+        },
+      ]
+    : GROUPS;
   return (
     <Drawer
       title={userName ? `Menu · ${userName}` : "Menu"}
@@ -83,7 +101,7 @@ export function MobileMoreSheet({ open, onClose, userName, onSignOut }: MobileMo
       }}
     >
       <div className="flex flex-col gap-5">
-        {GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.heading} className="flex flex-col gap-2">
             <Typography.Text
               type="secondary"
