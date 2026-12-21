@@ -107,6 +107,7 @@ Commands and tools used to test and standardize code in upLive.
 - `app/workouts/domain/rest-timer.test.ts`: pure rest timer countdown, pause/resume, `±15s` adjustments, preset durations, and per-set previous formatting (including cardio distance and descriptive intensity labels).
 - `app/workouts/ui/session-logger.test.tsx`: read-only per-set previous hints with empty inputs, cardio distance + descriptive intensity logging, rest timer auto-start on set completion, and reload restoration from `localStorage`.
 - `app/workouts/ui/completed-today-card.test.tsx`: undo confirmation on completed workout sessions.
+- `app/workouts/domain/active-session.test.ts`: finding an in-progress session so the workouts list and routine page can resume it.
 - `app/workouts/infrastructure/exercise-burn-schema.test.ts`: today’s exercise kcal from the energy balance day, including a missing-weight day.
 - `app/components/paginator.test.tsx`: shared page range and next navigation.
 - `app/components/back-button.test.tsx`: back returns to the previous in-app route. A fixed `to` or `fallbackTo` is used only when that page was opened directly. The control shows its label.

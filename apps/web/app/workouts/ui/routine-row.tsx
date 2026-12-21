@@ -7,18 +7,22 @@ import type { Routine } from "../domain/workout";
 type RoutineRowProps = {
   routine: Routine;
   busy: boolean;
-  hasActive: boolean;
+  resumeSessionId: number | null;
+  startBlocked: boolean;
   onOpen: () => void;
   onStart: () => void;
+  onContinue: () => void;
   onDelete: () => void;
 };
 
 export function RoutineRow({
   routine,
   busy,
-  hasActive,
+  resumeSessionId,
+  startBlocked,
   onOpen,
   onStart,
+  onContinue,
   onDelete,
 }: RoutineRowProps) {
   const days = routine.repeats
@@ -77,10 +81,10 @@ export function RoutineRow({
         <Button
           type="primary"
           className="flex-1 sm:flex-none"
-          disabled={busy || hasActive || routine.exercises.length === 0}
-          onClick={onStart}
+          disabled={busy || (!resumeSessionId && (startBlocked || routine.exercises.length === 0))}
+          onClick={resumeSessionId ? onContinue : onStart}
         >
-          Start
+          {resumeSessionId ? "Continue" : "Start"}
         </Button>
         <Popconfirm title="Delete routine?" onConfirm={onDelete}>
           <Button danger className="hidden sm:inline-flex">

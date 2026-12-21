@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
+import { inProgressSession, inProgressSessionForRoutine } from "../domain/active-session";
 import type { ExerciseBurn } from "../domain/exercise-burn";
 import type { RestDay, Routine, WorkoutSession } from "../domain/workout";
 import { CompletedTodayCard } from "./completed-today-card";
@@ -38,11 +39,13 @@ export function WorkoutHome({
   const [busy, setBusy] = useState(false);
   const restToday = restDays.some((day) => day.occurred_on === todayIso());
 
-  const active = sessions.find((session) => session.status === "in_progress") ?? null;
+  const active = inProgressSession(sessions);
   const visibleRoutines = useMemo(() => {
-    if (scope === "all") return routines;
-    return routines.filter((routine) => scheduledToday(routine, weekday));
-  }, [routines, scope, weekday]);
+    const listed = scope === "all" ? routines : routines.filter((routine) => scheduledToday(routine, weekday));
+    if (!active?.routine_id || listed.some((routine) => routine.id === active.routine_id)) return listed;
+    const activeRoutine = routines.find((routine) => routine.id === active.routine_id);
+    return activeRoutine ? [activeRoutine, ...listed] : listed;
+  }, [active, routines, scope, weekday]);
 
   const completedToday = sessions.filter(
     (session) => session.status === "completed" && session.occurred_on === todayIso(),
@@ -70,14 +73,26 @@ export function WorkoutHome({
     }
   }
 
+  function openSession(sessionId: number) {
+    navigate(`/workouts/sessions/${sessionId}`);
+  }
+
   async function handleStart(routineId: number) {
+    const existing = inProgressSessionForRoutine(sessions, routineId);
+    if (existing) {
+      openSession(existing.id);
+      return;
+    }
+
     setBusy(true);
     try {
       const session = await services.startSession({
         routine_id: routineId,
         occurred_on: todayIso(),
       });
-      navigate(`/workouts/sessions/${session.id}`);
+      openSession(session.id);
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Could not start");
     } finally {
       setBusy(false);
     }
@@ -102,7 +117,7 @@ export function WorkoutHome({
         restToday={restToday}
         hasCompletedToday={completedToday.length > 0}
         busy={busy}
-        onContinue={(sessionId) => navigate(`/workouts/sessions/${sessionId}`)}
+        onContinue={openSession}
         onToggleRest={() => void setRest(!restToday)}
       />
 
@@ -139,17 +154,22 @@ export function WorkoutHome({
             </Empty>
           ) : (
             <Flex vertical gap={12}>
-              {visibleRoutines.map((routine) => (
-                <RoutineRow
-                  key={routine.id}
-                  routine={routine}
-                  busy={busy}
-                  hasActive={!!active || restToday}
-                  onOpen={() => navigate(`/workouts/routines/${routine.id}`)}
-                  onStart={() => handleStart(routine.id)}
-                  onDelete={() => services.deleteRoutine(routine.id).then(reload)}
-                />
-              ))}
+              {visibleRoutines.map((routine) => {
+                const resume = inProgressSessionForRoutine(sessions, routine.id);
+                return (
+                  <RoutineRow
+                    key={routine.id}
+                    routine={routine}
+                    busy={busy}
+                    resumeSessionId={resume?.id ?? null}
+                    startBlocked={Boolean(active) || restToday}
+                    onOpen={() => navigate(`/workouts/routines/${routine.id}`)}
+                    onStart={() => void handleStart(routine.id)}
+                    onContinue={() => resume && openSession(resume.id)}
+                    onDelete={() => services.deleteRoutine(routine.id).then(reload)}
+                  />
+                );
+              })}
             </Flex>
           )}
         </Card>
