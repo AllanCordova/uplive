@@ -111,4 +111,41 @@ describe("NutritionDiaryView", () => {
       );
     });
   });
+
+  it("exposes header, meal-slot, and entry actions via mobile ... overflow menus", async () => {
+    const user = userEvent.setup();
+    const services = makeDiaryServices();
+
+    renderWithRouter(
+      <NutritionDiaryView
+        initialDiary={initialDiary}
+        initialFoods={sampleFoods}
+        todayIso="2026-12-13"
+        services={services}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Nutrition actions" }));
+    const menuItems = await screen.findAllByRole("menuitem", { name: /Copy previous day/i });
+    await user.click(menuItems[0]);
+
+    await waitFor(() => {
+      expect(services.copyEntries).toHaveBeenCalledWith("2026-12-12", "2026-12-13", undefined);
+    });
+
+    await user.click(screen.getByRole("button", { name: "More actions for Breakfast" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Copy yesterday/i }));
+
+    await waitFor(() => {
+      expect(services.copyEntries).toHaveBeenCalledWith("2026-12-12", "2026-12-13", "breakfast");
+    });
+
+    await user.click(screen.getByRole("button", { name: "Actions for Grilled Chicken Breast" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Remove entry/i }));
+    await user.click(await screen.findByRole("button", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(services.deleteEntry).toHaveBeenCalledWith(10);
+    });
+  });
 });

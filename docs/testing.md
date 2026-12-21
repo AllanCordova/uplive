@@ -79,7 +79,9 @@ Commands and tools used to test and standardize code in upLive.
 - `app/tasks/domain/task-input-schema.test.ts`: Zod task input validation.
 - `app/tasks/ui/task-form.test.tsx`: form submit and Zod field errors.
 - `app/auth/domain/auth-schemas.test.ts`: sign-up/sign-in Zod rules.
-- `app/auth/ui/mobile-tab-bar.test.tsx`: 6-tab iOS mobile bottom navigation routes (including Nutrition) and active tab highlighting.
+- `app/auth/ui/mobile-tab-bar.test.tsx`: mobile bottom tabs (`Home`, `Habits`, `Workouts`, `Nutrition`, `More`), the More sheet links, and active tab highlighting.
+- `app/components/action-menu.test.tsx`: overflow menu actions and destructive confirm.
+- `app/components/weekday-picker.test.tsx`: weekday toggle order and pressed state.
 - `app/habits/domain/habit-input-schema.test.ts`: habit title and weekday schedule validation.
 - `app/habits/domain/habit-schedule.test.ts`: short schedule labels for every day, weekdays, and custom days.
 - `app/habits/domain/habit-templates.test.ts`: ready habit catalog is unique, validates, detects an already added title, and filters by title and category.

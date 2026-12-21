@@ -73,11 +73,13 @@ export function NutritionDiaryView({
           type="info"
           showIcon
           title={`Adaptive check-in ready: ${weights.suggestion.suggested_goal.calories_target} kcal/day suggested`}
-          description={weights.suggestion.reason}
-          action={
-            <Button size="small" type="primary" onClick={() => setWeightOpen(true)}>
-              Review check-in
-            </Button>
+          description={
+            <Flex vertical align="start" gap={8}>
+              <span>{weights.suggestion.reason}</span>
+              <Button size="small" type="primary" onClick={() => setWeightOpen(true)}>
+                Review check-in
+              </Button>
+            </Flex>
           }
         />
       ) : null}

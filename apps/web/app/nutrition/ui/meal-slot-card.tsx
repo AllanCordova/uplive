@@ -1,7 +1,8 @@
-import { BookOutlined, CopyOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Card, Flex, Popconfirm, Tooltip, Typography } from "antd";
+import { BookOutlined, CopyOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, Card, Flex, Tooltip, Typography } from "antd";
+import { ActionMenu, type ActionMenuItem } from "../../components/action-menu";
 import { MEAL_SLOT_LABELS, type MealEntry, type MealSlot } from "../domain/nutrition";
-import { FoodThumbnail } from "./food-thumbnail";
+import { MealEntryRow } from "./meal-entry-row";
 
 type MealSlotCardProps = {
   slot: MealSlot;
@@ -28,41 +29,75 @@ export function MealSlotCard({
   const slotProtein = Math.round(entries.reduce((sum, entry) => sum + entry.protein_g, 0));
   const label = MEAL_SLOT_LABELS[slot];
 
+  const mobileItems: ActionMenuItem[] = [
+    {
+      key: "copy",
+      label: "Copy yesterday",
+      icon: <CopyOutlined />,
+      disabled: busy,
+      onClick: () => onCopySlot(slot),
+    },
+    ...(entries.length > 0
+      ? [
+          {
+            key: "save-meal",
+            label: "Save meal",
+            icon: <BookOutlined />,
+            disabled: busy,
+            onClick: () => onSaveAsMeal(slot, entries),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <Card
       className="shadow-sm"
       title={
-        <Flex align="baseline" gap={10} wrap>
-          <span>{label}</span>
-          <Typography.Text type="secondary" className="!text-xs !font-normal tabular-nums">
+        <div className="flex min-w-0 flex-col gap-0.5 py-1 sm:flex-row sm:items-baseline sm:gap-2.5 sm:py-0">
+          <span className="truncate font-semibold">{label}</span>
+          <Typography.Text
+            type="secondary"
+            className="whitespace-nowrap !text-xs !font-normal tabular-nums"
+          >
             <strong className="font-bold text-[#0f172a]">{slotKcal} kcal</strong> · {slotProtein}g P
           </Typography.Text>
-        </Flex>
+        </div>
       }
       extra={
-        <Flex align="center" gap={6} wrap>
-          {entries.length > 0 ? (
-            <Button
+        <div className="flex items-center gap-1.5">
+          <div className="hidden items-center gap-1.5 sm:flex">
+            {entries.length > 0 ? (
+              <Button
+                size="small"
+                icon={<BookOutlined />}
+                disabled={busy}
+                aria-label={`Save ${label} as template`}
+                onClick={() => onSaveAsMeal(slot, entries)}
+              >
+                Save meal
+              </Button>
+            ) : null}
+            <Tooltip title={`Copy yesterday's ${label.toLowerCase()} into this day`}>
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                disabled={busy}
+                aria-label={`Copy yesterday's ${label}`}
+                onClick={() => onCopySlot(slot)}
+              >
+                Copy yesterday
+              </Button>
+            </Tooltip>
+          </div>
+          <div className="sm:hidden">
+            <ActionMenu
               size="small"
-              icon={<BookOutlined />}
               disabled={busy}
-              aria-label={`Save ${label} as template`}
-              onClick={() => onSaveAsMeal(slot, entries)}
-            >
-              Save meal
-            </Button>
-          ) : null}
-          <Tooltip title={`Copy yesterday's ${label.toLowerCase()} into this day`}>
-            <Button
-              size="small"
-              icon={<CopyOutlined />}
-              disabled={busy}
-              aria-label={`Copy yesterday's ${label}`}
-              onClick={() => onCopySlot(slot)}
-            >
-              Copy yesterday
-            </Button>
-          </Tooltip>
+              ariaLabel={`More actions for ${label}`}
+              items={mobileItems}
+            />
+          </div>
           <Button
             type="primary"
             size="small"
@@ -73,7 +108,7 @@ export function MealSlotCard({
           >
             Add
           </Button>
-        </Flex>
+        </div>
       }
     >
       {entries.length === 0 ? (
@@ -83,59 +118,13 @@ export function MealSlotCard({
       ) : (
         <Flex vertical gap={8}>
           {entries.map((entry) => (
-            <div
+            <MealEntryRow
               key={entry.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-900/[0.05] bg-[#f8fafc] px-3 py-2.5"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                {entry.image_url ? (
-                  <FoodThumbnail src={entry.image_url} alt={entry.name} size={40} />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <Typography.Text strong className="!block truncate !text-[#0f172a]">
-                    {entry.name}
-                  </Typography.Text>
-                  <Typography.Text type="secondary" className="!text-xs tabular-nums">
-                    {entry.quantity} {entry.unit} ·{" "}
-                    <strong className="font-bold text-[#0f172a]">
-                      {Math.round(entry.calories)} kcal
-                    </strong>{" "}
-                    · P {entry.protein_g}g · C {entry.carbs_g}g · F {entry.fat_g}g
-                  </Typography.Text>
-                </div>
-              </div>
-
-              <Flex align="center" gap={4} className="shrink-0">
-                <Button
-                  size="small"
-                  type="text"
-                  disabled={busy}
-                  icon={<EditOutlined />}
-                  iconPlacement="end"
-                  className="tabular-nums !font-medium !text-[#0f172a]"
-                  aria-label={`Edit portion of ${entry.name}`}
-                  onClick={() => onEditPortion(entry)}
-                >
-                  {entry.quantity} {entry.unit}
-                </Button>
-
-                <Popconfirm
-                  title="Remove this entry?"
-                  okText="Remove"
-                  okButtonProps={{ danger: true }}
-                  onConfirm={() => void onDelete(entry.id)}
-                >
-                  <Button
-                    type="text"
-                    size="small"
-                    danger
-                    disabled={busy}
-                    icon={<DeleteOutlined />}
-                    aria-label={`Remove ${entry.name}`}
-                  />
-                </Popconfirm>
-              </Flex>
-            </div>
+              entry={entry}
+              busy={busy}
+              onEditPortion={onEditPortion}
+              onDelete={onDelete}
+            />
           ))}
         </Flex>
       )}

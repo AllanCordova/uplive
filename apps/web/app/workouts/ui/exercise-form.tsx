@@ -1,4 +1,4 @@
-import { Alert, Button, Form, Input, Segmented, Select, Space, Switch } from "antd";
+import { Alert, Button, Flex, Form, Input, Segmented, Select, Switch } from "antd";
 import { useState } from "react";
 import { UnsavedChangesModal } from "../../components/unsaved-changes";
 import { useUnsavedChanges } from "../../components/use-unsaved-changes";
@@ -112,7 +112,10 @@ export function ExerciseForm({
       </Form.Item>
 
       <Form.Item label="Activity type" name="activity_kind">
-        <Segmented options={ACTIVITY_KIND_OPTIONS} />
+        <Segmented
+          className="w-full sm:w-auto [&_.ant-segmented-group]:grid [&_.ant-segmented-group]:grid-cols-3 sm:[&_.ant-segmented-group]:flex"
+          options={ACTIVITY_KIND_OPTIONS}
+        />
       </Form.Item>
 
       <div className="grid gap-x-4 md:grid-cols-2">
@@ -165,8 +168,8 @@ export function ExerciseForm({
 
       {formError ? <Alert className="mb-4" type="error" showIcon message={formError} /> : null}
 
-      <Space>
-        <Button type="primary" htmlType="submit" loading={pending}>
+      <Flex gap={8} className="pt-1">
+        <Button type="primary" htmlType="submit" loading={pending} className="flex-1 sm:flex-none">
           {submitLabel}
         </Button>
         {onCancel ? (
@@ -174,7 +177,7 @@ export function ExerciseForm({
             Cancel
           </Button>
         ) : null}
-      </Space>
+      </Flex>
       <UnsavedChangesModal
         open={leave.open}
         saving={pending}

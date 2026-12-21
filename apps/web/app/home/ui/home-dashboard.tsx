@@ -67,9 +67,9 @@ export function HomeDashboard({
   });
 
   return (
-    <Flex vertical gap={28}>
-      <Flex vertical gap={6}>
-        <Typography.Title level={2} className="!mb-0 !text-[1.75rem]">
+    <div className="flex flex-col gap-5 md:gap-7">
+      <Flex vertical gap={4}>
+        <Typography.Title level={2} className="!mb-0 !text-2xl sm:!text-[1.75rem]">
           {greetingForHour(now.getHours())}, {firstName(userName)}
         </Typography.Title>
         <Typography.Text type="secondary">{dateLabel}</Typography.Text>
@@ -77,16 +77,16 @@ export function HomeDashboard({
 
       <HomeWeekStrip now={now} weekday={weekday} plannedDays={plannedWeekdays(routines)} />
 
-      <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-5 shadow-xs">
-        <Flex align="center" gap={20}>
+      <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-4 py-4 shadow-xs sm:px-5 sm:py-5">
+        <Flex align="center" gap={16}>
           <Progress
             type="circle"
             percent={habitPct}
-            size={88}
+            size={84}
             strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#8a6232"}
             format={() => `${habitsDone.length}/${habitTotal || 0}`}
           />
-          <Flex vertical gap={4} className="min-w-0">
+          <Flex vertical gap={4} className="min-w-0 flex-1">
             <Typography.Text strong className="!text-base">
               {habitTotal === 0
                 ? "No habits due today"
@@ -116,7 +116,7 @@ export function HomeDashboard({
 
       <HomeNutritionCard diary={nutritionDiary} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <HomeHubLink
           to="/schedule"
           title="Schedule"
@@ -172,6 +172,6 @@ export function HomeDashboard({
           </Flex>
         </Flex>
       ) : null}
-    </Flex>
+    </div>
   );
 }

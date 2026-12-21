@@ -24,11 +24,11 @@ export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
 
       <Link
         to="/nutrition"
-        className="block rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 no-underline shadow-xs transition-colors hover:bg-[#f6efe2]/40"
+        className="block rounded-2xl border border-slate-900/[0.06] bg-white px-4 py-3.5 no-underline shadow-xs transition-colors hover:bg-[#f6efe2]/40 sm:px-5 sm:py-4"
       >
         <Flex vertical gap={12}>
           <Flex align="center" justify="space-between" gap={12} wrap>
-            <Flex align="center" gap={12} className="min-w-0">
+            <Flex align="center" gap={12} className="min-w-0 flex-1">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f6efe2] text-[#8a6232]">
                 <Utensils size={20} strokeWidth={1.9} aria-hidden />
               </div>
@@ -43,7 +43,7 @@ export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
                 </Typography.Text>
               </div>
             </Flex>
-            <Typography.Text type="secondary" className="!text-xs tabular-nums">
+            <Typography.Text type="secondary" className="shrink-0 !text-xs tabular-nums">
               {diary.entries.length} {diary.entries.length === 1 ? "item" : "items"} logged
             </Typography.Text>
           </Flex>
@@ -56,26 +56,26 @@ export function HomeNutritionCard({ diary }: HomeNutritionCardProps) {
             size={{ height: 8 }}
           />
 
-          <Flex align="center" justify="space-between" gap={12} wrap className="tabular-nums">
-            <Typography.Text type="secondary" className="!text-xs">
+          <div className="grid grid-cols-3 gap-2 tabular-nums">
+            <Typography.Text type="secondary" className="truncate !text-xs">
               Protein{" "}
               <strong className="text-[#0f172a]">
                 {Math.round(diary.totals.protein_g)}/{Math.round(diary.goal.protein_target_g)}g
               </strong>
             </Typography.Text>
-            <Typography.Text type="secondary" className="!text-xs">
+            <Typography.Text type="secondary" className="truncate text-center !text-xs">
               Carbs{" "}
               <strong className="text-[#0f172a]">
                 {Math.round(diary.totals.carbs_g)}/{Math.round(diary.goal.carbs_target_g)}g
               </strong>
             </Typography.Text>
-            <Typography.Text type="secondary" className="!text-xs">
+            <Typography.Text type="secondary" className="truncate text-right !text-xs">
               Fat{" "}
               <strong className="text-[#0f172a]">
                 {Math.round(diary.totals.fat_g)}/{Math.round(diary.goal.fat_target_g)}g
               </strong>
             </Typography.Text>
-          </Flex>
+          </div>
         </Flex>
       </Link>
     </Flex>

@@ -72,6 +72,13 @@ export function HabitTemplatePicker({
             ))}
           </div>
         )}
+        {selectedIds.length > 0 ? (
+          <div className="sticky bottom-[calc(var(--mobile-tab-bar-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 mt-4 md:hidden">
+            <Button type="primary" size="large" block loading={adding} onClick={onAdd}>
+              Add {selectedIds.length} habit{selectedIds.length === 1 ? "" : "s"}
+            </Button>
+          </div>
+        ) : null}
       </Card>
     </div>
   );

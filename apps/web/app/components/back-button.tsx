@@ -7,6 +7,8 @@ type BackButtonProps = {
   fallbackTo?: string;
   onClick?: () => void;
   label?: string;
+  compact?: boolean;
+  className?: string;
 };
 
 function hasInAppHistory(): boolean {
@@ -20,6 +22,8 @@ export function BackButton({
   fallbackTo,
   onClick,
   label = "Go back",
+  compact = false,
+  className,
 }: BackButtonProps) {
   const navigate = useNavigate();
 
@@ -40,15 +44,25 @@ export function BackButton({
     navigate(-1);
   }
 
+  const sizeClass = compact ? "!h-10 !w-10 !min-w-10 !px-0" : "!h-10 !px-2";
+  const classes = [
+    "self-start !text-[rgba(0,0,0,0.88)] hover:!bg-[rgba(0,0,0,0.04)] hover:!text-black",
+    sizeClass,
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <Button
       type="text"
+      shape={compact ? "circle" : undefined}
       aria-label={label}
-      icon={<ArrowLeftOutlined className="text-lg" />}
-      className="!h-10 !px-2 !text-[rgba(0,0,0,0.88)] hover:!bg-[rgba(0,0,0,0.04)] hover:!text-black"
+      icon={<ArrowLeftOutlined className={compact ? "text-base" : "text-lg"} />}
+      className={classes}
       onClick={handleBack}
     >
-      {label}
+      {compact ? null : label}
     </Button>
   );
 }

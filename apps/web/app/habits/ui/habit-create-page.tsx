@@ -1,8 +1,8 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { App, Button, Flex, Modal, Typography } from "antd";
+import { App, Button, Flex, Modal } from "antd";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { BackButton } from "../../components/back-button";
+import { PageHeader } from "../../components/page-header";
 import type { HabitServices } from "../composition";
 import type { HabitInput } from "../domain/habit";
 import {
@@ -58,29 +58,25 @@ export function HabitCreatePage({ existingTitles, services }: HabitCreatePagePro
   }
 
   return (
-    <Flex vertical gap={24}>
-      <Flex align="center" justify="space-between" gap={16} wrap>
-        <Flex align="center" gap={8}>
-          <BackButton to="/habits" label="Back to habits" />
-          <Flex vertical gap={2}>
-            <Typography.Title level={2} className="!mb-0">
-              New habit
-            </Typography.Title>
-            <Typography.Text type="secondary">
-              Select ready habits or create a custom one from scratch.
-            </Typography.Text>
-          </Flex>
-        </Flex>
-        <Button
-          type="primary"
-          size="large"
-          icon={<PlusOutlined />}
-          disabled={adding}
-          onClick={() => setCustomOpen(true)}
-        >
-          Create custom habit
-        </Button>
-      </Flex>
+    <Flex vertical gap={20}>
+      <PageHeader
+        className="!mb-0"
+        back={{ to: "/habits", label: "Back to habits" }}
+        title="New habit"
+        subtitle="Select ready habits or create a custom one from scratch."
+        actions={
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            aria-label="Create custom habit"
+            disabled={adding}
+            onClick={() => setCustomOpen(true)}
+          >
+            <span className="hidden sm:inline">Create custom habit</span>
+            <span className="sm:hidden">Custom</span>
+          </Button>
+        }
+      />
 
       <HabitTemplatePicker
         existingTitles={existingTitles}

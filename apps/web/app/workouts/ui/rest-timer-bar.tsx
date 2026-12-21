@@ -56,7 +56,7 @@ export function RestTimerBar({
 
   return (
     <div
-      className={`rounded-xl border px-4 py-3 ${
+      className={`rounded-xl border p-3 sm:px-4 ${
         finished
           ? "border-emerald-300 bg-emerald-50/80"
           : timer.status === "running"
@@ -78,7 +78,7 @@ export function RestTimerBar({
             </Typography.Text>
           </Flex>
 
-          <Flex align="center" gap={6} wrap>
+          <Flex align="center" gap={6} wrap className="gap-1.5">
             <Button
               size="small"
               icon={<MinusOutlined />}
@@ -149,7 +149,7 @@ export function RestTimerBar({
           />
         ) : null}
 
-        <Flex align="center" gap={6} wrap>
+        <Flex align="center" gap={6} wrap className="gap-1.5">
           <Typography.Text type="secondary" className="!text-xs">
             Default rest:
           </Typography.Text>

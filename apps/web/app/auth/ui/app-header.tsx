@@ -94,21 +94,21 @@ export function AppHeader({ user }: AppHeaderProps) {
                 backgroundColor: "rgba(198, 161, 90, 0.18)",
                 boxShadow: "inset 0 0 0 1px var(--gold-line)",
               } : undefined}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#b7b1a6] no-underline transition-colors hover:bg-white/5 hover:text-[#f4efe4]"
+              className="hidden h-9 w-9 items-center justify-center rounded-full text-[#b7b1a6] no-underline transition-colors hover:bg-white/5 hover:text-[#f4efe4] md:inline-flex"
             >
               <Settings size={18} aria-hidden />
             </Link>
             <Button
               type="link"
               onClick={confirmSignOut}
-              className="!px-1 !text-[#b7b1a6] hover:!text-[#f4efe4]"
+              className="!hidden !px-1 !text-[#b7b1a6] hover:!text-[#f4efe4] md:!inline-flex"
             >
               Sign out
             </Button>
           </div>
         </div>
       </header>
-      <MobileTabBar />
+      <MobileTabBar userName={user.name} onSignOut={confirmSignOut} />
       <ObjectivesGate onApplied={() => void revalidator.revalidate()} />
     </>
   );

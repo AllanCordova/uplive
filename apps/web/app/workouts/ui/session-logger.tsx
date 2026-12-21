@@ -168,8 +168,8 @@ export function SessionLogger({
 
       {error ? <Typography.Text type="danger">{error}</Typography.Text> : null}
       {inProgress ? (
-        <Flex gap={8} wrap>
-          <Button type="primary" size="large" disabled={busy} onClick={() => void finish()}>
+        <Flex gap={8}>
+          <Button type="primary" size="large" className="flex-1 sm:flex-none" disabled={busy} onClick={() => void finish()}>
             Finish
           </Button>
           <Popconfirm

@@ -1,10 +1,10 @@
-import { App, Flex, Spin, Typography } from "antd";
+import { App, Spin } from "antd";
 import { useState } from "react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-routine";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { habitServices } from "../habits/composition";
 import { workoutServices } from "../workouts/composition";
 import { todayIso } from "../workouts/ui/routine-schedule";
@@ -56,13 +56,11 @@ export default function WorkoutRoutineRoute({ loaderData }: Route.ComponentProps
   return (
     <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
-          <BackButton to="/workouts" label="Back to workouts" />
-          <Typography.Title level={2} className="!mb-0">
-            Routine
-          </Typography.Title>
-        </Flex>
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+        <PageHeader
+          back={{ to: "/workouts", label: "Back to workouts" }}
+          title="Routine"
+        />
         <RoutineDetail
           routine={routine}
           exercises={loaderData.exercises}

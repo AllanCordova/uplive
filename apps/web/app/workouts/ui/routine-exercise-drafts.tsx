@@ -1,5 +1,6 @@
-import { Flex } from "antd";
-import { useState, type ReactNode } from "react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Flex } from "antd";
+import { useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_INTENSITY } from "../domain/intensity-levels";
 import type { ActivityKind, Exercise, MeasureKind } from "../domain/workout";
 import { secondsFromMinutes } from "./duration-minutes";
@@ -40,6 +41,14 @@ export function RoutineExerciseDrafts({
   const measureKind: MeasureKind =
     picked?.measure_kind ?? (activityKind === "strength" ? "weight_reps" : "intensity_duration");
   const supportsDistance = picked ? picked.supports_distance : activityKind === "cardio";
+
+  const addedCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const draft of drafts) {
+      counts.set(draft.exercise_id, (counts.get(draft.exercise_id) ?? 0) + 1);
+    }
+    return counts;
+  }, [drafts]);
 
   function changeKind(next: ActivityKind) {
     setActivityKind(next);
@@ -91,12 +100,24 @@ export function RoutineExerciseDrafts({
         exercises={exercises}
         selectedId={picked?.id}
         activityKind={activityKind}
+        addedCounts={addedCounts}
+        toolbarAction={
+          <Button
+            icon={<PlusOutlined />}
+            htmlType="button"
+            aria-label="Create custom exercise"
+            onClick={() => onCreateCustomExercise(activityKind)}
+          >
+            <span className="hidden sm:inline">Create custom exercise</span>
+            <span className="sm:hidden">Custom</span>
+          </Button>
+        }
         onActivityKindChange={changeKind}
         onSelect={selectExercise}
         onOpen={onOpenExercise}
       />
-      <div className="sticky bottom-[calc(var(--mobile-tab-bar-height)+env(safe-area-inset-bottom))] z-20 -mx-2 mt-3 border-t border-slate-200/70 bg-white px-2 py-3 md:bottom-0 lg:mx-0 lg:px-0">
-        <div className="mb-3">
+      <div className="sticky bottom-[calc(var(--mobile-tab-bar-height)+env(safe-area-inset-bottom))] z-20 -mx-4 mt-3 border-t border-[#8a6232]/20 bg-[#f7f3ea]/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(28,25,21,0.08)] backdrop-blur-md md:bottom-0 md:mx-0 md:rounded-xl md:border md:px-3 md:py-3">
+        <div className={picked ? "mb-3" : "hidden md:block md:mb-3"}>
           <RoutineAddBar
             picked={picked}
             measureKind={measureKind}
@@ -118,7 +139,7 @@ export function RoutineExerciseDrafts({
             onDistanceKm={setDistanceKm}
             onIntensity={setIntensity}
             onAdd={addDraft}
-            onCreateCustomExercise={() => onCreateCustomExercise(activityKind)}
+            onClear={() => setPicked(undefined)}
           />
         </div>
         <Flex vertical gap={8}>

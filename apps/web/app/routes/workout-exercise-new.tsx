@@ -1,9 +1,9 @@
-import { App, Card, Flex, Spin, Typography } from "antd";
+import { App, Card, Spin } from "antd";
 import { redirect, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/workout-exercise-new";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { workoutServices } from "../workouts/composition";
 import { ACTIVITY_KINDS, type ActivityKind } from "../workouts/domain/workout";
 import { ExerciseForm } from "../workouts/ui/exercise-form";
@@ -53,16 +53,12 @@ export default function WorkoutExerciseNewRoute({ loaderData }: Route.ComponentP
   return (
     <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
-          <BackButton to={returnTo ?? undefined} fallbackTo="/workouts/exercises" label="Back" />
-          <Typography.Title level={2} className="!mb-0">
-            New custom exercise
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            Add a custom exercise with its type, tracking format, muscle group, and notes.
-          </Typography.Paragraph>
-        </Flex>
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+        <PageHeader
+          back={{ to: returnTo ?? undefined, fallbackTo: "/workouts/exercises", label: "Back" }}
+          title="New custom exercise"
+          subtitle="Add a custom exercise with its type, tracking format, muscle group, and notes."
+        />
         <Card className="shadow-sm">
           <ExerciseForm
             initialActivityKind={initialActivityKind}

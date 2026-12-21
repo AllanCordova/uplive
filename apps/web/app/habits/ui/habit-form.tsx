@@ -1,11 +1,12 @@
-import { Alert, Button, Checkbox, Form, Input, InputNumber, Select, Space, Typography } from "antd";
+import { Alert, Button, Form, Input, InputNumber, Select, Space, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { UnsavedChangesModal } from "../../components/unsaved-changes";
 import { useUnsavedChanges } from "../../components/use-unsaved-changes";
+import { WeekdayPicker } from "../../components/weekday-picker";
 import { TaskColorPicker } from "../../tasks/ui/task-color-picker";
 import { habitInputSchema } from "../domain/habit-input-schema";
 import type { HabitCategory, HabitColor, HabitInput, Weekday } from "../domain/habit";
-import { HABIT_CATEGORIES, HABIT_CATEGORY_LABELS, WEEKDAY_LABELS, WEEKDAYS } from "../domain/habit";
+import { HABIT_CATEGORIES, HABIT_CATEGORY_LABELS } from "../domain/habit";
 
 type FormValues = {
   title: string;
@@ -100,9 +101,7 @@ export function HabitForm({ initial, submitLabel, onSubmit, onCancel, onBindLeav
         validateStatus={daysError ? "error" : undefined}
         help={daysError ?? "Choose the days this habit repeats."}
       >
-        <Checkbox.Group
-          options={WEEKDAYS.map((day) => ({ label: WEEKDAY_LABELS[day], value: day }))}
-        />
+        <WeekdayPicker />
       </Form.Item>
       <Form.Item label="Times per day" name="target_per_day">
         <InputNumber min={1} max={50} className="w-full" size="large" />

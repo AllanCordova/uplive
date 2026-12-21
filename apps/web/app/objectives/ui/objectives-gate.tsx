@@ -51,7 +51,7 @@ export function ObjectivesGate({ gateway = objectiveGateway, onApplied }: Object
       {profile.status === "dismissed" && !open ? (
         <Button
           type="primary"
-          className="!fixed !right-4 !bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] !z-50 md:!right-8 md:!bottom-6"
+          className="!fixed !right-4 !bottom-[calc(var(--mobile-tab-bar-height)+env(safe-area-inset-bottom)+0.75rem)] !z-50 md:!right-8 md:!bottom-6"
           onClick={() => setOpen(true)}
         >
           Set your goals
@@ -72,7 +72,7 @@ export function ObjectivesGate({ gateway = objectiveGateway, onApplied }: Object
         styles={{
           container: { padding: "2rem 1.75rem 1.5rem" },
           header: { marginBottom: 12 },
-          body: { maxHeight: "70vh", overflowY: "auto" },
+          body: { maxHeight: "70dvh", overflowY: "auto" },
         }}
       >
         <ObjectivesWizard

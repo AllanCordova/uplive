@@ -71,7 +71,7 @@ export function AdaptiveCheckinCard({ suggestion, onUpdateGoal }: AdaptiveChecki
             onChange={(value) => void saveDirection(value as GoalDirection, rate || 0.5)}
           />
           {direction !== "maintain" ? (
-            <Flex align="center" gap={4}>
+            <Flex align="center" gap={4} wrap>
               {WEEKLY_RATE_OPTIONS.map((option) => (
                 <Button
                   key={option}

@@ -1,11 +1,11 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { App, Button, Flex, Spin, Typography } from "antd";
+import { App, Button, Spin } from "antd";
 import { useState } from "react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-exercises";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { workoutServices } from "../workouts/composition";
 import type { Exercise } from "../workouts/domain/workout";
 import { ExerciseLibrary } from "../workouts/ui/exercise-library";
@@ -52,27 +52,23 @@ export default function WorkoutExercisesRoute({ loaderData }: Route.ComponentPro
   return (
     <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-6xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
-          <BackButton to="/workouts" label="Back to workouts" />
-          <Flex align="start" justify="space-between" gap={16} wrap>
-            <div>
-              <Typography.Title level={2} className="!mb-1">
-                Exercise library
-              </Typography.Title>
-              <Typography.Paragraph type="secondary" className="!mb-0">
-                Search, filter by muscle group, and open a movement to see the demo.
-              </Typography.Paragraph>
-            </div>
+      <main className="mx-auto w-full max-w-6xl px-4 py-5 md:py-10">
+        <PageHeader
+          back={{ to: "/workouts", label: "Back to workouts" }}
+          title="Exercise library"
+          subtitle="Search, filter by muscle group, and open a movement to see the demo."
+          actions={
             <Button
               type="primary"
               icon={<PlusOutlined />}
+              aria-label="Create custom exercise"
               onClick={() => navigate("/workouts/exercises/new?returnTo=/workouts/exercises")}
             >
-              Create custom exercise
+              <span className="hidden sm:inline">Create custom exercise</span>
+              <span className="sm:hidden">New</span>
             </Button>
-          </Flex>
-        </Flex>
+          }
+        />
         <ExerciseLibrary
           exercises={exercises}
           onOpen={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}

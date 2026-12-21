@@ -48,25 +48,29 @@ export function PersonalInformationForm({ user, body, pending, error, onSave, on
         <Form.Item label="Email" name="email" extra="A new email has to be verified again.">
           <Input autoComplete="email" />
         </Form.Item>
-        <Form.Item label="Sex" name="sex">
-          <Select
-            allowClear
-            placeholder="Sex"
-            options={[
-              { value: "female", label: "Female" },
-              { value: "male", label: "Male" },
-            ]}
-          />
-        </Form.Item>
-        <Form.Item label="Age" name="age_years">
-          <InputNumber min={13} max={100} className="!w-full" addonAfter="years" />
-        </Form.Item>
-        <Form.Item label="Height" name="height_cm">
-          <InputNumber min={120} max={230} className="!w-full" addonAfter="cm" />
-        </Form.Item>
-        <Form.Item label="Weight" name="weight_kg" extra="Saved as today's weight. Leave blank to keep the log as it is.">
-          <InputNumber min={21} max={400} step={0.1} className="!w-full" addonAfter="kg" />
-        </Form.Item>
+        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+          <Form.Item label="Sex" name="sex">
+            <Select
+              allowClear
+              placeholder="Sex"
+              options={[
+                { value: "female", label: "Female" },
+                { value: "male", label: "Male" },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item label="Age" name="age_years">
+            <InputNumber min={13} max={100} className="!w-full" addonAfter="years" />
+          </Form.Item>
+        </div>
+        <div className="grid grid-cols-2 gap-x-3">
+          <Form.Item label="Height" name="height_cm">
+            <InputNumber min={120} max={230} className="!w-full" addonAfter="cm" />
+          </Form.Item>
+          <Form.Item label="Weight" name="weight_kg" extra="Saved as today's weight. Leave blank to keep the log as it is.">
+            <InputNumber min={21} max={400} step={0.1} className="!w-full" addonAfter="kg" />
+          </Form.Item>
+        </div>
         <Typography.Title level={4} className="!mt-2">
           Password
         </Typography.Title>
