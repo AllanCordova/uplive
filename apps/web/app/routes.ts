@@ -16,6 +16,7 @@ export default [
   route("workouts/routines/:routineId/edit", "routes/workout-routine-edit.tsx"),
   route("workouts/sessions/:sessionId", "routes/workout-session.tsx"),
   route("nutrition", "routes/nutrition.tsx"),
+  route("access/:token", "routes/access.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
   route("sign-up", "routes/sign-up.tsx"),
   route("verify-email", "routes/verify-email.tsx"),
@@ -25,4 +26,6 @@ export default [
   route("profile", "routes/profile.tsx"),
   route("settings", "routes/settings.tsx"),
   route("settings/personal-information", "routes/settings-personal-information.tsx"),
+  route("teacher", "routes/teacher.tsx"),
+  route("teacher/users/:userId/routines/new", "routes/teacher-user-routine-new.tsx"),
 ] satisfies RouteConfig;

@@ -8,12 +8,38 @@ USER_SCHEMA = {
     id: { type: :integer },
     name: { type: :string },
     email: { type: :string },
-    email_verified: { type: :boolean }
+    email_verified: { type: :boolean },
+    role: { type: :string, enum: %w[member teacher] }
   },
-  required: %w[id name email email_verified]
+  required: %w[id name email email_verified role]
 }.freeze
 
 RSpec.describe "Auth API", type: :request do
+  path "/access_links/redeem" do
+    post "Redeem an access link" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :payload, in: :body, schema: {
+        type: :object,
+        properties: { token: { type: :string } },
+        required: %w[token]
+      }
+      response "200", "session created" do
+        let(:payload) do
+          teacher = create_user!(email: "teacher-link@example.com").tap { |user| user.update!(role: "teacher") }
+          student = create_user!(email: "student-link@example.com", name: "Student")
+          sign_in_user!(teacher)
+          post "/teacher/users/#{student.id}/access_link"
+          token = JSON.parse(response.body)["url"].split("/").last
+          delete "/sign_out"
+          { token: }
+        end
+        run_test!
+      end
+    end
+  end
+
   path "/sign_up" do
     post "Sign up" do
       tags "Auth"

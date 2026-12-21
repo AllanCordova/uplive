@@ -21,6 +21,10 @@ module Auth
       record && to_entity(record)
     end
 
+    def list
+      User.order(:name, :id).map { |record| to_entity(record) }
+    end
+
     def find_by_email(email)
       record = User.find_by(email: email.to_s.strip.downcase)
       record && to_entity(record)
@@ -120,7 +124,8 @@ module Auth
         id: record.id,
         name: record.name,
         email: record.email,
-        email_verified: record.email_verified?
+        email_verified: record.email_verified?,
+        role: record.role
       )
     end
   end

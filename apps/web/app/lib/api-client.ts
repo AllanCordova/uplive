@@ -15,7 +15,7 @@ api.interceptors.response.use(
     const status = error.response?.status;
     if (status === 401 && typeof window !== "undefined") {
       const path = window.location.pathname;
-      if (!path.startsWith("/sign-in") && !path.startsWith("/sign-up")) {
+      if (!path.startsWith("/sign-in") && !path.startsWith("/sign-up") && !path.startsWith("/access/")) {
         window.location.assign("/sign-in");
       }
     }

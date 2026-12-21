@@ -588,6 +588,27 @@ Out of scope: FSRS retention tables, streaks that reset to zero, XP, leagues, AI
 
 Status: pending (issue [#63](https://github.com/AllanCordova/uplive/issues/63)).
 
+## BL-030 — Teacher role and routine builder for another user
+
+Add a `teacher` role so a permitted person can list users and create a workout routine on a target account. Members keep creating only their own routines.
+
+Requirements:
+
+- `users.role` is `member` or `teacher`. `/me` returns `role`.
+- Grant `teacher` to `allanlegendes2017@gmail.com` (and the mistyped `gmai.com` address if that account exists).
+- `/teacher` lists users. Each row can open `/teacher/users/:userId/routines/new`.
+- The create page copies a prompt for an external LLM, accepts pasted JSON, shows a preview, then opens the existing routine builder for manual edits.
+- The pasted JSON may be one routine or a list of day routines, so a full week can be previewed and saved together. `schedule_days` accepts one weekday or a list.
+- JSON exercise names must match the target user's library. Unknown names stay visible in the preview and are not saved.
+- Saving writes the routine on the target user through `POST /teacher/users/:user_id/routines`.
+- Teacher screens and APIs require a verified teacher. The server rejects members with 403. Hiding the nav link is not enough.
+- The teacher user list can generate an access link. Opening `/access/:token` signs that browser in as the target user and keeps the login until sign-out.
+- Cover upload stays on the owner's own routine flow.
+
+Out of scope: teacher editing another person's sessions, habits, or nutrition; in-app LLM calls; assigning the teacher role from the UI.
+
+Status: in progress (issue [#64](https://github.com/AllanCordova/uplive/issues/64)).
+
 ## Future (not scheduled)
 
 Ideas; do not implement until a backlog ID is opened:

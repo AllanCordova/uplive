@@ -1,9 +1,17 @@
+export const USER_ROLES = ["member", "teacher"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 export type User = {
   id: number;
   name: string;
   email: string;
   email_verified: boolean;
+  role: UserRole;
 };
+
+export function isTeacher(user: User) {
+  return user.role === "teacher";
+}
 
 export type SignUpInput = {
   name: string;

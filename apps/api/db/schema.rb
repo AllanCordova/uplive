@@ -10,9 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "access_links", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_access_links_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_access_links_on_user_id", unique: true
+  end
 
   create_table "body_weight_logs", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -341,7 +350,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
     t.datetime "password_reset_sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "role", default: "member", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["role"], name: "index_users_on_role"
   end
 
   create_table "vitality_habit_links", force: :cascade do |t|
@@ -382,6 +393,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
     t.index ["user_id"], name: "index_workout_sessions_on_user_id"
   end
 
+  add_foreign_key "access_links", "users"
   add_foreign_key "body_weight_logs", "users"
   add_foreign_key "exercises", "users"
   add_foreign_key "foods", "users"

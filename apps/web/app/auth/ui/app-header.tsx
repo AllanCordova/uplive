@@ -3,7 +3,7 @@ import { App, Avatar, Button, Typography } from "antd";
 import { Settings } from "lucide-react";
 import { Link, useLocation, useNavigate, useRevalidator } from "react-router";
 import { UpliveLogo } from "../../components/uplive-logo";
-import type { User } from "../domain/user";
+import { isTeacher, type User } from "../domain/user";
 import { authGateway } from "../composition";
 import { ObjectivesGate } from "../../objectives/ui/objectives-gate";
 import { MobileTabBar } from "./mobile-tab-bar";
@@ -15,6 +15,12 @@ const NAV_ITEMS = [
   { to: "/workouts", label: "Workouts", match: (path: string) => path.startsWith("/workouts") },
   { to: "/nutrition", label: "Nutrition", match: (path: string) => path.startsWith("/nutrition") },
 ] as const;
+
+const TEACHER_NAV = {
+  to: "/teacher",
+  label: "Teacher",
+  match: (path: string) => path.startsWith("/teacher"),
+} as const;
 
 type AppHeaderProps = {
   user: User;
@@ -51,7 +57,7 @@ export function AppHeader({ user }: AppHeaderProps) {
               <UpliveLogo size={28} showWordmark={false} tone="night" />
             </Link>
             <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-              {NAV_ITEMS.map((item) => {
+              {(isTeacher(user) ? [...NAV_ITEMS, TEACHER_NAV] : NAV_ITEMS).map((item) => {
                 const active = item.match(location.pathname);
                 return (
                   <Link
@@ -108,7 +114,7 @@ export function AppHeader({ user }: AppHeaderProps) {
           </div>
         </div>
       </header>
-      <MobileTabBar userName={user.name} onSignOut={confirmSignOut} />
+      <MobileTabBar userName={user.name} isTeacher={isTeacher(user)} onSignOut={confirmSignOut} />
       <ObjectivesGate onApplied={() => void revalidator.revalidate()} />
     </>
   );

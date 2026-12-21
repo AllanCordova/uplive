@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
 
   has_many :sessions, dependent: :destroy
+  has_one :access_link, dependent: :destroy
   has_many :tasks, dependent: :destroy
   has_many :habits, dependent: :destroy
   has_many :workout_sessions, dependent: :destroy
@@ -21,14 +22,21 @@ class User < ApplicationRecord
 
   after_create :open_objective_profile
 
+  ROLES = %w[member teacher].freeze
+
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true
+  validates :role, inclusion: { in: ROLES }
   validates :password, length: { minimum: 8 }, if: -> { password.present? }
 
   def email_verified?
     email_verified_at.present?
+  end
+
+  def teacher?
+    role == "teacher"
   end
 
   private

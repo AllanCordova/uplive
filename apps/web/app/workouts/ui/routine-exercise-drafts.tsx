@@ -14,7 +14,7 @@ type RoutineExerciseDraftsProps = {
   exercises: Exercise[];
   drafts: ExerciseDraft[];
   footer: ReactNode;
-  onCreateCustomExercise: (activityKind: ActivityKind) => void;
+  onCreateCustomExercise?: (activityKind: ActivityKind) => void;
   onChange: (drafts: ExerciseDraft[]) => void;
   onOpenExercise: (exerciseId: number) => void;
 };
@@ -102,15 +102,17 @@ export function RoutineExerciseDrafts({
         activityKind={activityKind}
         addedCounts={addedCounts}
         toolbarAction={
-          <Button
-            icon={<PlusOutlined />}
-            htmlType="button"
-            aria-label="Create custom exercise"
-            onClick={() => onCreateCustomExercise(activityKind)}
-          >
-            <span className="hidden sm:inline">Create custom exercise</span>
-            <span className="sm:hidden">Custom</span>
-          </Button>
+          onCreateCustomExercise ? (
+            <Button
+              icon={<PlusOutlined />}
+              htmlType="button"
+              aria-label="Create custom exercise"
+              onClick={() => onCreateCustomExercise(activityKind)}
+            >
+              <span className="hidden sm:inline">Create custom exercise</span>
+              <span className="sm:hidden">Custom</span>
+            </Button>
+          ) : null
         }
         onActivityKindChange={changeKind}
         onSelect={selectExercise}

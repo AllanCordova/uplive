@@ -27,6 +27,11 @@ export class HttpAuthGateway implements AuthGateway {
     return userDtoSchema.parse(data);
   }
 
+  async redeemAccessLink(token: string): Promise<User> {
+    const { data } = await this.http.post("/access_links/redeem", { token });
+    return userDtoSchema.parse(data);
+  }
+
   async signOut(): Promise<void> {
     await this.http.delete("/sign_out");
   }

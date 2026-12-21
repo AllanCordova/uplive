@@ -139,6 +139,25 @@ paths:
       responses:
         '204':
           description: account deleted
+  "/access_links/redeem":
+    post:
+      summary: Redeem an access link
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '200':
+          description: session created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+              required:
+              - token
   "/sign_up":
     post:
       summary: Sign up
@@ -161,11 +180,17 @@ paths:
                     type: string
                   email_verified:
                     type: boolean
+                  role:
+                    type: string
+                    enum:
+                    - member
+                    - teacher
                 required:
                 - id
                 - name
                 - email
                 - email_verified
+                - role
       requestBody:
         content:
           application/json:
@@ -212,11 +237,17 @@ paths:
                     type: string
                   email_verified:
                     type: boolean
+                  role:
+                    type: string
+                    enum:
+                    - member
+                    - teacher
                 required:
                 - id
                 - name
                 - email
                 - email_verified
+                - role
       requestBody:
         content:
           application/json:
@@ -256,11 +287,17 @@ paths:
                     type: string
                   email_verified:
                     type: boolean
+                  role:
+                    type: string
+                    enum:
+                    - member
+                    - teacher
                 required:
                 - id
                 - name
                 - email
                 - email_verified
+                - role
   "/sign_out":
     delete:
       summary: Sign out
@@ -796,7 +833,7 @@ paths:
               - food
   "/foods/search":
     get:
-      summary: Search the staple food catalog
+      summary: Search Open Food Facts catalog
       tags:
       - Nutrition
       parameters:
@@ -805,18 +842,6 @@ paths:
         required: false
         schema:
           type: string
-      - name: group
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - carb
-          - protein
-          - fat
-          - salad
-          - fruit
-          - dairy
       responses:
         '200':
           description: external foods returned
@@ -1629,6 +1654,128 @@ paths:
       responses:
         '204':
           description: all tasks deleted
+  "/teacher/users":
+    get:
+      summary: List users
+      tags:
+      - Teacher
+      responses:
+        '200':
+          description: users listed
+  "/teacher/users/{id}":
+    get:
+      summary: Show user
+      tags:
+      - Teacher
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: user found
+  "/teacher/users/{id}/exercises":
+    get:
+      summary: List a user's exercises
+      tags:
+      - Teacher
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: exercises listed
+  "/teacher/users/{id}/habits":
+    get:
+      summary: List a user's habits
+      tags:
+      - Teacher
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: today
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: habits listed
+  "/teacher/users/{user_id}/routines":
+    post:
+      summary: Create a routine for a user
+      tags:
+      - Teacher
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: routine created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                routine:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    notes:
+                      type: string
+                    repeats:
+                      type: boolean
+                    habit_id:
+                      type: integer
+                      nullable: true
+                    schedule_days:
+                      type: array
+                      items:
+                        type: integer
+                    exercises:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          exercise_id:
+                            type: integer
+                          target_sets:
+                            type: integer
+                          target_reps:
+                            type: integer
+                          target_weight:
+                            type: number
+                  required:
+                  - name
+              required:
+              - routine
+  "/teacher/users/{id}/access_link":
+    post:
+      summary: Create an access link
+      tags:
+      - Teacher
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: access link created
   "/workout_rest_days":
     get:
       summary: List workout rest days
