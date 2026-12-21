@@ -41,6 +41,7 @@ module Workouts
         description: attributes[:description],
         gif_url: attributes[:gif_url].presence || StarterCatalog.gif_for(attributes[:name]),
         supports_distance: supports_distance_for(attributes),
+        home: ActiveModel::Type::Boolean.new.cast(attributes[:home]) || false,
         custom: true
       }
     end

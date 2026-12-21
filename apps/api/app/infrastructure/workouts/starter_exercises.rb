@@ -9,9 +9,9 @@ module Workouts
       if Exercise.where(user_id:).exists?
         fill_missing_gifs!(user_id:)
         replace_off_pattern_gifs!(user_id:)
-        insert_missing!(user_id:)
+        sync_catalog!(user_id:)
       else
-        StarterCatalog.entries.each { |entry| Exercise.create!(user_id:, custom: false, **entry) }
+        StarterCatalog.entries.each { |entry| Exercise.create!(user_id:, custom: false, **catalog_attrs(entry)) }
       end
     end
 
@@ -28,13 +28,19 @@ module Workouts
       end
     end
 
-    def insert_missing!(user_id:)
-      existing = Exercise.where(user_id:).pluck(:name)
+    def sync_catalog!(user_id:)
+      existing = Exercise.where(user_id:).index_by(&:name)
       StarterCatalog.entries.each do |entry|
-        next if existing.include?(entry[:name])
-
-        Exercise.create!(user_id:, custom: false, **entry)
+        attrs = catalog_attrs(entry).merge(custom: false)
+        record = existing[entry[:name]]
+        record ? record.update!(attrs.except(:name)) : Exercise.create!(user_id:, **attrs)
       end
+    end
+
+    def catalog_attrs(entry)
+      entry.slice(
+        :name, :measure_kind, :activity_kind, :muscle_group, :description, :gif_url, :supports_distance, :home
+      )
     end
   end
 end

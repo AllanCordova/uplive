@@ -50,6 +50,7 @@ export type Exercise = {
   description: string | null;
   gif_url: string | null;
   supports_distance: boolean;
+  home: boolean;
   custom: boolean;
   archived: boolean;
   created_at: string;
@@ -64,6 +65,7 @@ export type ExerciseInput = {
   description?: string | null;
   gif_url?: string | null;
   supports_distance?: boolean;
+  home?: boolean;
   archived?: boolean;
 };
 

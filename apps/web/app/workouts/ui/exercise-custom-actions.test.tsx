@@ -15,6 +15,7 @@ const BUILT_IN: Exercise = {
   description: "Press bar from chest.",
   gif_url: null,
   supports_distance: false,
+  home: false,
   custom: false,
   archived: false,
   created_at: "2026-12-11T00:00:00Z",

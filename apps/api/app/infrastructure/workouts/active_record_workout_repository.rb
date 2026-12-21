@@ -33,7 +33,8 @@ module Workouts
       raise ValidationError, [ "Built-in exercises cannot be edited" ] unless record.custom
 
       record.assign_attributes(attributes.slice(
-        :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url, :supports_distance
+        :name, :measure_kind, :activity_kind, :archived, :muscle_group, :description, :gif_url,
+        :supports_distance, :home
       ))
       record.name = record.name.to_s.strip if attributes.key?(:name)
       save_exercise!(record)

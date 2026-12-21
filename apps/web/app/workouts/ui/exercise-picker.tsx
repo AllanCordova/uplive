@@ -8,6 +8,7 @@ import {
   type Exercise,
   type MuscleGroup,
 } from "../domain/workout";
+import { matchesExercisePicker } from "../domain/exercise-picker-filter";
 import { ACTIVITY_KIND_OPTIONS } from "./activity-kind-options";
 import { ExercisePickerCard } from "./exercise-picker-card";
 
@@ -41,18 +42,14 @@ export function ExercisePicker({
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<MuscleGroup | undefined>();
   const [kind, setKind] = useState<ActivityKind>(activityKind ?? "strength");
+  const [homeOnly, setHomeOnly] = useState(false);
   const currentKind = activityKind ?? kind;
   const strength = currentKind === "strength";
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return exercises.filter((exercise) => {
-      const matchesName = !needle || exercise.name.toLowerCase().includes(needle);
-      const matchesKind = exercise.activity_kind === currentKind;
-      const matchesGroup = !strength || !group || exercise.muscle_group === group;
-      return matchesName && matchesKind && matchesGroup;
-    });
-  }, [exercises, query, group, currentKind, strength]);
+  const visible = useMemo(
+    () => exercises.filter((exercise) => matchesExercisePicker(exercise, { query, kind: currentKind, group, homeOnly })),
+    [exercises, query, group, currentKind, homeOnly],
+  );
 
   function changeKind(next: ActivityKind) {
     setKind(next);
@@ -93,6 +90,15 @@ export function ExercisePicker({
             className="w-full sm:w-44"
           />
         ) : null}
+        <Segmented
+          value={homeOnly ? "home" : "all"}
+          onChange={(value) => setHomeOnly(value === "home")}
+          options={[
+            { label: "All", value: "all" },
+            { label: "Home", value: "home" },
+          ]}
+          className="w-full sm:w-auto"
+        />
       </div>
 
       <div

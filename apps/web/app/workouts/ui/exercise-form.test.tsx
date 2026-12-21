@@ -55,6 +55,7 @@ describe("ExerciseForm", () => {
         measure_kind: "intensity_duration",
         muscle_group: "other",
         supports_distance: true,
+        home: false,
         description: "Keep torso upright.",
         gif_url: "https://example.com/split-squat.gif",
       });
@@ -73,6 +74,7 @@ describe("ExerciseForm", () => {
       description: "Steady pace",
       gif_url: "https://example.com/tempo.gif",
       supports_distance: true,
+      home: false,
       custom: true,
       archived: false,
       created_at: "2026-12-11T00:00:00Z",
@@ -94,6 +96,7 @@ describe("ExerciseForm", () => {
         measure_kind: "intensity_duration",
         muscle_group: "legs",
         supports_distance: true,
+        home: false,
         description: "Steady pace",
         gif_url: "https://example.com/tempo.gif",
       });

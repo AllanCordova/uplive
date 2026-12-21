@@ -11,6 +11,7 @@ export const exerciseDtoSchema: z.ZodType<Exercise> = z.object({
   description: z.string().nullable(),
   gif_url: z.string().nullable(),
   supports_distance: z.boolean().optional().default(false),
+  home: z.boolean().optional().default(false),
   custom: z.boolean().optional().default(true),
   archived: z.boolean(),
   created_at: z.string(),

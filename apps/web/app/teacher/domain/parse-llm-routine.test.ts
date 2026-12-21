@@ -12,6 +12,7 @@ const bench: Exercise = {
   description: null,
   gif_url: null,
   supports_distance: false,
+  home: false,
   custom: false,
   archived: false,
   created_at: "",

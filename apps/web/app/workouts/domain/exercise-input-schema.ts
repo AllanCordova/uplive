@@ -27,6 +27,7 @@ export const exerciseInputSchema = z.object({
   measure_kind: z.enum(MEASURE_KINDS),
   muscle_group: z.enum(MUSCLE_GROUPS),
   supports_distance: z.boolean().optional(),
+  home: z.boolean().optional(),
   description: z
     .string()
     .trim()
@@ -59,6 +60,7 @@ export function initialExerciseValues(
     measure_kind: initial?.measure_kind ?? defaultMeasureKind(activity_kind),
     muscle_group: initial?.muscle_group ?? "other",
     supports_distance: initial?.supports_distance ?? activity_kind === "cardio",
+    home: initial?.home ?? false,
     description: initial?.description ?? "",
     gif_url: initial?.gif_url ?? "",
   };

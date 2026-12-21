@@ -37,6 +37,11 @@ export function ExerciseDetail({ exercise, busy = false, onEdit, onDelete }: Exe
               <Typography.Title level={3} className="!mb-1">
                 {exercise.name}
               </Typography.Title>
+              {exercise.home ? (
+                <Tag color="green" className="!m-0">
+                  Home
+                </Tag>
+              ) : null}
               {exercise.custom ? (
                 <Tag color="purple" className="!m-0">
                   Custom

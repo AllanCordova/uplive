@@ -30,6 +30,7 @@ type FormValues = {
   measure_kind: MeasureKind;
   muscle_group: MuscleGroup;
   supports_distance?: boolean;
+  home?: boolean;
   description?: string;
   gif_url?: string;
 };
@@ -76,7 +77,7 @@ export function ExerciseForm({
       const supports_distance =
         parsed.data.activity_kind === "cardio" ? Boolean(parsed.data.supports_distance) : false;
       leave.markClean();
-      await onSubmit({ ...parsed.data, supports_distance });
+      await onSubmit({ ...parsed.data, supports_distance, home: Boolean(parsed.data.home) });
     } catch (error) {
       leave.touch();
       setFormError(error instanceof Error ? error.message : "Could not save exercise");
@@ -142,6 +143,10 @@ export function ExerciseForm({
           <Switch onChange={() => setDistanceTouched(true)} />
         </Form.Item>
       ) : null}
+
+      <Form.Item label="Home exercise" name="home" valuePropName="checked">
+        <Switch />
+      </Form.Item>
 
       <Form.Item
         label="Description"
