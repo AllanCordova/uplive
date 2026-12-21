@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   delete "sign_out", to: "sessions#destroy"
   get "me", to: "sessions#me"
   delete "account", to: "accounts#destroy"
+  patch "account", to: "accounts#update"
 
   post "email_verification", to: "email_verifications#create"
   post "email_verification/resend", to: "email_verifications#resend"
@@ -64,5 +65,21 @@ Rails.application.routes.draw do
     put "body_weights/:date", to: "body_weights#update"
     delete "body_weights/:date", to: "body_weights#destroy"
     get :adaptive_suggestion, to: "body_weights#suggestion"
+  end
+
+  resource :objectives, only: %i[show update] do
+    post :apply
+  end
+
+  scope :performance do
+    resource :settings, only: %i[show update], controller: "performance_settings"
+    get :energy_balance, to: "performance_energy#show"
+    get :strength, to: "performance_strength#show"
+    get :sports, to: "performance_sports#show"
+    get :life, to: "performance_life#show"
+    put :vitality_habits, to: "performance_life#update_habits"
+    patch "seasons/:id", to: "performance_life#update"
+    post "seasons/:id/close", to: "performance_life#close"
+    resources :milestones, only: %i[create update destroy], controller: "sport_milestones"
   end
 end

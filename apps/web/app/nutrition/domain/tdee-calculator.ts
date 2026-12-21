@@ -1,3 +1,4 @@
+import { macrosForCalories, type MacroSplit } from "./macro-split";
 import type { NutritionGoalInput } from "./nutrition";
 
 export type BiologicalSex = "male" | "female";
@@ -11,6 +12,7 @@ export type TdeeInput = {
   heightCm: number;
   activity: ActivityLevel;
   direction: GoalDirection;
+  split?: MacroSplit;
 };
 
 const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
@@ -51,15 +53,8 @@ export function estimateNutritionTargets(input: TdeeInput): NutritionGoalInput {
   const tdee = bmr * ACTIVITY_MULTIPLIERS[input.activity];
   const calories = Math.max(1200, Math.round((tdee + DIRECTION_DELTA[input.direction]) / 10) * 10);
 
-  const proteinG = Math.round(input.weightKg * 1.8);
-  const fatG = Math.round((calories * 0.25) / 9);
-  const remainingKcal = Math.max(0, calories - proteinG * 4 - fatG * 9);
-  const carbsG = Math.round(remainingKcal / 4);
-
   return {
     calories_target: calories,
-    protein_target_g: proteinG,
-    carbs_target_g: carbsG,
-    fat_target_g: fatG,
+    ...macrosForCalories(calories, input.split ?? "balanced"),
   };
 }

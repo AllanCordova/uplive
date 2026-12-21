@@ -1,0 +1,60 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+@layer base {
+  :where(button, a, [role="button"], .ant-btn) {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :where(button, a, [role="button"]):not(:disabled):not(.ant-btn-disabled):not([aria-disabled="true"]):not(svg [role="button"]) {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  :where(button, a, [role="button"], .ant-btn):not(:disabled):not(.ant-btn-disabled):not([aria-disabled="true"]):not(svg [role="button"]):active {
+    transform: scale(0.97);
+  }
+
+  :where(.ant-drawer-body, .ant-modal-body, .ant-select-dropdown) {
+    overscroll-behavior: contain;
+  }
+}
+
+/* Unlayered so it wins over Ant Design's runtime transition, which does not include transform. */
+:where(button, a).ant-btn:not(:disabled):not(.ant-btn-disabled):not([aria-disabled="true"]),
+a:any-link:not(.ant-btn) {
+  transition:
+    transform 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, [role="button"], .ant-btn):active {
+    transform: none;
+  }
+}

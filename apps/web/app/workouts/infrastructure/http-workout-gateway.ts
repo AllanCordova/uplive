@@ -1,4 +1,5 @@
 import type { AxiosInstance } from "axios";
+import type { ExerciseBurn } from "../domain/exercise-burn";
 import type { WorkoutGateway } from "../domain/workout-gateway";
 import type {
   Exercise,
@@ -18,6 +19,7 @@ import {
   sessionDtoSchema,
   sessionsDtoSchema,
 } from "./workout-dto-schema";
+import { exerciseBurnFromDto } from "./exercise-burn-schema";
 
 export class HttpWorkoutGateway implements WorkoutGateway {
   constructor(private readonly http: AxiosInstance) {}
@@ -127,5 +129,12 @@ export class HttpWorkoutGateway implements WorkoutGateway {
   async setRestDay(occurredOn: string, rest: boolean): Promise<RestDay[]> {
     const { data } = await this.http.put(`/workout_rest_days/${occurredOn}`, { rest });
     return restDaysDtoSchema.parse(data);
+  }
+
+  async todayExerciseBurn(date: string): Promise<ExerciseBurn> {
+    const { data } = await this.http.get("/performance/energy_balance", {
+      params: { from: date, to: date, today: date },
+    });
+    return exerciseBurnFromDto(data);
   }
 }

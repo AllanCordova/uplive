@@ -4,17 +4,22 @@ module Nutrition
   class ActiveRecordCatalogFoodRepository
     include CatalogFoodRepository
 
-    def search(query:, limit: 24)
-      scope = CatalogFood.all
-      term = query.to_s.strip.downcase
+    FOLDED_NAME = "translate(LOWER(name), 'áàâãéêíóôõúüç', 'aaaaeeiooouc')"
+
+    def search(query:, group: nil, limit: 24)
+      scope = CatalogFood.where("external_id LIKE ?", "staple:%")
+      scope = scope.where(food_group: group) if group.present?
+      term = fold(query)
       if term.present?
         pattern = "%#{ActiveRecord::Base.sanitize_sql_like(term)}%"
-        scope = scope.where("LOWER(name) LIKE :q OR LOWER(COALESCE(brand, '')) LIKE :q", q: pattern)
+        scope = scope.where("#{FOLDED_NAME} LIKE :q", q: pattern)
+        prefix = "#{ActiveRecord::Base.sanitize_sql_like(term)}%"
+        scope = scope.order(Arel.sql("CASE WHEN #{FOLDED_NAME} LIKE #{quote(prefix)} THEN 0 ELSE 1 END"))
       end
 
       scope
-        .order(Arel.sql("CASE WHEN image_url IS NOT NULL AND image_url <> '' THEN 0 ELSE 1 END ASC"))
-        .order(synced_at: :desc, id: :asc)
+        .order(Arel.sql("CASE WHEN #{FOLDED_NAME} LIKE '%cru%' THEN 1 ELSE 0 END"))
+        .order(:name, :id)
         .limit(limit)
         .map { |row| to_external_food(row) }
     end
@@ -36,6 +41,7 @@ module Nutrition
           protein_g: item.protein_g,
           carbs_g: item.carbs_g,
           fat_g: item.fat_g,
+          food_group: item.respond_to?(:food_group) ? item.food_group : nil,
           synced_at: now,
           created_at: now,
           updated_at: now
@@ -43,7 +49,7 @@ module Nutrition
       end
 
       CatalogFood.upsert_all(rows, unique_by: :external_id, update_only: %i[
-        name brand image_url serving_size serving_unit calories protein_g carbs_g fat_g synced_at
+        name brand image_url serving_size serving_unit calories protein_g carbs_g fat_g food_group synced_at
       ])
       rows.size
     end
@@ -53,6 +59,14 @@ module Nutrition
     end
 
     private
+
+    def fold(text)
+      text.to_s.strip.downcase.tr("áàâãéêíóôõúüç", "aaaaeeiooouc")
+    end
+
+    def quote(value)
+      ActiveRecord::Base.connection.quote(value)
+    end
 
     def to_external_food(row)
       ExternalFoodEntity.new(

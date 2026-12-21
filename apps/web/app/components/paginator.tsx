@@ -21,11 +21,13 @@ export function Paginator({
   return (
     <div style={{ marginTop: 8 }}>
       <Divider style={{ margin: "0 0 24px" }} />
-      <Flex align="center" justify="space-between" wrap="wrap" gap={12}>
-        <Typography.Text type="secondary">
+      <Flex align="center" justify="space-between" wrap="wrap" gap={12} className="justify-center sm:justify-between">
+        <Typography.Text type="secondary" className="!text-xs sm:!text-sm">
           Showing {from}–{to} of {total}
         </Typography.Text>
         <Pagination
+          size="small"
+          showLessItems
           current={current}
           pageSize={pageSize}
           total={total}

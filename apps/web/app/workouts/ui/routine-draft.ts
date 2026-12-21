@@ -1,7 +1,25 @@
 import type { Weekday } from "../../habits/domain/habit";
 import type { Routine, RoutineExerciseInput, RoutineInput } from "../domain/workout";
 
-export type ExerciseDraft = RoutineExerciseInput & { name: string; measure_kind: string };
+export type ExerciseDraft = RoutineExerciseInput & {
+  draftKey: string;
+  name: string;
+  measure_kind: string;
+};
+
+export function newDraftKey() {
+  return crypto.randomUUID();
+}
+
+export function moveDraft(drafts: ExerciseDraft[], activeKey: string, overKey: string) {
+  const from = drafts.findIndex((item) => item.draftKey === activeKey);
+  const to = drafts.findIndex((item) => item.draftKey === overKey);
+  if (from < 0 || to < 0 || from === to) return drafts;
+  const next = drafts.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item!);
+  return next;
+}
 
 export type RoutineFormValues = {
   name: string;
@@ -13,6 +31,7 @@ export type RoutineFormValues = {
 
 export function draftsFromRoutine(routine?: Routine): ExerciseDraft[] {
   return (routine?.exercises ?? []).map((item) => ({
+    draftKey: `saved-${item.id}`,
     exercise_id: item.exercise_id,
     name: item.exercise_name,
     measure_kind: item.measure_kind,
@@ -42,6 +61,6 @@ export function buildRoutineInput(values: RoutineFormValues, drafts: ExerciseDra
     schedule_days: values.schedule_days ?? [],
     repeats: values.repeats ?? true,
     habit_id: values.habit_id ?? null,
-    exercises: drafts.map(({ name: _name, measure_kind: _kind, ...row }) => row),
+    exercises: drafts.map(({ name: _name, measure_kind: _kind, draftKey: _key, ...row }) => row),
   };
 }

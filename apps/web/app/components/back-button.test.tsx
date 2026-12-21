@@ -53,4 +53,50 @@ describe("BackButton", () => {
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByText("Routine detail")).toBeInTheDocument();
   });
+
+  it("ignores a fixed destination when the previous route is in the app", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({ idx: 1 }, "");
+
+    render(
+      <AppProviders>
+        <MemoryRouter initialEntries={["/habits/example", "/workouts/sessions/1"]} initialIndex={1}>
+          <Routes>
+            <Route path="/habits/:id" element={<div>Habit detail</div>} />
+            <Route path="/workouts" element={<div>Workouts home</div>} />
+            <Route
+              path="/workouts/sessions/:id"
+              element={<BackButton to="/workouts" label="Back" />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </AppProviders>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByText("Habit detail")).toBeInTheDocument();
+  });
+
+  it("renders icon-only button in compact mode while preserving aria-label and navigation", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <AppProviders>
+        <MemoryRouter initialEntries={["/workouts/exercises/1"]}>
+          <Routes>
+            <Route path="/workouts/exercises" element={<div>Exercise library</div>} />
+            <Route
+              path="/workouts/exercises/:id"
+              element={<BackButton fallbackTo="/workouts/exercises" label="Back to library" compact />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </AppProviders>,
+    );
+
+    const button = screen.getByRole("button", { name: "Back to library" });
+    expect(button).toHaveTextContent("");
+    await user.click(button);
+    expect(screen.getByText("Exercise library")).toBeInTheDocument();
+  });
 });

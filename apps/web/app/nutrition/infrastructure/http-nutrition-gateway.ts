@@ -3,8 +3,10 @@ import type { NutritionGateway } from "../domain/nutrition-gateway";
 import type {
   CreateFoodEntryInput,
   CreateQuickEntryInput,
+  FoodGroup,
   FoodInput,
   MealSlot,
+  BodyProfileInput,
   NutritionGoalInput,
   UpdateEntryInput,
 } from "../domain/nutrition";
@@ -61,10 +63,13 @@ export class HttpNutritionGateway implements NutritionGateway {
     await this.client.delete(`/foods/${id}`);
   }
 
-  async searchExternalFoods(query = "") {
+  async searchExternalFoods(query = "", group?: FoodGroup) {
+    const params: Record<string, string> = {};
     const trimmed = query.trim();
+    if (trimmed) params.q = trimmed;
+    if (group) params.group = group;
     const { data } = await this.client.get("/foods/search", {
-      params: trimmed ? { q: trimmed } : undefined,
+      params: Object.keys(params).length > 0 ? params : undefined,
     });
     return externalFoodsDtoSchema.parse(data);
   }
@@ -144,6 +149,16 @@ export class HttpNutritionGateway implements NutritionGateway {
 
   async deleteBodyWeight(date: string) {
     await this.client.delete(`/nutrition/body_weights/${date}`);
+  }
+
+  async setIncludeWorkoutCalories(include: boolean) {
+    await this.client.patch("/performance/settings", {
+      settings: { include_workout_calories_in_target: include },
+    });
+  }
+
+  async saveBodyProfile(input: BodyProfileInput) {
+    await this.client.patch("/performance/settings", { settings: input });
   }
 
   async getAdaptiveSuggestion(date?: string) {

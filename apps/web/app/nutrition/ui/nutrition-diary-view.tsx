@@ -1,19 +1,13 @@
-import { Alert, Button, Flex, Modal } from "antd";
+import { Alert, Button, Flex } from "antd";
 import { useState } from "react";
 import type { NutritionServices } from "../composition";
 import type { AdaptiveSuggestion, BodyWeightLog } from "../domain/body-weight";
 import { MEAL_SLOTS, type DailyDiary, type Food, type MealEntry, type MealSlot, type NutritionGoalInput } from "../domain/nutrition";
 import { savedMealDraftFromEntries, type SavedMeal, type SavedMealInput } from "../domain/saved-meal";
-import { AddEntryModal } from "./add-entry-modal";
-import { BodyWeightDrawer } from "./body-weight-drawer";
-import { EntryPortionModal } from "./entry-portion-modal";
-import { FoodLibraryDrawer } from "./food-library-drawer";
 import { MacroSummaryCard } from "./macro-summary-card";
 import { MealSlotCard } from "./meal-slot-card";
 import { NutritionDiaryHeader } from "./nutrition-diary-header";
-import { NutritionGoalModal } from "./nutrition-goal-modal";
-import { SavedMealForm } from "./saved-meal-form";
-import { SavedMealsDrawer } from "./saved-meals-drawer";
+import { NutritionDiaryOverlays } from "./nutrition-diary-overlays";
 import { useBodyWeights } from "./use-body-weights";
 import { useNutritionDiary } from "./use-nutrition-diary";
 import { useSavedMeals } from "./use-saved-meals";
@@ -26,6 +20,7 @@ type NutritionDiaryViewProps = {
   initialSuggestion?: AdaptiveSuggestion | null;
   todayIso: string;
   services: NutritionServices;
+  onIncludeWorkoutCalories?: (include: boolean) => Promise<void>;
 };
 
 export function NutritionDiaryView({
@@ -36,6 +31,7 @@ export function NutritionDiaryView({
   initialSuggestion = null,
   todayIso,
   services,
+  onIncludeWorkoutCalories,
 }: NutritionDiaryViewProps) {
   const [activeSlot, setActiveSlot] = useState<MealSlot | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -77,21 +73,33 @@ export function NutritionDiaryView({
           type="info"
           showIcon
           title={`Adaptive check-in ready: ${weights.suggestion.suggested_goal.calories_target} kcal/day suggested`}
-          description={weights.suggestion.reason}
-          action={
-            <Button size="small" type="primary" onClick={() => setWeightOpen(true)}>
-              Review check-in
-            </Button>
+          description={
+            <Flex vertical align="start" gap={8}>
+              <span>{weights.suggestion.reason}</span>
+              <Button size="small" type="primary" onClick={() => setWeightOpen(true)}>
+                Review check-in
+              </Button>
+            </Flex>
           }
         />
       ) : null}
-
       <MacroSummaryCard
         goal={state.diary.goal}
         totals={state.diary.totals}
+        caloriesTarget={state.diary.displayed_calories_target}
+        workoutKcal={state.diary.workout_kcal}
+        workoutNote={state.diary.workout_note}
+        includeWorkoutCalories={state.diary.include_workout_calories_in_target}
         onEditGoal={() => setGoalOpen(true)}
+        onIncludeWorkoutCalories={
+          onIncludeWorkoutCalories
+            ? async (include) => {
+                await onIncludeWorkoutCalories(include);
+                await state.loadDate(state.diary.date);
+              }
+            : undefined
+        }
       />
-
       <Flex vertical gap={14}>
         {MEAL_SLOTS.map((slot) => (
           <MealSlotCard
@@ -110,12 +118,21 @@ export function NutritionDiaryView({
         ))}
       </Flex>
 
-      <AddEntryModal
-        open={activeSlot !== null}
-        mealSlot={activeSlot ?? "breakfast"}
+      <NutritionDiaryOverlays
+        activeSlot={activeSlot}
         foods={state.foods}
         savedMeals={meals.savedMeals}
-        onClose={() => setActiveSlot(null)}
+        goalOpen={goalOpen}
+        goal={state.diary.goal}
+        editingEntry={editingEntry}
+        libraryOpen={libraryOpen}
+        savedMealsOpen={savedMealsOpen}
+        weightOpen={weightOpen}
+        todayIso={todayIso}
+        logs={weights.logs}
+        suggestion={weights.suggestion}
+        templateDraft={templateDraft}
+        onCloseSlot={() => setActiveSlot(null)}
         onLogFood={(food, quantity) => state.logFood(activeSlot ?? "breakfast", food, quantity)}
         onLogSavedMeal={(meal, servings) =>
           meals.logSavedMeal(meal, state.diary.date, activeSlot ?? "breakfast", servings)
@@ -125,69 +142,28 @@ export function NutritionDiaryView({
         onImportExternalAndLog={(item, quantity) =>
           state.importExternalAndLog(activeSlot ?? "breakfast", item, quantity)
         }
-      />
-
-      <NutritionGoalModal
-        open={goalOpen}
-        goal={state.diary.goal}
-        onClose={() => setGoalOpen(false)}
-        onSave={handleSaveGoal}
-      />
-
-      <EntryPortionModal
-        entry={editingEntry}
-        onClose={() => setEditingEntry(null)}
-        onSave={state.updateEntryQuantity}
-      />
-
-      <FoodLibraryDrawer
-        open={libraryOpen}
-        foods={state.foods}
-        onClose={() => setLibraryOpen(false)}
-        onCreate={state.createFood}
-        onUpdate={state.updateFood}
-        onDelete={state.deleteFood}
-        onSearchExternal={services.searchExternalFoods}
-        onImportExternal={async (item) => {
-          await state.importExternalFood(item);
-        }}
-      />
-
-      <SavedMealsDrawer
-        open={savedMealsOpen}
-        savedMeals={meals.savedMeals}
-        foods={state.foods}
-        onClose={() => setSavedMealsOpen(false)}
-        onCreate={meals.createSavedMeal}
-        onUpdate={meals.updateSavedMeal}
-        onDelete={meals.deleteSavedMeal}
-      />
-
-      <BodyWeightDrawer
-        open={weightOpen}
-        defaultDate={todayIso}
-        logs={weights.logs}
-        suggestion={weights.suggestion}
-        onClose={() => setWeightOpen(false)}
+        onCloseGoal={() => setGoalOpen(false)}
+        onSaveGoal={handleSaveGoal}
+        onCloseEntry={() => setEditingEntry(null)}
+        onSaveEntry={state.updateEntryQuantity}
+        onCloseLibrary={() => setLibraryOpen(false)}
+        onCreateFood={state.createFood}
+        onUpdateFood={state.updateFood}
+        onDeleteFood={state.deleteFood}
+        onImportExternal={state.importExternalFood}
+        onCloseSavedMeals={() => setSavedMealsOpen(false)}
+        onCreateSavedMeal={meals.createSavedMeal}
+        onUpdateSavedMeal={meals.updateSavedMeal}
+        onDeleteSavedMeal={meals.deleteSavedMeal}
+        onCloseWeight={() => setWeightOpen(false)}
         onUpsertWeight={(date, input) => weights.upsertWeight(date, input, todayIso)}
         onDeleteWeight={(date) => weights.deleteWeight(date, todayIso)}
-        onUpdateGoal={handleSaveGoal}
+        onCloseTemplate={() => setTemplateDraft(null)}
+        onSubmitTemplate={async (input) => {
+          await meals.createSavedMeal(input);
+          setTemplateDraft(null);
+        }}
       />
-
-      <Modal title="Save meal as template" open={templateDraft !== null} onCancel={() => setTemplateDraft(null)} footer={null} destroyOnHidden centered width={620}>
-        {templateDraft ? (
-          <SavedMealForm
-            foods={state.foods}
-            initialDraft={templateDraft}
-            submitLabel="Save template"
-            onCancel={() => setTemplateDraft(null)}
-            onSubmit={async (input) => {
-              await meals.createSavedMeal(input);
-              setTemplateDraft(null);
-            }}
-          />
-        ) : null}
-      </Modal>
     </Flex>
   );
 }

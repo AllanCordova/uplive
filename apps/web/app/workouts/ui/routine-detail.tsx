@@ -34,59 +34,64 @@ export function RoutineDetail({
   return (
     <Flex vertical gap={16}>
       <Card className="shadow-sm">
-        <Flex align="center" justify="space-between" gap={12} wrap>
-          {routine.cover_url ? (
-            <img
-              src={routine.cover_url}
-              alt=""
-              className="h-24 w-24 shrink-0 rounded-xl object-cover"
-            />
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <Typography.Title level={3} className="!mb-1">
-              {routine.name}
-            </Typography.Title>
-            <Flex align="center" gap={8} wrap>
-              <Typography.Text type="secondary">{days}</Typography.Text>
-              {linkedHabit ? <Tag color="blue">Linked habit: {linkedHabit.title}</Tag> : null}
-            </Flex>
-            {routine.notes ? (
-              <Typography.Paragraph className="!mb-0 !mt-2">{routine.notes}</Typography.Paragraph>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
+            {routine.cover_url ? (
+              <img
+                src={routine.cover_url}
+                alt=""
+                className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-24 sm:w-24"
+              />
             ) : null}
+            <div className="min-w-0 flex-1">
+              <Typography.Title level={3} className="!mb-1 truncate">
+                {routine.name}
+              </Typography.Title>
+              <Flex align="center" gap={8} wrap>
+                <Typography.Text type="secondary">{days}</Typography.Text>
+                {linkedHabit ? <Tag color="blue">Linked habit: {linkedHabit.title}</Tag> : null}
+              </Flex>
+              {routine.notes ? (
+                <Typography.Paragraph className="!mb-0 !mt-2">{routine.notes}</Typography.Paragraph>
+              ) : null}
+            </div>
           </div>
-          <Flex gap={8} wrap>
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
             <Button onClick={onEdit}>Edit</Button>
             <Button
               type="primary"
+              className="flex-1 sm:flex-none"
               disabled={busy || hasActive || routine.exercises.length === 0}
               onClick={onStart}
             >
               Start workout
             </Button>
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       </Card>
       {routine.exercises.map((item) => {
         const exercise = library.get(item.exercise_id);
         return (
           <Card key={item.id} className="shadow-sm">
-            <Flex gap={16} wrap>
+            <div className="flex items-center gap-3 sm:gap-4">
               {exercise?.gif_url ? (
                 <img
                   src={exercise.gif_url}
                   alt=""
-                  className="h-24 w-32 rounded-lg object-cover bg-[#fafafa]"
+                  className="h-16 w-20 shrink-0 rounded-lg bg-[#fafafa] object-contain sm:h-24 sm:w-32"
                 />
               ) : null}
-              <div>
+              <div className="min-w-0 flex-1">
                 <Link to={`/workouts/exercises/${item.exercise_id}`}>
-                  <Typography.Text strong>{item.exercise_name}</Typography.Text>
+                  <Typography.Text strong className="!block truncate">
+                    {item.exercise_name}
+                  </Typography.Text>
                 </Link>
-                <Typography.Paragraph type="secondary" className="!mb-0 !mt-1">
+                <Typography.Paragraph type="secondary" className="!mb-0 !mt-1 !text-sm">
                   {routineTargetSummary(item)}
                 </Typography.Paragraph>
               </div>
-            </Flex>
+            </div>
           </Card>
         );
       })}

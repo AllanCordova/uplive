@@ -27,7 +27,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-5xl items-center justify-center px-4">
       <Spin size="large" tip="Loading habits…" />
     </main>
   );
@@ -35,9 +35,9 @@ export function HydrateFallback() {
 
 export default function HabitNewRoute({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:py-8">
         <HabitCreatePage
           existingTitles={loaderData.existingTitles}
           services={habitServices}

@@ -5,16 +5,22 @@ import { formatDecimal, parseDecimal } from "./decimal-parse";
 type DecimalFieldProps = {
   value: number | null;
   placeholder?: string;
+  suffix?: string;
+  ariaLabel?: string;
+  className?: string;
   disabled?: boolean;
   integer?: boolean;
   min?: number;
-  size?: "middle" | "large";
+  size?: "small" | "middle" | "large";
   onCommit: (value: number | null) => void;
 };
 
 export function DecimalField({
   value,
   placeholder,
+  suffix,
+  ariaLabel,
+  className,
   disabled,
   integer = false,
   min,
@@ -42,6 +48,20 @@ export function DecimalField({
       size={size}
       inputMode={integer ? "numeric" : "decimal"}
       placeholder={placeholder}
+      aria-label={ariaLabel}
+      className={["tabular-nums font-medium", className ?? ""].filter(Boolean).join(" ")}
+      suffix={
+        suffix ? (
+          <span
+            aria-hidden="true"
+            className={`select-none text-xs font-medium text-slate-400 transition-opacity ${
+              shown ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {suffix}
+          </span>
+        ) : undefined
+      }
       disabled={disabled}
       value={shown}
       onFocus={() => {

@@ -1,10 +1,10 @@
-import { App, Card, Flex, Spin, Typography } from "antd";
+import { App, Card, Spin } from "antd";
 import { useState } from "react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-session";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { workoutServices } from "../workouts/composition";
 import { SessionLogger } from "../workouts/ui/session-logger";
 
@@ -29,7 +29,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-xl items-center justify-center px-4">
       <Spin size="large" tip="Loading workout…" />
     </main>
   );
@@ -51,18 +51,15 @@ export default function WorkoutSessionRoute({ loaderData }: Route.ComponentProps
   }
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-xl px-4 py-6">
-        <Flex vertical gap={8} className="mb-6">
-          <BackButton to="/workouts" label="Back to workouts" />
-          <Typography.Title level={3} className="!mb-0">
-            {session.name}
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            {session.occurred_on}
-          </Typography.Paragraph>
-        </Flex>
+      <main className="mx-auto w-full max-w-xl px-4 py-5 md:py-8">
+        <PageHeader
+          back={{ to: "/workouts", label: "Back to workouts" }}
+          title={session.name}
+          subtitle={session.occurred_on}
+          level={3}
+        />
         <Card className="shadow-sm">
           <SessionLogger
             session={session}

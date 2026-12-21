@@ -63,12 +63,12 @@ function ClockFace({
   }
 
   return (
-    <Flex vertical gap={12} align="center" className="w-72 p-1">
+    <Flex vertical gap={12} align="center" className="w-[min(17rem,calc(100vw-3rem))] p-1">
       <Flex gap={8} align="baseline" justify="center">
         <button
           type="button"
           className={`border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums ${
-            mode === "hour" ? "text-[#007aff]" : "text-slate-400"
+            mode === "hour" ? "text-[#8a6232]" : "text-slate-400"
           }`}
           onClick={() => setMode("hour")}
         >
@@ -78,7 +78,7 @@ function ClockFace({
         <button
           type="button"
           className={`border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums ${
-            mode === "minute" ? "text-[#007aff]" : "text-slate-400"
+            mode === "minute" ? "text-[#8a6232]" : "text-slate-400"
           }`}
           onClick={() => setMode("minute")}
         >
@@ -96,8 +96,8 @@ function ClockFace({
 
       <svg viewBox="0 0 200 200" className="h-52 w-52 select-none" role="img" aria-label="Clock">
         <circle cx="100" cy="100" r="92" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="2" />
-        <line x1="100" y1="100" x2={hand.x} y2={hand.y} stroke="#007aff" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="100" cy="100" r="5" fill="#007aff" />
+        <line x1="100" y1="100" x2={hand.x} y2={hand.y} stroke="#8a6232" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="100" cy="100" r="5" fill="#8a6232" />
         {ticks.map((tick, index) => {
           const point = polar(mode === "hour" ? tick % 12 : index, 12, 72);
           const active = mode === "hour" ? tick === activeHour : tick === activeMinute;
@@ -107,7 +107,7 @@ function ClockFace({
               className="cursor-pointer"
               onClick={() => (mode === "hour" ? pickHour(tick) : pickMinute(tick))}
             >
-              <circle cx={point.x} cy={point.y} r={active ? 16 : 14} fill={active ? "#007aff" : "transparent"} />
+              <circle cx={point.x} cy={point.y} r={active ? 16 : 14} fill={active ? "#8a6232" : "transparent"} />
               <text
                 x={point.x}
                 y={point.y}
@@ -135,7 +135,7 @@ export function ClockTimePicker({ value, onChange }: ClockTimePickerProps) {
       trigger="click"
       open={open}
       onOpenChange={setOpen}
-      placement="bottomLeft"
+      placement="bottom"
       content={
         <Flex vertical gap={8}>
           <ClockFace

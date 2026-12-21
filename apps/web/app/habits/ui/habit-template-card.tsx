@@ -25,14 +25,14 @@ export function HabitTemplateCard({
       aria-pressed={selected}
       onClick={() => onToggle(template)}
       className={`flex h-full min-h-20 w-full items-center gap-2 rounded-xl border px-2.5 py-3 text-left transition-colors ${
-        selected ? "border-[#007aff] bg-[#eff6ff]" : "border-slate-200/70 bg-slate-50/80"
-      } ${added ? "cursor-not-allowed opacity-60" : "hover:border-[#007aff]"}`}
+        selected ? "border-[#8a6232] bg-[#f6efe2]" : "border-slate-200/70 bg-slate-50/80"
+      } ${added ? "cursor-not-allowed opacity-60" : "hover:border-[#8a6232]"}`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-[#007aff]">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-[#8a6232] sm:h-10 sm:w-10">
         {HABIT_TEMPLATE_ICONS[template.id]}
       </span>
       <span className="min-w-0 flex-1">
-        <Typography.Text strong className="!block">
+        <Typography.Text strong className="!block line-clamp-2 !text-sm !leading-snug">
           {template.title}
         </Typography.Text>
         <Typography.Text type="secondary" className="!block !text-xs">

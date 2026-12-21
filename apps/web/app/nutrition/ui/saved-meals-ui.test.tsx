@@ -1,8 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { AppProviders } from "../../theme/app-providers";
+import { renderWithRouter } from "../../test/render-with-router";
 import type { NutritionServices } from "../composition";
 import type { DailyDiary, Food } from "../domain/nutrition";
 import type { SavedMeal } from "../domain/saved-meal";
@@ -65,6 +64,12 @@ const initialDiary: DailyDiary = {
     updated_at: "2026-12-14T00:00:00Z",
   },
   totals: { calories: 320, protein_g: 64, carbs_g: 0, fat_g: 6 },
+  workout_kcal: 0,
+  basal_kcal: null,
+  workout_note: null,
+  profile_complete: false,
+  include_workout_calories_in_target: false,
+  displayed_calories_target: 2000,
   entries: [
     {
       id: 20,
@@ -110,6 +115,8 @@ function makeServices(): NutritionServices {
     upsertBodyWeight: vi.fn(),
     deleteBodyWeight: vi.fn(),
     getAdaptiveSuggestion: vi.fn().mockResolvedValue(null),
+    setIncludeWorkoutCalories: vi.fn().mockResolvedValue(undefined),
+    saveBodyProfile: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -118,18 +125,14 @@ describe("Saved meals flows in NutritionDiaryView", () => {
     const user = userEvent.setup();
     const services = makeServices();
 
-    render(
-      <AppProviders>
-        <MemoryRouter>
-          <NutritionDiaryView
-            initialDiary={initialDiary}
-            initialFoods={sampleFoods}
-            initialSavedMeals={[sampleSavedMeal]}
-            todayIso="2026-12-14"
-            services={services}
-          />
-        </MemoryRouter>
-      </AppProviders>,
+    renderWithRouter(
+      <NutritionDiaryView
+        initialDiary={initialDiary}
+        initialFoods={sampleFoods}
+        initialSavedMeals={[sampleSavedMeal]}
+        todayIso="2026-12-14"
+        services={services}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Add to Breakfast" }));
@@ -154,18 +157,14 @@ describe("Saved meals flows in NutritionDiaryView", () => {
     const user = userEvent.setup();
     const services = makeServices();
 
-    render(
-      <AppProviders>
-        <MemoryRouter>
-          <NutritionDiaryView
-            initialDiary={initialDiary}
-            initialFoods={sampleFoods}
-            initialSavedMeals={[sampleSavedMeal]}
-            todayIso="2026-12-14"
-            services={services}
-          />
-        </MemoryRouter>
-      </AppProviders>,
+    renderWithRouter(
+      <NutritionDiaryView
+        initialDiary={initialDiary}
+        initialFoods={sampleFoods}
+        initialSavedMeals={[sampleSavedMeal]}
+        todayIso="2026-12-14"
+        services={services}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Save Lunch as template" }));

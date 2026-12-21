@@ -1,6 +1,5 @@
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
-import { Button, Empty, Flex, Input, Popconfirm, Segmented, Select, Typography } from "antd";
-import { useMemo, useState } from "react";
+import { Empty, Flex, Input, Segmented, Select } from "antd";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ACTIVITY_KIND_LABELS,
   MUSCLE_GROUP_LABELS,
@@ -10,20 +9,15 @@ import {
   type MuscleGroup,
 } from "../domain/workout";
 import { ACTIVITY_KIND_OPTIONS } from "./activity-kind-options";
-
-const SELECTED_CARD = "border-[#007aff] bg-[#eff6ff]/70 ring-2 ring-[#007aff]/20";
-
-const KIND_BADGES: Record<ActivityKind, string> = {
-  strength: "bg-[#eff6ff] text-[#007aff]",
-  cardio: "bg-orange-50 text-orange-700",
-  sport: "bg-indigo-50 text-indigo-700",
-};
+import { ExercisePickerCard } from "./exercise-picker-card";
 
 type ExercisePickerProps = {
   exercises: Exercise[];
   selectedId?: number;
   activityKind?: ActivityKind;
   dense?: boolean;
+  addedCounts?: ReadonlyMap<number, number>;
+  toolbarAction?: ReactNode;
   onActivityKindChange?: (kind: ActivityKind) => void;
   onSelect: (exercise: Exercise) => void;
   onOpen: (exerciseId: number) => void;
@@ -36,6 +30,8 @@ export function ExercisePicker({
   selectedId,
   activityKind,
   dense = false,
+  addedCounts,
+  toolbarAction,
   onActivityKindChange,
   onSelect,
   onOpen,
@@ -47,7 +43,6 @@ export function ExercisePicker({
   const [kind, setKind] = useState<ActivityKind>(activityKind ?? "strength");
   const currentKind = activityKind ?? kind;
   const strength = currentKind === "strength";
-  const badgeClass = KIND_BADGES[currentKind];
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -66,20 +61,24 @@ export function ExercisePicker({
   }
 
   return (
-    <Flex vertical gap={8}>
-      <Segmented
-        className="self-start"
-        value={currentKind}
-        onChange={(value) => changeKind(value as ActivityKind)}
-        options={ACTIVITY_KIND_OPTIONS}
-      />
-      <Flex gap={8} wrap>
+    <Flex vertical gap={10}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Segmented
+          className="w-full sm:w-auto [&_.ant-segmented-group]:grid [&_.ant-segmented-group]:grid-cols-3 sm:[&_.ant-segmented-group]:flex"
+          value={currentKind}
+          onChange={(value) => changeKind(value as ActivityKind)}
+          options={ACTIVITY_KIND_OPTIONS}
+        />
+        {toolbarAction ? <div className="shrink-0">{toolbarAction}</div> : null}
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
         <Input
           allowClear
           value={query}
           placeholder={strength ? "Search exercises" : `Search ${ACTIVITY_KIND_LABELS[currentKind].toLowerCase()}`}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-[12rem] flex-1"
+          className="min-w-0 flex-1"
         />
         {strength ? (
           <Select
@@ -91,13 +90,16 @@ export function ExercisePicker({
               value: item,
               label: MUSCLE_GROUP_LABELS[item],
             }))}
-            className="min-w-[10rem]"
+            className="w-full sm:w-44"
           />
         ) : null}
-      </Flex>
+      </div>
+
       <div
-        className={`grid max-h-[min(28rem,62vh)] grid-cols-2 gap-3 overflow-y-auto p-0.5 ${
-          dense ? "sm:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-4"
+        className={`grid grid-cols-2 gap-2.5 p-0.5 md:overflow-y-auto md:overscroll-contain ${
+          dense
+            ? "sm:grid-cols-3 md:max-h-[min(32rem,62dvh)]"
+            : "sm:grid-cols-3 lg:grid-cols-4 md:max-h-[min(34rem,65dvh)]"
         }`}
       >
         {visible.length === 0 ? (
@@ -106,80 +108,16 @@ export function ExercisePicker({
           </div>
         ) : (
           visible.map((exercise) => (
-            <div
+            <ExercisePickerCard
               key={exercise.id}
-              className={`rounded-2xl border px-2.5 py-2.5 transition-all ${
-                selectedId === exercise.id
-                  ? SELECTED_CARD
-                  : "border-slate-200/80 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xs"
-              }`}
-            >
-              <button type="button" className="w-full text-left" onClick={() => onSelect(exercise)}>
-                {exercise.gif_url ? (
-                  <img
-                    src={exercise.gif_url}
-                    alt=""
-                    className="mb-2 h-36 w-full rounded-xl bg-slate-50 object-contain"
-                  />
-                ) : (
-                  <div className="mb-2 flex h-36 items-center justify-center rounded-xl bg-slate-50 text-xs text-slate-400">
-                    No demo
-                  </div>
-                )}
-                <Typography.Text strong className="!block truncate">
-                  {exercise.name}
-                </Typography.Text>
-                <Flex align="center" gap={6} wrap className="mt-1">
-                  <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
-                  >
-                    {strength
-                      ? MUSCLE_GROUP_LABELS[exercise.muscle_group]
-                      : ACTIVITY_KIND_LABELS[exercise.activity_kind]}
-                  </span>
-                  {exercise.custom ? (
-                    <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
-                      Custom
-                    </span>
-                  ) : null}
-                </Flex>
-              </button>
-              <Flex align="center" justify="space-between" gap={4} className="mt-1">
-                <Button type="link" size="small" className="!px-0" onClick={() => onOpen(exercise.id)}>
-                  Details
-                </Button>
-                {exercise.custom && (onEdit || onDelete) ? (
-                  <Flex align="center" gap={2}>
-                    {onEdit ? (
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<EditOutlined />}
-                        aria-label={`Edit ${exercise.name}`}
-                        onClick={() => onEdit(exercise)}
-                      />
-                    ) : null}
-                    {onDelete ? (
-                      <Popconfirm
-                        title={`Delete ${exercise.name}?`}
-                        description="Remove it from routines first if it is currently used."
-                        okText="Delete"
-                        okButtonProps={{ danger: true }}
-                        onConfirm={() => void onDelete(exercise)}
-                      >
-                        <Button
-                          type="text"
-                          size="small"
-                          danger
-                          icon={<DeleteOutlined />}
-                          aria-label={`Delete ${exercise.name}`}
-                        />
-                      </Popconfirm>
-                    ) : null}
-                  </Flex>
-                ) : null}
-              </Flex>
-            </div>
+              exercise={exercise}
+              selected={selectedId === exercise.id}
+              addedCount={addedCounts?.get(exercise.id)}
+              onSelect={onSelect}
+              onOpen={onOpen}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
           ))
         )}
       </div>

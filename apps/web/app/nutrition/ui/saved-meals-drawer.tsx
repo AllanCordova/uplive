@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Empty, Flex, Input, Modal, Popconfirm, Tag, Typography } from "antd";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Food } from "../domain/nutrition";
 import type { SavedMeal, SavedMealInput } from "../domain/saved-meal";
 import { SavedMealForm } from "./saved-meal-form";
@@ -27,6 +27,7 @@ export function SavedMealsDrawer({
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<SavedMeal | null>(null);
+  const leaveMeal = useRef<(leave: () => void) => void>((leave) => leave());
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -131,7 +132,7 @@ export function SavedMealsDrawer({
       <Modal
         title="New saved meal"
         open={creating}
-        onCancel={() => setCreating(false)}
+        onCancel={() => leaveMeal.current(() => setCreating(false))}
         footer={null}
         destroyOnHidden
         centered
@@ -141,6 +142,9 @@ export function SavedMealsDrawer({
           foods={foods}
           submitLabel="Save meal"
           onCancel={() => setCreating(false)}
+          onBindLeave={(requestLeave) => {
+            leaveMeal.current = requestLeave;
+          }}
           onSubmit={async (input) => {
             await onCreate(input);
             setCreating(false);
@@ -151,7 +155,7 @@ export function SavedMealsDrawer({
       <Modal
         title="Edit saved meal"
         open={editing !== null}
-        onCancel={() => setEditing(null)}
+        onCancel={() => leaveMeal.current(() => setEditing(null))}
         footer={null}
         destroyOnHidden
         centered
@@ -163,6 +167,9 @@ export function SavedMealsDrawer({
             initialMeal={editing}
             submitLabel="Save changes"
             onCancel={() => setEditing(null)}
+            onBindLeave={(requestLeave) => {
+              leaveMeal.current = requestLeave;
+            }}
             onSubmit={async (input) => {
               await onUpdate(editing.id, input);
               setEditing(null);

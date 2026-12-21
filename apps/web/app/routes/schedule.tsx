@@ -1,8 +1,10 @@
-import { Flex, Spin, Typography } from "antd";
+import { Spin } from "antd";
 import { redirect } from "react-router";
 import type { Route } from "./+types/schedule";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
+import { DailyNavSwitcher } from "../components/daily-nav-switcher";
+import { PageHeader } from "../components/page-header";
 import { taskServices } from "../tasks/composition";
 import { TaskList } from "../tasks/ui/task-list";
 
@@ -27,7 +29,7 @@ export async function clientLoader() {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-3xl items-center justify-center px-4">
       <Spin size="large" tip="Loading schedule…" />
     </main>
   );
@@ -35,17 +37,14 @@ export function HydrateFallback() {
 
 export default function ScheduleRoute({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
       <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
-        <Flex vertical gap={8} className="mb-5 md:mb-8">
-          <Typography.Title level={2} className="!mb-0">
-            Daily schedule
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            Checklist your day — due dates, clock times, priority, and important pins.
-          </Typography.Paragraph>
-        </Flex>
+        <DailyNavSwitcher active="schedule" />
+        <PageHeader
+          title="Daily schedule"
+          subtitle="Checklist your day — due dates, clock times, priority, and important pins."
+        />
         <TaskList initialTasks={loaderData.tasks} services={taskServices} />
       </main>
     </div>

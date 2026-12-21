@@ -56,6 +56,7 @@ describe("workout dto schemas", () => {
           id: 10,
           exercise_id: 3,
           exercise_name: "Bench",
+          activity_kind: "strength",
           measure_kind: "weight_reps",
           position: 0,
           previous: null,

@@ -1,11 +1,12 @@
-import { CalculatorOutlined } from "@ant-design/icons";
-import { Alert, Button, Collapse, Flex, Form, InputNumber, Modal, Select, Typography } from "antd";
+import { Alert, Button, Flex, Form, InputNumber, Modal, Select, Typography } from "antd";
 import { useState } from "react";
+import { UnsavedChangesModal } from "../../components/unsaved-changes";
+import { useUnsavedChanges } from "../../components/use-unsaved-changes";
+import { NutritionGoalEstimate } from "./nutrition-goal-estimate";
 import type { NutritionGoal, NutritionGoalInput } from "../domain/nutrition";
 import { nutritionGoalInputSchema } from "../domain/nutrition-schemas";
+import { MACRO_SPLIT_OPTIONS, macrosForCalories, type MacroSplit } from "../domain/macro-split";
 import {
-  ACTIVITY_OPTIONS,
-  DIRECTION_OPTIONS,
   estimateNutritionTargets,
   type ActivityLevel,
   type BiologicalSex,
@@ -23,6 +24,7 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
   const [form] = Form.useForm<NutritionGoalInput>();
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const leave = useUnsavedChanges();
 
   const [sex, setSex] = useState<BiologicalSex>("male");
   const [ageYears, setAgeYears] = useState(28);
@@ -30,6 +32,14 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
   const [heightCm, setHeightCm] = useState(175);
   const [activity, setActivity] = useState<ActivityLevel>("moderate");
   const [direction, setDirection] = useState<GoalDirection>("maintain");
+  const [split, setSplit] = useState<MacroSplit>("balanced");
+
+  function applySplit(next: MacroSplit, calories = Number(form.getFieldValue("calories_target"))) {
+    leave.touch();
+    setSplit(next);
+    if (!Number.isFinite(calories) || calories <= 0) return;
+    form.setFieldsValue(macrosForCalories(calories, next));
+  }
 
   function applyEstimate() {
     const estimated = estimateNutritionTargets({
@@ -39,7 +49,9 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
       heightCm,
       activity,
       direction,
+      split,
     });
+    leave.touch();
     form.setFieldsValue(estimated);
   }
 
@@ -53,22 +65,32 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check target values");
-      return;
+      throw new Error("Check target values");
     }
 
     setSaving(true);
     try {
+      leave.markClean();
       await onSave(parsed.data);
       onClose();
     } catch (err) {
+      leave.touch();
       setError(err instanceof Error ? err.message : "Could not save targets");
+      throw err;
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Modal title="Daily nutrition targets" open={open} onCancel={onClose} footer={null} destroyOnHidden centered>
+    <Modal
+      title="Daily nutrition targets"
+      open={open}
+      onCancel={() => leave.requestLeave(onClose)}
+      footer={null}
+      destroyOnHidden
+      centered
+    >
       <Form
         form={form}
         layout="vertical"
@@ -80,11 +102,21 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
           carbs_target_g: goal.carbs_target_g,
           fat_target_g: goal.fat_target_g,
         }}
-        onFinish={handleFinish}
+        onFinish={(values) => {
+          handleFinish(values).catch(() => undefined);
+        }}
+        onValuesChange={(changed) => {
+          leave.touch();
+          if (changed.calories_target == null) return;
+          form.setFieldsValue(macrosForCalories(Number(changed.calories_target), split));
+        }}
       >
         <div className="grid grid-cols-2 gap-3">
           <Form.Item label="Calories (kcal)" name="calories_target">
             <InputNumber min={500} max={15000} className="w-full" size="large" />
+          </Form.Item>
+          <Form.Item label="Macro split">
+            <Select aria-label="Macro split" value={split} options={MACRO_SPLIT_OPTIONS} size="large" onChange={(value) => applySplit(value)} />
           </Form.Item>
           <Form.Item label="Protein (g)" name="protein_target_g">
             <InputNumber min={0} max={1000} className="w-full" size="large" />
@@ -96,79 +128,43 @@ export function NutritionGoalModal({ open, goal, onClose, onSave }: NutritionGoa
             <InputNumber min={0} max={500} className="w-full" size="large" />
           </Form.Item>
         </div>
+        <Typography.Paragraph type="secondary" className="!-mt-2 !mb-4 !text-xs">
+          Protein, carbs, and fat follow the calorie target. You can still edit each gram field.
+        </Typography.Paragraph>
 
-        <Collapse
-          className="!mb-4"
-          size="small"
-          items={[
-            {
-              key: "tdee",
-              label: (
-                <Flex align="center" gap={6}>
-                  <CalculatorOutlined />
-                  <span>Estimate targets (Mifflin-St Jeor helper)</span>
-                </Flex>
-              ),
-              children: (
-                <Flex vertical gap={10}>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Select
-                      value={sex}
-                      onChange={setSex}
-                      options={[
-                        { value: "male", label: "Male" },
-                        { value: "female", label: "Female" },
-                      ]}
-                    />
-                    <InputNumber
-                      value={ageYears}
-                      min={14}
-                      max={100}
-                      addonAfter="yrs"
-                      className="w-full"
-                      onChange={(value) => value && setAgeYears(value)}
-                    />
-                    <InputNumber
-                      value={weightKg}
-                      min={30}
-                      max={250}
-                      addonAfter="kg"
-                      className="w-full"
-                      onChange={(value) => value && setWeightKg(value)}
-                    />
-                    <InputNumber
-                      value={heightCm}
-                      min={120}
-                      max={230}
-                      addonAfter="cm"
-                      className="w-full"
-                      onChange={(value) => value && setHeightCm(value)}
-                    />
-                  </div>
-                  <Select value={activity} onChange={setActivity} options={ACTIVITY_OPTIONS} />
-                  <Select value={direction} onChange={setDirection} options={DIRECTION_OPTIONS} />
-                  <Button type="default" onClick={applyEstimate}>
-                    Fill estimated targets
-                  </Button>
-                  <Typography.Text type="secondary" className="!text-xs">
-                    Fills the fields above without saving until you confirm.
-                  </Typography.Text>
-                </Flex>
-              ),
-            },
-          ]}
+        <NutritionGoalEstimate
+          sex={sex}
+          ageYears={ageYears}
+          weightKg={weightKg}
+          heightCm={heightCm}
+          activity={activity}
+          direction={direction}
+          onSex={setSex}
+          onAgeYears={setAgeYears}
+          onWeightKg={setWeightKg}
+          onHeightCm={setHeightCm}
+          onActivity={setActivity}
+          onDirection={setDirection}
+          onApply={applyEstimate}
         />
 
         {error ? <Alert type="error" showIcon message={error} className="!mb-4" /> : null}
 
         <Flex justify="end" gap={8}>
-          <Button onClick={onClose} disabled={saving}>
+          <Button onClick={() => leave.requestLeave(onClose)} disabled={saving}>
             Cancel
           </Button>
           <Button type="primary" htmlType="submit" loading={saving}>
             Save targets
           </Button>
         </Flex>
+        <UnsavedChangesModal
+          open={leave.open}
+          saving={saving}
+          onKeep={leave.keepEditing}
+          onDiscard={leave.discard}
+          onSave={() => void leave.saveAndLeave(() => handleFinish(form.getFieldsValue(true)))}
+        />
       </Form>
     </Modal>
   );

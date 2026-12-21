@@ -1,5 +1,6 @@
-import { Button, Checkbox, Flex, Form, Input, Select, Switch, Typography } from "antd";
-import { WEEKDAY_LABELS, WEEKDAYS } from "../../habits/domain/habit";
+import { ArrowRightOutlined } from "@ant-design/icons";
+import { Button, Flex, Form, Input, Select, Switch, Typography } from "antd";
+import { WeekdayPicker } from "../../components/weekday-picker";
 import type { LinkedHabitOption } from "../domain/workout";
 import { RoutineCoverField } from "./routine-cover-field";
 
@@ -12,6 +13,8 @@ type RoutineDetailsStepProps = {
   saving: boolean;
   canSave: boolean;
   error?: string;
+  onNext: () => void;
+  onBack?: () => void;
   onCoverChange: (file: File | null) => void;
   onCoverError: (error?: string) => void;
 };
@@ -25,12 +28,14 @@ export function RoutineDetailsStep({
   saving,
   canSave,
   error,
+  onNext,
+  onBack,
   onCoverChange,
   onCoverError,
 }: RoutineDetailsStepProps) {
   return (
     <>
-      <div className="grid gap-x-4 md:grid-cols-2">
+      <div className="grid items-end gap-x-4 md:grid-cols-2">
         <Form.Item
           name="name"
           label="Routine name"
@@ -38,9 +43,14 @@ export function RoutineDetailsStep({
         >
           <Input placeholder="Push" maxLength={80} />
         </Form.Item>
-        <Form.Item name="repeats" label="Repeat weekly" valuePropName="checked">
-          <Switch />
-        </Form.Item>
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#e4d9c4] bg-white/75 px-3.5 py-2">
+          <Typography.Text strong className="!text-sm">
+            Repeat weekly
+          </Typography.Text>
+          <Form.Item name="repeats" valuePropName="checked" className="!mb-0">
+            <Switch aria-label="Repeat weekly" />
+          </Form.Item>
+        </div>
       </div>
       <Form.Item label="Cover">
         <RoutineCoverField
@@ -71,24 +81,38 @@ export function RoutineDetailsStep({
         label="Weekdays"
         help="Like habits: which days this routine repeats."
       >
-        <Checkbox.Group
-          options={WEEKDAYS.map((day) => ({ label: WEEKDAY_LABELS[day], value: day }))}
-        />
+        <WeekdayPicker />
       </Form.Item>
       {error ? (
         <Typography.Text type="danger" className="!mb-3 !block">
           {error}
         </Typography.Text>
       ) : null}
-      <Flex align="center" justify="space-between" gap={12} wrap>
-        <Button type="primary" htmlType="submit" loading={saving} disabled={!canSave}>
-          {submitLabel}
+      <Flex align="center" justify="space-between" gap={8} wrap>
+        <Button htmlType="button" disabled={saving} onClick={onBack}>
+          Back
         </Button>
-        {!canSave ? (
-          <Typography.Text type="secondary" className="!text-sm">
-            Add at least one exercise in Activities to save.
-          </Typography.Text>
-        ) : null}
+        {canSave ? (
+          <Flex gap={8} className="flex-1 justify-end sm:flex-none">
+            <Button htmlType="button" onClick={onNext}>
+              Activities
+            </Button>
+            <Button type="primary" htmlType="submit" loading={saving}>
+              {submitLabel}
+            </Button>
+          </Flex>
+        ) : (
+          <Button
+            type="primary"
+            htmlType="button"
+            icon={<ArrowRightOutlined />}
+            iconPlacement="end"
+            className="flex-1 sm:flex-none"
+            onClick={onNext}
+          >
+            Continue to activities
+          </Button>
+        )}
       </Flex>
     </>
   );

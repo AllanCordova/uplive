@@ -1,10 +1,10 @@
-import { App, Flex, Spin, Typography } from "antd";
+import { App, Spin } from "antd";
 import { useState } from "react";
 import { redirect, useNavigate } from "react-router";
 import type { Route } from "./+types/workout-exercise";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { workoutServices } from "../workouts/composition";
 import { ExerciseDetail } from "../workouts/ui/exercise-detail";
 
@@ -28,7 +28,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-3xl items-center justify-center px-4">
       <Spin size="large" tip="Loading exercise…" />
     </main>
   );
@@ -54,15 +54,13 @@ export default function WorkoutExerciseRoute({ loaderData }: Route.ComponentProp
   }
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
-          <BackButton fallbackTo="/workouts/exercises" label="Back" />
-          <Typography.Title level={2} className="!mb-0">
-            Exercise
-          </Typography.Title>
-        </Flex>
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+        <PageHeader
+          back={{ fallbackTo: "/workouts/exercises", label: "Back" }}
+          title="Exercise"
+        />
         <ExerciseDetail
           exercise={exercise}
           busy={busy}

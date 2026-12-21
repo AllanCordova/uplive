@@ -1,18 +1,14 @@
-import { CalendarDays, CircleCheck, Dumbbell, House, User, Utensils } from "lucide-react";
+import { CircleCheck, Dumbbell, Ellipsis, House, Utensils } from "lucide-react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { MobileMoreSheet } from "./mobile-more-sheet";
 
-const MOBILE_TABS = [
+const PRIMARY_TABS = [
   {
     to: "/",
     label: "Home",
     Icon: House,
     match: (path: string) => path === "/",
-  },
-  {
-    to: "/schedule",
-    label: "Schedule",
-    Icon: CalendarDays,
-    match: (path: string) => path.startsWith("/schedule"),
   },
   {
     to: "/habits",
@@ -32,54 +28,92 @@ const MOBILE_TABS = [
     Icon: Utensils,
     match: (path: string) => path.startsWith("/nutrition"),
   },
-  {
-    to: "/profile",
-    label: "Profile",
-    Icon: User,
-    match: (path: string) => path.startsWith("/profile") || path.startsWith("/change-password"),
-  },
 ] as const;
 
-export function MobileTabBar() {
+const MORE_PREFIXES = ["/schedule", "/profile", "/settings", "/change-password"];
+
+type MobileTabBarProps = {
+  userName?: string;
+  onSignOut?: () => void;
+};
+
+export function MobileTabBar({ userName, onSignOut }: MobileTabBarProps) {
   const { pathname } = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreActive = moreOpen || MORE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   return (
-    <nav
-      aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-900/[0.08] bg-white/85 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-2xl md:hidden"
-    >
-      <div className="mx-auto grid min-h-[60px] max-w-lg grid-cols-6 items-center px-1">
-        {MOBILE_TABS.map(({ to, label, Icon, match }) => {
-          const active = match(pathname);
-          return (
-            <Link
-              key={to}
-              to={to}
-              aria-current={active ? "page" : undefined}
-              className="flex flex-col items-center justify-center gap-0.5 py-1.5 no-underline transition-transform active:scale-95"
+    <>
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--gold-line)] bg-[var(--sky)]/92 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur-2xl md:hidden"
+      >
+        <div className="mx-auto grid min-h-[62px] max-w-lg grid-cols-5 items-center px-1">
+          {PRIMARY_TABS.map(({ to, label, Icon, match }) => {
+            const active = match(pathname);
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-current={active ? "page" : undefined}
+                className="flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 no-underline"
+              >
+                <span
+                  className={
+                    active
+                      ? "flex items-center justify-center rounded-full bg-[rgba(198,161,90,0.18)] px-3 py-1 text-[#e0c17a]"
+                      : "flex items-center justify-center px-3 py-1 text-[#b7b1a6]"
+                  }
+                >
+                  <Icon size={19} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+                </span>
+                <span
+                  className={
+                    active
+                      ? "w-full truncate text-center font-serif text-[11px] font-semibold leading-none tracking-wide text-[#e0c17a]"
+                      : "w-full truncate text-center text-[11px] font-medium leading-none text-[#b7b1a6]"
+                  }
+                >
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            aria-label="More"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(true)}
+            className="flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 border-0 bg-transparent px-1 py-1.5"
+          >
+            <span
+              className={
+                moreActive
+                  ? "flex items-center justify-center rounded-full bg-[rgba(198,161,90,0.18)] px-3 py-1 text-[#e0c17a]"
+                  : "flex items-center justify-center px-3 py-1 text-[#b7b1a6]"
+              }
             >
-              <span
-                className={
-                  active
-                    ? "flex items-center justify-center rounded-full bg-[#eff6ff] px-2.5 py-1 text-[#007aff]"
-                    : "flex items-center justify-center px-2.5 py-1 text-[#64748b]"
-                }
-              >
-                <Icon size={19} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
-              </span>
-              <span
-                className={
-                  active
-                    ? "text-[10px] font-semibold leading-none text-[#007aff]"
-                    : "text-[10px] font-medium leading-none text-[#64748b]"
-                }
-              >
-                {label}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+              <Ellipsis size={19} strokeWidth={moreActive ? 2.25 : 1.75} aria-hidden />
+            </span>
+            <span
+              className={
+                moreActive
+                  ? "w-full truncate text-center font-serif text-[11px] font-semibold leading-none tracking-wide text-[#e0c17a]"
+                  : "w-full truncate text-center text-[11px] font-medium leading-none text-[#b7b1a6]"
+              }
+            >
+              More
+            </span>
+          </button>
+        </div>
+      </nav>
+      <MobileMoreSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        userName={userName}
+        onSignOut={onSignOut}
+      />
+    </>
   );
 }

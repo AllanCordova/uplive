@@ -1,9 +1,9 @@
-import { App, Card, Flex, Spin, Typography } from "antd";
+import { App, Card, Spin } from "antd";
 import { redirect, useNavigate, useSearchParams } from "react-router";
 import type { Route } from "./+types/workout-exercise-edit";
 import { authGateway } from "../auth/composition";
 import { AppHeader } from "../auth/ui/app-header";
-import { BackButton } from "../components/back-button";
+import { PageHeader } from "../components/page-header";
 import { workoutServices } from "../workouts/composition";
 import { ExerciseForm } from "../workouts/ui/exercise-form";
 
@@ -32,7 +32,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export function HydrateFallback() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-3xl items-center justify-center px-4">
       <Spin size="large" tip="Loading exercise…" />
     </main>
   );
@@ -51,18 +51,14 @@ export default function WorkoutExerciseEditRoute({ loaderData }: Route.Component
   const exercisePath = `/workouts/exercises/${loaderData.exercise.id}`;
 
   return (
-    <div className="min-h-screen uplive-page">
+    <div className="min-h-dvh uplive-page">
       <AppHeader user={loaderData.user} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <Flex vertical gap={8} className="mb-8">
-          <BackButton to={returnTo ?? exercisePath} label="Back" />
-          <Typography.Title level={2} className="!mb-0">
-            Edit custom exercise
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" className="!mb-0">
-            Update details, tracking format, or media for this custom exercise.
-          </Typography.Paragraph>
-        </Flex>
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+        <PageHeader
+          back={{ to: returnTo ?? exercisePath, label: "Back" }}
+          title="Edit custom exercise"
+          subtitle="Update details, tracking format, or media for this custom exercise."
+        />
         <Card className="shadow-sm">
           <ExerciseForm
             initial={loaderData.exercise}

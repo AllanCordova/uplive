@@ -1,6 +1,7 @@
-import { DeleteOutlined } from "@ant-design/icons";
-import { App, Button, Card, Flex, Typography } from "antd";
-import { useState } from "react";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { App, Button, Card, Flex, Modal, Typography } from "antd";
+import { useRef, useState } from "react";
+import { ActionMenu } from "../../components/action-menu";
 import type { TaskServices } from "../composition";
 import type { Task, TaskInput, TaskPriority, TaskSort } from "../domain/task";
 import { TASKS_PAGE_SIZE } from "./constants";
@@ -19,6 +20,8 @@ export function TaskList({ initialTasks, services }: TaskListProps) {
   const [tasks, setTasks] = useState(initialTasks);
   const [page, setPage] = useState(1);
   const [deletingAll, setDeletingAll] = useState(false);
+  const [creatingOpen, setCreatingOpen] = useState(false);
+  const leaveCreate = useRef<(leave: () => void) => void>((leave) => leave());
   const [status, setStatus] = useState<StatusFilter>("pending");
   const [priority, setPriority] = useState<TaskPriority | undefined>();
   const [starredOnly, setStarredOnly] = useState(false);
@@ -79,16 +82,52 @@ export function TaskList({ initialTasks, services }: TaskListProps) {
   }
 
   return (
-    <Flex vertical gap={24}>
-      <Card title="New plan" className="shadow-sm">
+    <Flex vertical gap={16} className="md:gap-6">
+      <div className="md:hidden">
+        <Button
+          type="primary"
+          size="large"
+          block
+          icon={<PlusOutlined />}
+          onClick={() => setCreatingOpen(true)}
+        >
+          Add to schedule
+        </Button>
+      </div>
+
+      <div className="hidden md:block">
+        <Card title="New plan" className="shadow-sm">
+          <TaskForm
+            submitLabel="Add to schedule"
+            onSubmit={async (input) => {
+              await services.createTask(input);
+              await reload();
+            }}
+          />
+        </Card>
+      </div>
+
+      <Modal
+        title="New plan"
+        open={creatingOpen}
+        onCancel={() => leaveCreate.current(() => setCreatingOpen(false))}
+        footer={null}
+        destroyOnHidden
+        centered
+      >
         <TaskForm
           submitLabel="Add to schedule"
+          onCancel={() => setCreatingOpen(false)}
+          onBindLeave={(requestLeave) => {
+            leaveCreate.current = requestLeave;
+          }}
           onSubmit={async (input) => {
             await services.createTask(input);
             await reload();
+            setCreatingOpen(false);
           }}
         />
-      </Card>
+      </Modal>
 
       <Card
         className="shadow-sm"
@@ -99,14 +138,34 @@ export function TaskList({ initialTasks, services }: TaskListProps) {
           </Flex>
         }
         extra={
-          <Button
-            danger
-            icon={<DeleteOutlined />}
-            loading={deletingAll}
-            onClick={confirmDeleteAll}
-          >
-            Delete all
-          </Button>
+          <>
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              loading={deletingAll}
+              className="!hidden sm:!inline-flex"
+              onClick={confirmDeleteAll}
+            >
+              Delete all
+            </Button>
+            <div className="sm:hidden">
+              <ActionMenu
+                size="small"
+                ariaLabel="List actions"
+                disabled={deletingAll}
+                items={[
+                  {
+                    key: "delete-all",
+                    label: "Delete all tasks",
+                    icon: <DeleteOutlined />,
+                    danger: true,
+                    disabled: deletingAll,
+                    onClick: confirmDeleteAll,
+                  },
+                ]}
+              />
+            </div>
+          </>
         }
       >
         <Flex vertical gap={16}>

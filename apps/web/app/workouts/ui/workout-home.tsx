@@ -1,45 +1,39 @@
-import { App, Card, Empty, Flex, Segmented } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import { App, Button, Card, Empty, Flex, Segmented } from "antd";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WEEKDAY_LABELS, type Weekday } from "../../habits/domain/habit";
 import type { WorkoutServices } from "../composition";
-import type {
-  Exercise,
-  LinkedHabitOption,
-  RestDay,
-  Routine,
-  WorkoutSession,
-} from "../domain/workout";
+import type { ExerciseBurn } from "../domain/exercise-burn";
+import type { RestDay, Routine, WorkoutSession } from "../domain/workout";
 import { CompletedTodayCard } from "./completed-today-card";
-import { RoutineBuilder } from "./routine-builder";
 import { RoutineRow } from "./routine-row";
 import { scheduledToday, todayIso } from "./routine-schedule";
+import { WorkoutBurnCard } from "./workout-burn-card";
 import { WorkoutTodayBanner } from "./workout-today-banner";
 
 type WorkoutHomeProps = {
-  initialExercises: Exercise[];
   initialRoutines: Routine[];
   initialSessions: WorkoutSession[];
   initialRestDays: RestDay[];
-  habits?: LinkedHabitOption[];
+  initialBurn: ExerciseBurn;
   services: WorkoutServices;
 };
 
 export function WorkoutHome({
-  initialExercises,
   initialRoutines,
   initialSessions,
   initialRestDays,
-  habits = [],
+  initialBurn,
   services,
 }: WorkoutHomeProps) {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const weekday = new Date().getDay() as Weekday;
-  const [exercises, setExercises] = useState(initialExercises);
   const [routines, setRoutines] = useState(initialRoutines);
   const [sessions, setSessions] = useState(initialSessions);
   const [restDays, setRestDays] = useState(initialRestDays);
+  const [burn, setBurn] = useState(initialBurn);
   const [scope, setScope] = useState<"today" | "all">("today");
   const [busy, setBusy] = useState(false);
   const restToday = restDays.some((day) => day.occurred_on === todayIso());
@@ -55,16 +49,16 @@ export function WorkoutHome({
   );
 
   async function reload() {
-    const [nextExercises, nextRoutines, nextSessions, nextRestDays] = await Promise.all([
-      services.listExercises(false),
+    const [nextRoutines, nextSessions, nextRestDays, nextBurn] = await Promise.all([
       services.listRoutines(false),
       services.listSessions(),
       services.listRestDays(),
+      services.todayExerciseBurn(todayIso()),
     ]);
-    setExercises(nextExercises);
     setRoutines(nextRoutines);
     setSessions(nextSessions);
     setRestDays(nextRestDays);
+    setBurn(nextBurn);
   }
 
   async function setRest(rest: boolean) {
@@ -101,7 +95,8 @@ export function WorkoutHome({
   }
 
   return (
-    <Flex vertical gap={24}>
+    <Flex vertical gap={20}>
+      <WorkoutBurnCard burn={burn} />
       <WorkoutTodayBanner
         active={active}
         restToday={restToday}
@@ -111,7 +106,7 @@ export function WorkoutHome({
         onToggleRest={() => void setRest(!restToday)}
       />
 
-      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+      <div className="grid items-stretch gap-5 lg:grid-cols-2 lg:gap-6">
         <Card
           className="h-full shadow-sm"
           title="Routines"
@@ -133,7 +128,15 @@ export function WorkoutHome({
                   ? `Nothing scheduled for ${WEEKDAY_LABELS[weekday]}.`
                   : "No routines yet."
               }
-            />
+            >
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate("/workouts/routines/new")}
+              >
+                New routine
+              </Button>
+            </Empty>
           ) : (
             <Flex vertical gap={12}>
               {visibleRoutines.map((routine) => (
@@ -157,22 +160,6 @@ export function WorkoutHome({
           onUndo={handleUndoCompleted}
         />
       </div>
-
-      <RoutineBuilder
-        title="New routine"
-        exercises={exercises}
-        habits={habits}
-        onCreateCustomExercise={(activityKind) =>
-          navigate(`/workouts/exercises/new?activityKind=${activityKind}&returnTo=/workouts`)
-        }
-        onOpenExercise={(exerciseId) => navigate(`/workouts/exercises/${exerciseId}`)}
-        onSubmit={async (input, cover) => {
-          const routine = await services.createRoutine(input);
-          if (cover) await services.uploadRoutineCover(routine.id, cover);
-          await reload();
-          message.success("Routine saved");
-        }}
-      />
     </Flex>
   );
 }

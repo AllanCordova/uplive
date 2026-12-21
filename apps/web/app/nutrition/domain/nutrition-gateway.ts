@@ -3,10 +3,12 @@ import type {
   CreateQuickEntryInput,
   DailyDiary,
   ExternalFood,
+  FoodGroup,
   Food,
   FoodInput,
   MealEntry,
   MealSlot,
+  BodyProfileInput,
   NutritionGoal,
   NutritionGoalInput,
   UpdateEntryInput,
@@ -22,7 +24,7 @@ export interface NutritionGateway {
   createFood(input: FoodInput): Promise<Food>;
   updateFood(id: number, input: Partial<FoodInput>): Promise<Food>;
   deleteFood(id: number): Promise<void>;
-  searchExternalFoods(query?: string): Promise<ExternalFood[]>;
+  searchExternalFoods(query?: string, group?: FoodGroup): Promise<ExternalFood[]>;
 
   getDiary(date: string): Promise<DailyDiary>;
   getEntry(id: number): Promise<MealEntry>;
@@ -41,4 +43,6 @@ export interface NutritionGateway {
   upsertBodyWeight(date: string, input: BodyWeightInput): Promise<BodyWeightLog>;
   deleteBodyWeight(date: string): Promise<void>;
   getAdaptiveSuggestion(date?: string): Promise<AdaptiveSuggestion>;
+  setIncludeWorkoutCalories(include: boolean): Promise<void>;
+  saveBodyProfile(input: BodyProfileInput): Promise<void>;
 }

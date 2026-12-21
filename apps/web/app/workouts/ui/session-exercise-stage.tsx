@@ -67,24 +67,24 @@ export function SessionExerciseStage({
           <img
             src={guide.gif_url}
             alt={`${exercise.exercise_name} demonstration`}
-            className="mx-auto max-h-80 w-full rounded-2xl bg-[#fafafa] object-contain"
+            className="mx-auto max-h-56 w-full rounded-2xl border border-slate-200/60 bg-slate-50 object-contain sm:max-h-80"
           />
         ) : (
-          <div className="flex h-56 items-center justify-center rounded-2xl bg-[#fafafa] text-black/45">
+          <div className="flex h-40 items-center justify-center rounded-2xl border border-slate-200/60 bg-slate-50 text-sm text-slate-400 sm:h-56">
             No demo GIF for this exercise yet.
           </div>
         )}
       </button>
       <div>
         <Flex align="baseline" justify="space-between" gap={12} wrap>
-          <Typography.Title level={2} className="!mb-1">
+          <Typography.Title level={2} className="!mb-1 !text-xl sm:!text-2xl">
             {exercise.exercise_name}
           </Typography.Title>
           <Typography.Text type="secondary" className="tabular-nums">
             {completedCount}/{exercise.sets.length} sets done
           </Typography.Text>
         </Flex>
-        <Typography.Paragraph type="secondary" className="!mb-0 !text-base">
+        <Typography.Paragraph type="secondary" className="!mb-0 !text-sm sm:!text-base">
           {hint(exercise.previous, exercise.measure_kind)}
         </Typography.Paragraph>
       </div>

@@ -1,3 +1,4 @@
+import type { ExerciseBurn } from "./exercise-burn";
 import type {
   Exercise,
   ExerciseInput,
@@ -35,4 +36,5 @@ export interface WorkoutGateway {
 
   listRestDays(): Promise<RestDay[]>;
   setRestDay(occurredOn: string, rest: boolean): Promise<RestDay[]>;
+  todayExerciseBurn(date: string): Promise<ExerciseBurn>;
 }

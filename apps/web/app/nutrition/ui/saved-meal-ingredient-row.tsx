@@ -35,7 +35,7 @@ export function SavedMealIngredientRow({
           {macros.fat_g}g
         </Typography.Text>
       </div>
-      <Flex align="center" gap={4}>
+      <Flex align="center" gap={4} className="w-full justify-between sm:w-auto sm:justify-end">
         <InputNumber
           size="small"
           min={0.1}

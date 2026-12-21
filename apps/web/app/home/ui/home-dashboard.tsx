@@ -2,6 +2,7 @@ import { CalendarOutlined, CheckCircleOutlined, FireOutlined } from "@ant-design
 import { Flex, Progress, Typography } from "antd";
 import { Link } from "react-router";
 import type { Habit, Weekday } from "../../habits/domain/habit";
+import { habitProgressLabel } from "../../habits/domain/water-amount";
 import type { DailyDiary } from "../../nutrition/domain/nutrition";
 import type { Task } from "../../tasks/domain/task";
 import type { Routine, WorkoutSession } from "../../workouts/domain/workout";
@@ -66,9 +67,9 @@ export function HomeDashboard({
   });
 
   return (
-    <Flex vertical gap={28}>
-      <Flex vertical gap={6}>
-        <Typography.Title level={2} className="!mb-0 !text-[1.75rem]">
+    <div className="flex flex-col gap-5 md:gap-7">
+      <Flex vertical gap={4}>
+        <Typography.Title level={2} className="!mb-0 !text-2xl sm:!text-[1.75rem]">
           {greetingForHour(now.getHours())}, {firstName(userName)}
         </Typography.Title>
         <Typography.Text type="secondary">{dateLabel}</Typography.Text>
@@ -76,16 +77,16 @@ export function HomeDashboard({
 
       <HomeWeekStrip now={now} weekday={weekday} plannedDays={plannedWeekdays(routines)} />
 
-      <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-5 shadow-xs">
-        <Flex align="center" gap={20}>
+      <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-4 py-4 shadow-xs sm:px-5 sm:py-5">
+        <Flex align="center" gap={16}>
           <Progress
             type="circle"
             percent={habitPct}
-            size={88}
-            strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#007aff"}
+            size={84}
+            strokeColor={habitPct === 100 && habitTotal > 0 ? "#16a34a" : "#8a6232"}
             format={() => `${habitsDone.length}/${habitTotal || 0}`}
           />
-          <Flex vertical gap={4} className="min-w-0">
+          <Flex vertical gap={4} className="min-w-0 flex-1">
             <Typography.Text strong className="!text-base">
               {habitTotal === 0
                 ? "No habits due today"
@@ -115,28 +116,28 @@ export function HomeDashboard({
 
       <HomeNutritionCard diary={nutritionDiary} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <HomeHubLink
           to="/schedule"
           title="Schedule"
-          tintClassName="bg-[#eff6ff] text-[#007aff]"
+          tintClassName="bg-[#f6efe2] text-[#8a6232]"
           subtitle={
             tasksDueToday.length > 0
               ? `${tasksDueToday.length} due today`
               : `${pendingTasks.length} open tasks`
           }
-          icon={<CalendarOutlined className="!text-xl !text-[#007aff]" />}
+          icon={<CalendarOutlined className="!text-xl !text-[#8a6232]" />}
         />
         <HomeHubLink
           to="/habits"
           title="Habits"
-          tintClassName="bg-[#eff6ff] text-[#007aff]"
+          tintClassName="bg-[#f6efe2] text-[#8a6232]"
           subtitle={
             habitTotal === 0
               ? "Build your routine"
               : `${habitsDone.length} of ${habitTotal} done`
           }
-          icon={<CheckCircleOutlined className="!text-xl !text-[#007aff]" />}
+          icon={<CheckCircleOutlined className="!text-xl !text-[#8a6232]" />}
         />
       </div>
 
@@ -150,19 +151,19 @@ export function HomeDashboard({
                 <Link
                   key={habit.id}
                   to="/habits"
-                  className="flex items-center justify-between rounded-xl border border-slate-900/[0.06] bg-white px-4 py-3 no-underline shadow-xs transition-colors hover:bg-[#eff6ff]/60"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-900/[0.06] bg-white px-4 py-3 no-underline shadow-xs transition-colors hover:bg-[#f6efe2]/60"
                 >
-                  <Typography.Text className={done ? "!text-[#94a3b8] line-through" : ""}>
+                  <Typography.Text className={done ? "min-w-0 flex-1 truncate !text-[#94a3b8] line-through" : "min-w-0 flex-1 truncate"}>
                     {habit.title}
                   </Typography.Text>
-                  <Flex align="center" gap={8}>
+                  <Flex align="center" gap={8} className="shrink-0">
                     {habit.current_streak > 0 ? (
                       <Typography.Text type="secondary" className="!text-xs tabular-nums">
                         <FireOutlined className="!text-[#f59e0b]" /> {habit.current_streak}
                       </Typography.Text>
                     ) : null}
                     <Typography.Text type="secondary" className="!text-xs tabular-nums">
-                      {habit.today_count}/{habit.target_per_day}
+                      {habitProgressLabel(habit)}
                     </Typography.Text>
                   </Flex>
                 </Link>
@@ -171,6 +172,6 @@ export function HomeDashboard({
           </Flex>
         </Flex>
       ) : null}
-    </Flex>
+    </div>
   );
 }

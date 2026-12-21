@@ -1,9 +1,9 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Drawer, Empty, Flex, Input, Modal, Popconfirm, Tabs, Tag, Typography } from "antd";
-import { useMemo, useState } from "react";
-import type { ExternalFood, Food, FoodInput } from "../domain/nutrition";
+import { Button, Drawer, Empty, Flex, Input, Popconfirm, Tabs, Tag, Typography } from "antd";
+import { useMemo, useRef, useState } from "react";
+import type { ExternalFood, Food, FoodGroup, FoodInput } from "../domain/nutrition";
 import { ExternalFoodSearch } from "./external-food-search";
-import { FoodForm } from "./food-form";
+import { FoodLibraryModals } from "./food-library-modals";
 import { FoodThumbnail } from "./food-thumbnail";
 
 type FoodLibraryDrawerProps = {
@@ -13,7 +13,7 @@ type FoodLibraryDrawerProps = {
   onCreate: (input: FoodInput) => Promise<void>;
   onUpdate: (id: number, input: FoodInput) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
-  onSearchExternal: (query?: string) => Promise<ExternalFood[]>;
+  onSearchExternal: (query?: string, group?: FoodGroup) => Promise<ExternalFood[]>;
   onImportExternal: (item: ExternalFood) => Promise<void>;
 };
 
@@ -30,6 +30,7 @@ export function FoodLibraryDrawer({
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Food | null>(null);
+  const leaveFood = useRef<(leave: () => void) => void>((leave) => leave());
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -72,7 +73,7 @@ export function FoodLibraryDrawer({
                   onImport={onImportExternal}
                   actionLabel="Save"
                   savedExternalIds={savedExternalIds}
-                  listClassName="max-h-[calc(100vh-220px)] overflow-y-auto"
+                  listClassName="max-h-[calc(100dvh-220px)] overflow-y-auto overscroll-contain"
                 />
               ),
             },
@@ -156,44 +157,19 @@ export function FoodLibraryDrawer({
         />
       </Drawer>
 
-      <Modal
-        title="New food"
-        open={creating}
-        onCancel={() => setCreating(false)}
-        footer={null}
-        destroyOnHidden
-        centered
-      >
-        <FoodForm
-          submitLabel="Save food"
-          onCancel={() => setCreating(false)}
-          onSubmit={async (input) => {
-            await onCreate(input);
-            setCreating(false);
-          }}
-        />
-      </Modal>
-
-      <Modal
-        title="Edit food"
-        open={editing !== null}
-        onCancel={() => setEditing(null)}
-        footer={null}
-        destroyOnHidden
-        centered
-      >
-        {editing ? (
-          <FoodForm
-            initial={editing}
-            submitLabel="Save changes"
-            onCancel={() => setEditing(null)}
-            onSubmit={async (input) => {
-              await onUpdate(editing.id, input);
-              setEditing(null);
-            }}
-          />
-        ) : null}
-      </Modal>
+      <FoodLibraryModals
+        creating={creating}
+        editing={editing}
+        onCreate={onCreate}
+        onUpdate={onUpdate}
+        onDismissCreate={() => setCreating(false)}
+        onDismissEdit={() => setEditing(null)}
+        onRequestCloseCreate={() => leaveFood.current(() => setCreating(false))}
+        onRequestCloseEdit={() => leaveFood.current(() => setEditing(null))}
+        onBindLeave={(requestLeave) => {
+          leaveFood.current = requestLeave;
+        }}
+      />
     </>
   );
 }

@@ -1,20 +1,13 @@
-import {
-  CalendarOutlined,
-  ClockCircleOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  HolderOutlined,
-  StarFilled,
-  StarOutlined,
-} from "@ant-design/icons";
+import { CalendarOutlined, ClockCircleOutlined, HolderOutlined } from "@ant-design/icons";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Button, Checkbox, Modal, Popconfirm, Typography } from "antd";
-import { useState, type PointerEvent } from "react";
+import { Checkbox, Modal, Typography } from "antd";
+import { useRef, useState, type PointerEvent } from "react";
 import type { Task, TaskInput } from "../domain/task";
 import { TASK_COLOR_SURFACE } from "../domain/task-colors";
 import { dueParts, taskPatch } from "./task-item-helpers";
 import { TaskForm } from "./task-form";
+import { TaskItemActions } from "./task-item-actions";
 
 type TaskItemProps = {
   task: Task;
@@ -29,6 +22,7 @@ function stopDrag(event: PointerEvent) {
 
 export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) {
   const [editing, setEditing] = useState(false);
+  const leaveTask = useRef<(leave: () => void) => void>((leave) => leave());
   const [busy, setBusy] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id, disabled: !sortable });
@@ -45,6 +39,15 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
     }
   }
 
+  async function removeTask() {
+    setBusy(true);
+    try {
+      await onDelete(task.id);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
@@ -54,10 +57,10 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         backgroundColor: surface,
       }}
       className={`rounded-2xl border border-black/5 shadow-sm ${
-        isDragging ? "z-10 shadow-lg ring-2 ring-[#007aff]/40" : ""
+        isDragging ? "z-10 shadow-lg ring-2 ring-[#8a6232]/40" : ""
       } ${completed ? "opacity-65" : ""}`}
     >
-      <div className="grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-3 py-3">
+      <div className="grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 px-3 py-3 sm:gap-x-3">
         {sortable ? (
           <button
             type="button"
@@ -87,44 +90,19 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         <Typography.Text
           strong
           delete={completed}
-          className="col-start-3 row-start-1 !block !text-[15px] !leading-7"
+          className="col-start-3 row-start-1 min-w-0 truncate !block !text-[15px] !leading-7"
         >
           {task.title}
         </Typography.Text>
 
-        <div onPointerDown={stopDrag} className="col-start-4 row-start-1 flex h-7 items-center gap-0.5">
-          <Button
-            type="text"
-            size="small"
-            aria-label={`${task.starred ? "Unmark" : "Mark"} important ${task.title}`}
-            icon={task.starred ? <StarFilled className="!text-[#fbbc04]" /> : <StarOutlined />}
-            disabled={busy}
-            onClick={() => patch(taskPatch(task, { starred: !task.starred }))}
+        <div onPointerDown={stopDrag} className="col-start-4 row-start-1">
+          <TaskItemActions
+            task={task}
+            busy={busy}
+            onToggleStar={() => void patch(taskPatch(task, { starred: !task.starred }))}
+            onEdit={() => setEditing(true)}
+            onDelete={removeTask}
           />
-          <Button
-            type="text"
-            size="small"
-            aria-label={`Edit ${task.title}`}
-            icon={<EditOutlined />}
-            disabled={busy}
-            onClick={() => setEditing(true)}
-          />
-          <Popconfirm
-            title="Delete this task?"
-            okText="Delete"
-            cancelText="Cancel"
-            okButtonProps={{ danger: true, loading: busy }}
-            onConfirm={async () => {
-              setBusy(true);
-              try {
-                await onDelete(task.id);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <Button type="text" size="small" danger aria-label={`Delete ${task.title}`} icon={<DeleteOutlined />} />
-          </Popconfirm>
         </div>
 
         {task.description ? (
@@ -156,7 +134,7 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
         ) : null}
       </div>
 
-      <Modal title="Edit task" open={editing} onCancel={() => setEditing(false)} footer={null} destroyOnHidden centered>
+      <Modal title="Edit task" open={editing} onCancel={() => leaveTask.current(() => setEditing(false))} footer={null} destroyOnHidden centered>
         <TaskForm
           initial={{
             title: task.title,
@@ -169,6 +147,9 @@ export function TaskItem({ task, sortable, onUpdate, onDelete }: TaskItemProps) 
           }}
           submitLabel="Save"
           onCancel={() => setEditing(false)}
+          onBindLeave={(requestLeave) => {
+            leaveTask.current = requestLeave;
+          }}
           onSubmit={async (input) => {
             await onUpdate(task.id, { ...input, status: task.status });
             setEditing(false);

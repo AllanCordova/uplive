@@ -54,4 +54,8 @@ module AuthComposition
   def delete_account
     Auth::DeleteAccount.new(users:, sessions:)
   end
+
+  def update_account
+    Auth::UpdateAccount.new(users:, mailer:)
+  end
 end

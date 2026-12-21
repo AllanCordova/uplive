@@ -1,10 +1,11 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Modal, Tabs } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   MEAL_SLOT_LABELS,
   type ExternalFood,
   type Food,
+  type FoodGroup,
   type MealSlot,
 } from "../domain/nutrition";
 import type { SavedMeal } from "../domain/saved-meal";
@@ -28,7 +29,7 @@ type AddEntryModalProps = {
     carbs_g: number;
     fat_g: number;
   }) => Promise<void>;
-  onSearchExternal: (query?: string) => Promise<ExternalFood[]>;
+  onSearchExternal: (query?: string, group?: FoodGroup) => Promise<ExternalFood[]>;
   onImportExternalAndLog: (item: ExternalFood, quantity?: number) => Promise<void>;
 };
 
@@ -47,10 +48,15 @@ export function AddEntryModal({
   onImportExternalAndLog,
 }: AddEntryModalProps) {
   const [activeTab, setActiveTab] = useState<AddTab>("catalog");
+  const leaveQuick = useRef<(leave: () => void) => void>((leave) => leave());
 
   function handleClose() {
-    setActiveTab("catalog");
-    onClose();
+    const close = () => {
+      setActiveTab("catalog");
+      onClose();
+    };
+    if (activeTab === "quick") leaveQuick.current(close);
+    else close();
   }
 
   return (
@@ -61,11 +67,11 @@ export function AddEntryModal({
       footer={null}
       destroyOnHidden
       centered
-      width={620}
+      width="min(620px, calc(100vw - 24px))"
     >
       <Tabs
         activeKey={activeTab === "quick" ? "" : activeTab}
-        tabBarGutter={20}
+        tabBarGutter={12}
         onChange={(key) => setActiveTab(key as AddTab)}
         tabBarExtraContent={
           <Button
@@ -75,7 +81,8 @@ export function AddEntryModal({
             aria-label="Quick add"
             onClick={() => setActiveTab(activeTab === "quick" ? "catalog" : "quick")}
           >
-            Quick add
+            <span className="hidden sm:inline">Quick add</span>
+            <span className="sm:hidden">Quick</span>
           </Button>
         }
         items={[
@@ -127,9 +134,13 @@ export function AddEntryModal({
       {activeTab === "quick" ? (
         <QuickAddForm
           onCancel={() => setActiveTab("catalog")}
+          onBindLeave={(requestLeave) => {
+            leaveQuick.current = requestLeave;
+          }}
           onSubmit={async (values) => {
             await onQuickAdd(values);
-            handleClose();
+            setActiveTab("catalog");
+            onClose();
           }}
         />
       ) : null}

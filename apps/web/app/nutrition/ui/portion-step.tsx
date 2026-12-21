@@ -48,7 +48,7 @@ export function PortionStep({
             {item.name}
           </Typography.Text>
           <Typography.Text type="secondary" className="!block !text-xs tabular-nums">
-            Base: {item.serving_size} {item.serving_unit} · {Math.round(item.calories)} kcal
+            Per {item.serving_size} {item.serving_unit} · {Math.round(item.calories)} kcal
           </Typography.Text>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function PortionStep({
         </Flex>
       </Flex>
 
-      <div className="grid grid-cols-4 gap-2 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] p-3 text-center tabular-nums">
+      <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-900/[0.06] bg-[#f8fafc] p-3 text-center tabular-nums sm:grid-cols-4">
         <div>
           <Typography.Text type="secondary" className="!block !text-[11px]">
             Calories

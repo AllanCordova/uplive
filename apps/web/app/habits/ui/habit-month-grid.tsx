@@ -2,10 +2,10 @@ import { Typography } from "antd";
 import type { HabitHistoryDay, HabitDayStatus } from "../domain/habit-stats";
 
 const CELL: Record<HabitDayStatus, string> = {
-  completed: "bg-[#007aff] text-white",
+  completed: "bg-[#8a6232] text-white",
   missed: "bg-[#ffccc7] text-[#a8071a]",
   skipped: "bg-transparent text-slate-300",
-  pending: "bg-[#eff6ff] text-[#007aff] ring-1 ring-[#007aff]/50",
+  pending: "bg-[#f6efe2] text-[#8a6232] ring-1 ring-[#8a6232]/50",
   upcoming: "bg-slate-100 text-slate-400",
 };
 
@@ -42,9 +42,9 @@ export function HabitMonthGrid({ days }: HabitMonthGridProps) {
         })}
       </div>
       <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-500">
-        <Legend swatch="bg-[#007aff]" label="Done" />
+        <Legend swatch="bg-[#8a6232]" label="Done" />
         <Legend swatch="bg-[#ffccc7]" label="Missed" />
-        <Legend swatch="bg-[#eff6ff] ring-1 ring-[#007aff]/50" label="Today" />
+        <Legend swatch="bg-[#f6efe2] ring-1 ring-[#8a6232]/50" label="Today" />
         <Legend swatch="bg-slate-100" label="Upcoming" />
         <Typography.Text type="secondary" className="!text-[11px]">
           Empty = off schedule
